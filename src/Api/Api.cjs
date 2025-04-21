@@ -3,39 +3,13 @@ const express = require('express')
 const mongoose = require('mongoose')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
-const port = process.env.PORT || 4000;
+const port = process.env.PORT || 3000;
  
 const app = express() 
-
-//config json response
-app.use(express.json())
-
 const cors = require('cors');
-
-app.use(cors()); // Permite todas as origens
-
-
-//models
 const User = require('../../models/User.cjs')
-
-//open route / public route
-app.get('/', (req, res) => {
-    res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
-})
-
-//private route 
-app.get("/user/:id", checkToken, async (req, res) => {
-  const id = req.params.id
-
-  //check is user exists
-  const user = await User.findById(id, '-password')
-
-  if (!user) {
-    res.status(404).json({ msg: 'usuario nao encontrado'})
-  }
-
-  res.status(200).json({ user })
-})
+const dbUser = process.env.DB_USER
+const dbPassword = process.env.DB_PASS
 
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
@@ -57,6 +31,58 @@ function checkToken(req, res, next) {
     res.status(400).json({ msg: 'Token invalido'})
   }
 }
+
+function checkAdmin(req, res, next) {
+  const authHead = req.headers['authorization'];
+  const token = authHead && authHead.split(" ")[1];
+
+  if (!token) return res.status(401).json({ msg: 'Acesso negado' });
+
+  try {
+    const secret = process.env.SECRET;
+    const decoded = require('jsonwebtoken').verify(token, secret);
+
+    if (decoded.role !== 'admin') {
+      return res.status(403).json({ msg: 'Acesso restrito para administradores' });
+    }
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(400).json({ msg: 'Token inválido' });
+  }
+}
+
+//config json response
+app.use(express.json())
+
+app.use(cors({
+  origin: ['http://localhost:5173', 'https://beergod.vercel.app/'],
+  credentials: true
+}));
+
+//open route / public route
+app.get('/', (req, res) => {
+    res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
+})
+
+//private route 
+app.get("/user/:id", checkToken, async (req, res) => {
+  const id = req.params.id
+
+  //check is user exists
+  const user = await User.findById(id, '-password')
+
+  if (!user) {
+    res.status(404).json({ msg: 'usuario nao encontrado'})
+  }
+
+  res.status(200).json({ user })
+})
+
+app.get("/admin/data", checkToken, checkAdmin, async (req, res) => {
+  res.status(200).json({ msg: "Bem-vindo, admin!" });
+});
 
 // register user
 app.post('/auth/register', async (req, res) =>{
@@ -105,7 +131,8 @@ app.post('/auth/register', async (req, res) =>{
     postalCode, 
     email, 
     password: passwordHash, 
-    confirmpassword
+    confirmpassword,
+    role: 'user'
   })
 
   try {
@@ -145,10 +172,12 @@ app.post("/auth/login", async (req, res) => {
   try {
     const secret = process.env.SECRET
 
-    const token = jwt.sign({
-      id: user._id
-    }, secret,     
-  )
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
+      secret,
+      { expiresIn: '1h' }
+    );
+    
   return res.status(200).json({ msg: 'Autenticaçao realizada com sucesso', token, user })
   } catch (error) {
     console.log(error)
@@ -157,9 +186,49 @@ app.post("/auth/login", async (req, res) => {
   }
 })
 
-//credenciais
-const dbUser = process.env.DB_USER
-const dbPassword = process.env.DB_PASS
+// login apenas para admin
+app.post("/auth/admin-login", async (req, res) => {
+  const { email, password } = req.body;
+
+  // Validação
+  if (!email || !password) {
+    return res.status(422).json({ msg: "Email e senha são obrigatórios" });
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    return res.status(404).json({ msg: "Usuário não encontrado" });
+  }
+
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+  if (!isPasswordValid) {
+    return res.status(422).json({ msg: "Senha inválida" });
+  }
+
+  // Aqui vem a diferença:
+  if (user.role !== "admin") {
+    return res.status(403).json({ msg: "Acesso negado. Não é administrador." });
+  }
+
+  try {
+    const secret = process.env.SECRET;
+
+    const token = jwt.sign(
+      { id: user._id, role: user.role },
+      secret,
+      { expiresIn: '1h' }      
+    );
+
+    return res.status(200).json({
+      msg: "Login de administrador realizado com sucesso",
+      token,
+      user
+    });
+  } catch (error) {
+    return res.status(500).json({ msg: "Erro no servidor" });
+  }
+});
 
 mongoose
     .connect(`mongodb+srv://${dbUser}:${dbPassword}@cluster0.fdtwo.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`)

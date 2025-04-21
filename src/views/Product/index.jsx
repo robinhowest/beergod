@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 import "./styles.css";
 import { AppContext } from "../../Context/AppContext";
+import './styles.css'
   
 export const Product = () => {  
 
@@ -81,7 +82,7 @@ export const Product = () => {
     }  
   ]
   
-  const filteredProducts = products.filter(product => {
+  const filteredProducts = products.filter(product => { 
     const normalizedSearchQuery = searchQuery
       .normalize('NFD')  // Normaliza para uma forma canônica de decomposição
       .replace(/[\u0300-\u036f]/g, ''); // Remove os diacríticos (acentos, til, etc.)
@@ -102,17 +103,14 @@ export const Product = () => {
     setCart((prevCart) => {
       const existingIndex = prevCart.findIndex((item) => item.id === product.id);
   
-      if (existingIndex !== -1) {
-        const updatedCart = prevCart.map((item, index) => 
-          index === existingIndex ? { ...item, quantity: item.quantity + 1 } : item
-        );
-        localStorage.setItem('cart', JSON.stringify(updatedCart));
-        return updatedCart;
-      } else {
-        const updatedCart = [...prevCart, product];
-        localStorage.setItem('cart', JSON.stringify(updatedCart));
-        return updatedCart;
-      }
+      const updatedCart = existingIndex !== -1
+  ? prevCart.map((item, index) =>
+      index === existingIndex ? { ...item, quantity: item.quantity + 1 } : item
+    )
+  : [...prevCart, product];
+
+localStorage.setItem('cart', JSON.stringify(updatedCart));
+return updatedCart;
     });
   };
   
