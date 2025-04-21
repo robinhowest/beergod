@@ -48,7 +48,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
     async function handleClickRegister(values, { resetForm }) {
       setFormSubmitting(true)
       try {
-        await fetch("http://localhost:3000/auth/register", {
+        await fetch("https://beergod.onrender.com/auth/register", {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
