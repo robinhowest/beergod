@@ -5,9 +5,9 @@ import { Login } from "./components/Login"
 import { DefaltLayout } from "./layout/DefaltLayout"
 import { Cart } from "./components/Carrinho"
 import { History } from "./components/History"
-import { LoginAdmin } from "./views/CadastrarProd"
-import { Admin } from "./components/Admin"
 import { ProductManager } from "./views/ProductManager"
+import { CadastrarProduct } from "./views/CadastrarProduct"
+import { PedidosConfirmados } from "./views/PedidosConfirmados"
 
 export function Router () {
   return(
@@ -19,9 +19,8 @@ export function Router () {
       <Route path="/carrinho" element={<Cart/>}/> 
       <Route path="/produto" element={<Product/>}/> 
       <Route path="/checkout" element={<History/>}/> 
-      <Route path="/loginAdmin" element={<LoginAdmin/>}/>   
-      <Route path="/admin" element={<Admin/>}/>
-      <Route path="/productManager" element={<ProductManager/>}/>
+      <Route path="/cadastrar-product" element={<CadastrarProduct />} /> 
+      <Route path="/productManager" element={<ProductManager/>}/>     
     </Routes>
   )
 }

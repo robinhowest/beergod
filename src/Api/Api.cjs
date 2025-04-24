@@ -8,8 +8,10 @@ const port = process.env.PORT || 3000;
 const app = express() 
 const cors = require('cors');
 const User = require('../../models/User.cjs')
+const Product = require('../../models/Product.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
+const router = express.Router();
 
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
@@ -230,10 +232,80 @@ app.post("/auth/admin-login", async (req, res) => {
   }
 });
 
+// GET all products
+app.get('/products', async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar produtos', err });
+  }
+});
+
+// POST new product
+app.post('/products', async (req, res) => {
+  try {
+    const product = new Product(req.body);
+    await product.save();
+    res.status(201).json(product);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao criar produto', error: err.message });
+  }
+});
+
+// PUT update product
+app.put('/products/:id', async (req, res) => {
+  try {
+    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao atualizar produto', err });
+  }
+});
+
+// PATCH toggle active
+app.patch('/products/:id/toggle', async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    product.active = !product.active;
+    await product.save();
+    res.json(product);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao alternar ativo/inativo', err });
+  }
+});
+
+// DELETE product
+app.delete('/products/:id', async (req, res) => {
+  try {
+    await Product.findByIdAndDelete(req.params.id);
+    res.json({ msg: 'Produto removido' });
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao deletar produto', err });
+  }
+}); 
+
+//Order
+
+app.patch('/:id/tracking', checkToken, checkAdmin, async (req, res) => {
+  const { trackingCode } = req.body;
+  try {
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ msg: 'Pedido não encontrado' });
+
+    order.trackingCode = trackingCode;
+    await order.save();
+
+    res.json({ msg: 'Código de rastreio atualizado', order });
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao atualizar rastreio', err });
+  }
+});
+
 mongoose
     .connect(`mongodb+srv://${dbUser}:${dbPassword}@cluster0.fdtwo.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`)
     .then(() => console.log('conectou com o banco'))
-    .catch((err) => console.log(err))
+    .catch((err) => console.log(err)) 
 app.listen(port, () => {
   console.log(`🚀 Servidor rodando na porta ${port}`);
 });

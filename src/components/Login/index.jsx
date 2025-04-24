@@ -48,8 +48,12 @@ export function Login() {
 
       setTimeout(() => {
         setLoginSuccessMessage("");
-        navigate("/");
-      }, 3000);      
+        if (result.user.role === "admin") {
+          navigate("/cadastrar-product");
+        } else {
+          navigate("/");
+        }
+      }, 3000);     
 
     } catch (error) {
       console.error(error);

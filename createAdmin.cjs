@@ -24,7 +24,6 @@ async function createAdmin() {
     lastName: 'Master',
     email: email,
     password: hashedPassword,
-    confirmpassword: hashedPassword,
     phone: '00000000000',
     address: 'Admin Street',
     houseNumber: '1',

@@ -1,0 +1,29 @@
+.container-pedidos {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.pedido-card {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background-color: #f8f8f8;
+}
+.pedido-card input {
+  margin-top: 8px;
+  padding: 6px;
+  width: 100%;
+}
+.pedido-card button {
+  margin-top: 8px;
+  padding: 8px 16px;
+}
+
+.no-orders-message {
+  font-size: 18px;
+  color: #666;
+  margin-top: 20px;
+  text-align: center;
+}
