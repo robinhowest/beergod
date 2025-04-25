@@ -23,7 +23,7 @@ export function Login() {
 
   async function handleClickLogin(values) {
     try {
-      const response = await fetch("http://localhost:3000/auth/login", {
+      const response = await fetch("https://beergod.onrender.com/auth/login", {
         method: "POST", // Corrigido
         headers: {
           "Content-Type": "application/json"
