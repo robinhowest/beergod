@@ -27,7 +27,7 @@ export function CadastrarProduct() {
 
   const toggleStatus = async (id, currentStatus) => {
     try {
-      await fetch(`http://localhost:3000/products/${id}/toggle`, {
+      await fetch(`https://beergod.onrender.com/products/${id}/toggle`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -44,7 +44,7 @@ export function CadastrarProduct() {
 
   const deleteProduct = async (id) => {
     try {
-      await fetch(`http://localhost:3000/products/${id}`, {
+      await fetch(`https://beergod.onrender.com/products/${id}`, {
         method: 'DELETE',
       });
 
@@ -101,7 +101,7 @@ export function CadastrarProduct() {
     try {
       if (editingProductId) {
         // Atualização
-        const response = await fetch(`http://localhost:3000/products/${editingProductId}`, {
+        const response = await fetch(`https://beergod.onrender.com/products/${editingProductId}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -124,7 +124,7 @@ export function CadastrarProduct() {
         setMessage('Produto atualizado com sucesso!');
       } else {
         // Criação
-        const response = await fetch('http://localhost:3000/products', {
+        const response = await fetch('https://beergod.onrender.com/products', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -160,7 +160,7 @@ export function CadastrarProduct() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await fetch('http://localhost:3000/products');
+        const res = await fetch('https://beergod.onrender.com/products');
         const data = await res.json();
         setProducts(data);
       } catch (err) {
