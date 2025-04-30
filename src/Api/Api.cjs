@@ -13,27 +13,6 @@ const Order = require('../../models/Order.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
 
-const corsOptions = {
-  origin: function (origin, callback) {
-    const allowedOrigins = ['http://localhost:5173', 'https://beergod.vercel.app'];
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  credentials: true,
-};
-
-app.use(cors({
-  origin: '*',
-  credentials: true,
-}));
-
-
-app.use(cors(corsOptions));
-
-
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
   const token = authHead && authHead.split(" ")[1]
@@ -78,6 +57,11 @@ function checkAdmin(req, res, next) {
 
 //config json response
 app.use(express.json())
+
+app.use(cors({
+  origin: ['http://localhost:5173', 'https://beergod.vercel.app'],
+  credentials: true
+}));
 
 //private route 
 app.get("/user/:id", checkToken, async (req, res) => {
@@ -316,8 +300,7 @@ app.get('/products', async (req, res) => {
     const products = await Product.find();
     res.json(products);
   } catch (err) {
-    console.error('Erro ao buscar produtos:', err); // <--- LOG completo
-    res.status(500).json({ msg: 'Erro ao buscar produtos', error: err.message });
+    res.status(500).json({ msg: 'Erro ao buscar produtos', err });
   }
 });
 
