@@ -18,36 +18,45 @@ export const Product = () => {
       try {
         const response = await fetch(`${API_URL}/products`);
         const data = await response.json();
-        setProducts(data);
-        setLoading(false);
+        if (Array.isArray(data)) {
+          setProducts(data);
+        } else {
+          console.error("Resposta inválida da API:", data);
+          setError(true);
+        }
       } catch (err) {
         console.error("Erro ao buscar produtos:", err);
         setError(true);
+      } finally {
         setLoading(false);
       }
     };
+    
 
     fetchProducts();
   }, []);
 
-  const filteredProducts = products
-  .filter(product => product.active) // Filtra apenas produtos com active: true
-  .filter(product => {
-    const normalizedSearchQuery = searchQuery
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+  const filteredProducts = Array.isArray(products)
+  ? products
+      .filter(product => product.active)
+      .filter(product => {
+        const normalizedSearchQuery = searchQuery
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
 
-    const normalizedProductName = product.name
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+        const normalizedProductName = product.name
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
 
-    const normalizedProductDescription = product.description
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+        const normalizedProductDescription = product.description
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
 
-    return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
-      normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
-  });  
+        return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
+          normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
+      })
+  : [];  // se não for array, retorna array vazio
+  
 
   const addToCart = (product) => {
     setCart((prevCart) => {

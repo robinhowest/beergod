@@ -41,8 +41,7 @@ h1 {
   gap: 20px;
 }
 
-.form-field.address-field {
-  
+.form-field.address-field {  
   width: 187px; /* Garantindo que o campo preencha 70% da linha */
 }
   

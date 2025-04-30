@@ -1,11 +1,11 @@
-import { BrowserRouter } from 'react-router-dom'
-import { Router } from './Router'
+  import { BrowserRouter } from 'react-router-dom'
+  import { Router } from './Router'
 
-export function App() {
-  return (   
-    <BrowserRouter>
-      <Router/>
-    </BrowserRouter>     
-  )
-}
+  export function App() {
+    return (   
+      <BrowserRouter>
+        <Router/>
+      </BrowserRouter>     
+    )
+  }
 
