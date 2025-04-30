@@ -310,7 +310,8 @@ app.get('/products', async (req, res) => {
     const products = await Product.find();
     res.json(products);
   } catch (err) {
-    res.status(500).json({ msg: 'Erro ao buscar produtos', err });
+    console.error('Erro ao buscar produtos:', err); // <--- LOG completo
+    res.status(500).json({ msg: 'Erro ao buscar produtos', error: err.message });
   }
 });
 
