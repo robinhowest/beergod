@@ -1,7 +1,7 @@
 import React from 'react';
 import './styles.css'
 
-export const Sumary = ({total, onCheckout}) => {
+export const Sumary = ({total, onCheckout, cart}) => {
   return (
     <>
       <div className='box'>
@@ -31,7 +31,7 @@ export const Sumary = ({total, onCheckout}) => {
           </span>
         </footer>
       </div>
-      <button className='buttonSumary' onClick={onCheckout}>Finalizar Compra</button>  
+      <button className='buttonSumary' onClick={onCheckout} disabled={cart.length === 0}>Finalizar Compra</button>  
     </>
   );
 };

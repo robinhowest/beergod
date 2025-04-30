@@ -4,12 +4,17 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
   import './styles.css';
   import { useState } from "react";
   import { useNavigate } from "react-router-dom";
+  import { FiEye, FiEyeOff } from 'react-icons/fi';
+
+  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
   export function Cadastro() {
     const [erro, setError ] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [isFormSubmitting, setFormSubmitting] = useState(false);
     const [emailInUse, setEmailInUse] = useState(false);
+    const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
     const navigate = useNavigate();
   
@@ -48,7 +53,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
     async function handleClickRegister(values, { resetForm }) {
       setFormSubmitting(true)
       try {
-        await fetch("https://beergod.onrender.com/auth/register", {
+        await fetch(`${API_URL}/auth/register`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json"
@@ -283,34 +288,51 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
 
               {/* Senha */}
               <div className="register-form-group">
-                <Field
-                  name="password"
-                  type="password"
-                  className="form-field"
-                  placeholder="Senha"
-                />
-                <ErrorMessage
-                  component="span"
-                  name="password"
-                  className="form-error"
-                />
+                <div className="password-input-wrapper">
+                  <Field
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    className="form-field"
+                    placeholder="Senha"
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                  </button>
+                  <ErrorMessage
+                    component="span"
+                    name="password"
+                    className="form-error"
+                  />
+                </div>
               </div>
 
               {/* Confirmar Senha */}
               <div className="register-form-group">
-                <Field
-                  name="confirmPassword"
-                  type="password"
-                  className="form-field"
-                  placeholder="Confirme sua Senha"
-                />
-                <ErrorMessage
-                  component="span"
-                  name="confirmPassword"
-                  className="form-error"
-                />
+                <div className="password-input-wrapper">
+                  <Field
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    className="form-field"
+                    placeholder="Confirme sua Senha"
+                  />
+                  <button
+                      type="button"
+                      className="toggle-password"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    >
+                      {showConfirmPassword ? <FiEyeOff /> : <FiEye />}
+                    </button>
+                  <ErrorMessage
+                    component="span"
+                    name="confirmPassword"
+                    className="form-error"
+                  />
+                </div>
               </div>
-
               <button 
                 className="button-cadastro" 
                 type="submit"                

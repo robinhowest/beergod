@@ -4,11 +4,16 @@ import './styles.css';
 import { Header } from "../Header";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { FiEye, FiEyeOff } from 'react-icons/fi';
+
+const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
 export function Login() {
   const navigate = useNavigate();
   const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
 
   const validationSchema = yup.object().shape({
     email: yup
@@ -23,7 +28,7 @@ export function Login() {
 
   async function handleClickLogin(values) {
     try {
-      const response = await fetch("https://beergod.onrender.com/auth/login", {
+      const response = await fetch(`${API_URL}/auth/login`, {
         method: "POST", // Corrigido
         headers: {
           "Content-Type": "application/json"
@@ -44,6 +49,7 @@ export function Login() {
       
       setLoginSuccessMessage("Login realizado com sucesso!");
       localStorage.setItem("token", result.token);
+      localStorage.setItem("userId", result.user._id);
       localStorage.setItem("user", JSON.stringify(result.user)); // <- salvar o usuário
 
       setTimeout(() => {
@@ -97,21 +103,28 @@ export function Login() {
                   className="form-error"
                 />
               </div>
-
               <div className="login-form-group">
-                <Field
-                  type="password"
-                  name="password"
-                  className="form-field"
-                  placeholder="Senha" // Corrigido
-                />
+                <div className="password-input-wrapper">
+                  <Field
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    className="form-field"
+                    placeholder="Senha"
+                  />
+                  <button
+                    type="button"
+                    className="toggle-password"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                  >
+                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                  </button>
+                </div>
                 <ErrorMessage
                   component="span"
                   name="password"
                   className="form-error"
                 />
               </div>
-
               <button className="button-login" type="submit">Login</button>
             </Form>
           )}

@@ -19,6 +19,10 @@
 .pedido-card button {
   margin-top: 8px;
   padding: 8px 16px;
+  width: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .no-orders-message {
@@ -26,4 +30,52 @@
   color: #666;
   margin-top: 20px;
   text-align: center;
+}
+
+.products-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.product-item {
+  width: 100%; /* Mobile first */
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  box-sizing: border-box;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  background-color: #f9f9f9;
+}
+
+.product-image {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 4px;
+  margin-right: 12px;
+}
+
+.product-details p {
+  margin: 2px 0;
+  color: black  ;
+}
+
+.product-details {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 600px) {
+  .product-item {
+    width: calc(50% - 8px);
+  }
+}
+
+/* Desktop: 3 por linha */
+@media (min-width: 900px) {
+  .product-item {
+    width: calc(33.33% - 10.66px);
+  }
 }

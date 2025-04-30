@@ -19,7 +19,7 @@
 
           <h2>Itens Comprados:</h2>
           {purchasedItems.map((item) => (
-            <div key={item.id}>
+            <div key={item._id || item.name}>
               <img src={item.image} alt={item.name} />
               <p>{item.name}</p>
             </div>

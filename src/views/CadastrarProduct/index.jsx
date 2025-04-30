@@ -15,6 +15,7 @@ export function CadastrarProduct() {
   const [editingProductId, setEditingProductId] = useState(null);
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
+  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
   const handleEdit = (product) => {
     setName(product.name);
@@ -44,7 +45,7 @@ export function CadastrarProduct() {
 
   const deleteProduct = async (id) => {
     try {
-      await fetch(`https://beergod.onrender.com/products/${id}`, {
+      await fetch(`${API_URL}/products/${id}`, {
         method: 'DELETE',
       });
 
@@ -101,7 +102,7 @@ export function CadastrarProduct() {
     try {
       if (editingProductId) {
         // Atualização
-        const response = await fetch(`https://beergod.onrender.com/products/${editingProductId}`, {
+        const response = await fetch(`${API_URL}/products/${editingProductId}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',
@@ -124,7 +125,7 @@ export function CadastrarProduct() {
         setMessage('Produto atualizado com sucesso!');
       } else {
         // Criação
-        const response = await fetch('https://beergod.onrender.com/products', {
+        const response = await fetch(`${API_URL}/products`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -159,8 +160,19 @@ export function CadastrarProduct() {
 
   useEffect(() => {
     const fetchProducts = async () => {
+      const token = localStorage.getItem('token');  
+      if (!token) {
+        navigate('/login'); // Se não tiver token, manda pro login
+        return;
+      }
+      const user = JSON.parse(localStorage.getItem('user')); // Você precisa salvar o usuário no localStorage na hora do login
+
+      if (!user || user.role !== 'admin') {
+        alert('Acesso negado. Você não tem permissão para acessar esta página.');
+        navigate('/'); // Redireciona para a home (ou outra página)
+      }
       try {
-        const res = await fetch('https://beergod.onrender.com/products');
+        const res = await fetch(`${API_URL}/products`);
         const data = await res.json();
         setProducts(data);
       } catch (err) {
@@ -169,7 +181,7 @@ export function CadastrarProduct() {
     };
 
     fetchProducts();
-  }, []);
+  }, [navigate]);
 
   return (
     <div>

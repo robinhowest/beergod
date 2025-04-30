@@ -9,9 +9,9 @@ const app = express()
 const cors = require('cors');
 const User = require('../../models/User.cjs')
 const Product = require('../../models/Product.cjs')
+const Order = require('../../models/Order.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
-const router = express.Router();
 
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
@@ -63,24 +63,26 @@ app.use(cors({
   credentials: true
 }));
 
-//open route / public route
-app.get('/', (req, res) => {
-    res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
-})
-
 //private route 
 app.get("/user/:id", checkToken, async (req, res) => {
-  const id = req.params.id
+  const id = req.params.id;
 
-  //check is user exists
-  const user = await User.findById(id, '-password')
-
-  if (!user) {
-    res.status(404).json({ msg: 'usuario nao encontrado'})
+  if (!id || id === 'null') {
+    return res.status(400).json({ msg: 'ID inválido' });
   }
 
-  res.status(200).json({ user })
-})
+  try {
+    const user = await User.findById(id, '-password');
+
+    if (!user) {
+      return res.status(404).json({ msg: 'Usuário não encontrado' });
+    }
+
+    res.status(200).json({ user });
+  } catch (error) {
+    res.status(500).json({ msg: 'Erro no servidor', error: error.message });
+  }
+});
 
 app.get("/admin/data", checkToken, checkAdmin, async (req, res) => {
   res.status(200).json({ msg: "Bem-vindo, admin!" });
@@ -145,6 +147,67 @@ app.post('/auth/register', async (req, res) =>{
   }
 })
 
+// CREATE - Criar novo pedido
+app.post('/order', async (req, res) => {
+  try {
+    const newOrder = new Order(req.body);
+    const savedOrder = await newOrder.save();
+    res.status(201).json(savedOrder);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// READ - Listar todos os pedidos
+app.get('/order', async (req, res) => {
+  try {
+    const orders = await Order.find()
+      .populate('userId')
+      .populate('products.productId');
+    res.json(orders);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// READ - Obter pedido por ID
+app.get('/order/:id', async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id)
+      .populate('userId')
+      .populate('products.productId');
+    if (!order) return res.status(404).json({ error: 'Pedido não encontrado' });
+    res.json(order);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// UPDATE - Atualizar pedido por ID
+app.put('/order/:id', async (req, res) => {
+  try {
+    const updatedOrder = await Order.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+    });
+    if (!updatedOrder) return res.status(404).json({ error: 'Pedido não encontrado' });
+    res.json(updatedOrder);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// DELETE - Deletar pedido por ID
+app.delete('/order/:id', async (req, res) => {
+  try {
+    const deletedOrder = await Order.findByIdAndDelete(req.params.id);
+    if (!deletedOrder) return res.status(404).json({ error: 'Pedido não encontrado' });
+    res.json({ message: 'Pedido excluído com sucesso' });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
 //login user
 app.post("/auth/login", async (req, res) => {
   const {email, password} = req.body
@@ -188,49 +251,48 @@ app.post("/auth/login", async (req, res) => {
   }
 })
 
-// login apenas para admin
-app.post("/auth/admin-login", async (req, res) => {
-  const { email, password } = req.body;
+/app.put('/user/:id', checkToken, async (req, res) => {
+  const { id } = req.params;
+  const updateFields = req.body;
 
-  // Validação
-  if (!email || !password) {
-    return res.status(422).json({ msg: "Email e senha são obrigatórios" });
-  }
-
-  const user = await User.findOne({ email });
-
-  if (!user) {
-    return res.status(404).json({ msg: "Usuário não encontrado" });
-  }
-
-  const isPasswordValid = await bcrypt.compare(password, user.password);
-  if (!isPasswordValid) {
-    return res.status(422).json({ msg: "Senha inválida" });
-  }
-
-  // Aqui vem a diferença:
-  if (user.role !== "admin") {
-    return res.status(403).json({ msg: "Acesso negado. Não é administrador." });
+  // Verifica se o ID é válido
+  if (!id || id === 'null') {
+    return res.status(400).json({ msg: 'ID inválido' });
   }
 
   try {
-    const secret = process.env.SECRET;
+    // Busca o usuário no banco de dados
+    const user = await User.findById(id);
+    if (!user) {
+      return res.status(404).json({ msg: 'Usuário não encontrado' });
+    }
 
-    const token = jwt.sign(
-      { id: user._id, role: user.role },
-      secret,
-      { expiresIn: '1h' }      
-    );
+    // Atualiza os campos permitidos (ignora email/senha aqui por segurança)
+    const allowedFields = [
+      "firstName",
+      "lastName",
+      "phone",
+      "address",
+      "houseNumber",
+      "state",
+      "city",
+      "postalCode"
+    ];
 
-    return res.status(200).json({
-      msg: "Login de administrador realizado com sucesso",
-      token,
-      user
+    allowedFields.forEach(field => {
+      if (updateFields[field] !== undefined) {
+        user[field] = updateFields[field];
+      }
     });
+
+    await user.save();
+
+    res.status(200).json({ msg: 'Perfil atualizado com sucesso', user });
   } catch (error) {
-    return res.status(500).json({ msg: "Erro no servidor" });
+    res.status(500).json({ msg: 'Erro ao atualizar perfil', error: error.message });
   }
 });
+
 
 // GET all products
 app.get('/products', async (req, res) => {

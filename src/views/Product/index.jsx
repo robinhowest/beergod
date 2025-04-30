@@ -1,17 +1,22 @@
 import React, { useContext, useEffect, useState } from "react";
 import "./styles.css";
 import { AppContext } from "../../Context/AppContext";
+import { Swiper, SwiperSlide } from 'swiper/react';
+import { Pagination } from 'swiper/modules';
+import 'swiper/css';
+import 'swiper/css/pagination';
 
 export const Product = () => {
   const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const response = await fetch("https://beergod.onrender.com/products");
+        const response = await fetch(`${API_URL}/products`);
         const data = await response.json();
         setProducts(data);
         setLoading(false);
@@ -25,7 +30,9 @@ export const Product = () => {
     fetchProducts();
   }, []);
 
-  const filteredProducts = products.filter(product => {
+  const filteredProducts = products
+  .filter(product => product.active) // Filtra apenas produtos com active: true
+  .filter(product => {
     const normalizedSearchQuery = searchQuery
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
@@ -40,7 +47,7 @@ export const Product = () => {
 
     return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
       normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
-  });
+  });  
 
   const addToCart = (product) => {
     setCart((prevCart) => {
@@ -61,10 +68,90 @@ export const Product = () => {
     setSearchQuery('');
   };
 
-  if (loading) return <div className="loading">Carregando produtos...</div>;
-  if (error) return <div className="error">Erro ao carregar produtos. Tente novamente mais tarde.</div>;
+  if (loading) {
+    return (
+      <div className="loading-spinner">
+        <div className="spinner"></div> {/* O círculo de carregamento */}
+        <p>Carregando produtos...</p>
+      </div>
+    );
+  }
+
+  ;
+  if (error) return (
+    <div className="error">
+      <svg
+        className="error-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12" y2="16"></line>
+      </svg>
+      <p>Erro ao carregar produtos. Tente novamente mais tarde.</p>
+      <button className="button-return" onClick={() => window.location.reload()}>
+        Recarregar
+      </button>
+    </div>
+  );  
 
   return (
+    <>    
+    <div className="promo-banner-container">
+      <div className="desktop-banner">
+        <div className="promo-item">
+          <img src="/public/truck.svg" alt="Entrega" className="promo-icon-entrega" />
+          <h3>RECEBA EM CASA</h3>
+          <p>Enviamos para todo o Brasil</p>
+        </div>
+        <div className="promo-item">
+          <img src="/public/pix.svg" alt="Pix" className="promo-icon-pix" />
+          <h3>DESCONTO DE 10%</h3>
+          <p>No pagamento via PIX</p>
+        </div>
+        <div className="promo-item">
+          <img src="/public/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
+          <h3>PARCELE EM ATÉ 12x</h3>
+          <p>Sem juros no cartão</p>
+        </div>
+      </div>
+
+      <Swiper
+        className="mobile-carousel"
+        modules={[Pagination]}
+        pagination={{ clickable: true }}
+        spaceBetween={30}
+        slidesPerView={1}
+      >
+        <SwiperSlide>
+          <div className="promo-item">
+            <img src="/public/truck.svg" alt="Entrega" className="promo-icon-entrega" />
+            <h3>RECEBA EM CASA</h3>
+            <p>Enviamos para todo o Brasil</p>
+          </div>
+        </SwiperSlide>
+        <SwiperSlide>
+          <div className="promo-item">
+            <img src="/public/pix.svg" alt="Pix" className="promo-icon-pix" />
+            <h3>DESCONTO DE 10%</h3>
+            <p>No pagamento via PIX</p>
+          </div>
+        </SwiperSlide>
+        <SwiperSlide>
+          <div className="promo-item">
+            <img src="/public/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
+            <h3>PARCELE EM ATÉ 12x</h3>
+            <p>Sem juros no cartão</p>
+          </div>
+        </SwiperSlide>
+      </Swiper>
+    </div>
     <div className="container">
       {filteredProducts.length > 0 ? (
         filteredProducts.map((product) => (
@@ -94,5 +181,6 @@ export const Product = () => {
         </div>
       )}
     </div>
+    </>
   );
 };

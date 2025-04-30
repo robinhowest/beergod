@@ -2,9 +2,10 @@ import { BiCart, BiSearch } from "react-icons/bi"
 import './styles.css'
 import { Header } from "../Header"
 import { Link, useNavigate } from "react-router-dom"
-import { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState, useRef } from "react"
 import { AppContext } from "../../Context/AppContext"
 import { FaUserCircle } from "react-icons/fa"
+
 
 export const Navbar =() => {
 
@@ -47,6 +48,27 @@ export const Navbar =() => {
     }
   };  
 
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
+    };
+  
+    if (showMenu) {
+      document.addEventListener("mousedown", handleClickOutside);
+    } else {
+      document.removeEventListener("mousedown", handleClickOutside);
+    }
+  
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [showMenu]);
+  
+
   return (
     <nav className="nav">
       <Header>
@@ -64,7 +86,7 @@ export const Navbar =() => {
           </button>
         </div>        
         <div className={active}>
-          {!userName ? (
+          {!userName ? ( 
             <>
               <Link to='/cadastro'>Quero me cadastrar</Link>
               <Link to='/login'>Login</Link>
@@ -76,9 +98,10 @@ export const Navbar =() => {
                 <span>{userName}</span>
               </div>
               {showMenu && (
-                <div className="dropdown-menu">
-                  <button onClick={() => navigate("/perfil")}>Alterar dados</button>
-                  <button onClick={handleLogout}>Logout</button>
+                <div className="dropdown-menu" ref={menuRef}>
+                  <button >Pedidos</button>
+                  <button onClick={() => navigate("/perfil")}>Perfil</button>
+                  <button onClick={handleLogout}>Sair</button>
                 </div>
               )}
             </div>

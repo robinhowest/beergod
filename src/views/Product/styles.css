@@ -18,7 +18,7 @@
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);    
     border-radius: 7px;
     border: 2px solid transparent;
-    transition: transform 0.3s ease;     
+       
 }
 
 .container-div h2,p {
@@ -40,8 +40,7 @@ img {
     
 }
 
-.container-div:hover {
-    transform: scale(1.1); /* Aumenta 10% */
+.container-div:hover {   
     border-color: rgb(20, 20, 143); /* Borda azul */
 }
 
@@ -94,7 +93,7 @@ img {
 .button-return {   
     
     display: grid;
-    width: 50%;
+    width: 10%;
     padding: 4px;
     background-color: #ffffff;
     color: #000000;
@@ -105,9 +104,192 @@ img {
     margin: 30px auto;
 }
 
+.promo-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    background-color: #000;
+    color: #fff;
+    padding: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 2rem;
+    border-radius: 10px;
+  }
+  
+  .promo-item {
+    background-color: #1a1a1a;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #333;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    position: relative;
+    width: 220px;
+    min-height: 240px;
+  }
+  
+  .promo-item:hover {
+    transform: scale(1.05);
+    background-color: #292929;
+  }
+  
+  .promo-icon-cartoes {
+    width: 90px;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+
+  .promo-icon-pix {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+  
+  .promo-icon-entrega {
+    width: 100%;
+    height: 60px;
+    margin-bottom: 10px;
+  }
+  
+  /* Cartões personalizados via CSS */
+  .card-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+  }
+  
+  .card-image {
+    width: 70px;
+    height: 45px;
+    background-color: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+    position: absolute;
+  }
+  
+  .back-card {
+    transform: rotate(-45deg);
+    top: 10px;
+    left: 30px;
+    background-color: #ccc;
+    z-index: 1;
+  }
+  
+  .front-card {
+    transform: rotate(0deg);
+    top: 20px;
+    left: 20px;
+    background-color: #ffffff;
+    z-index: 2;
+  }
+  
+  .promo-item h3 {
+    font-size: 1.2rem;
+    margin-top: 80px; /* espaço abaixo dos ícones */
+    margin-bottom: 8px;
+    color: #ffcc00;
+  }
+  
+  .promo-item p {
+    font-size: 1rem;
+    opacity: 0.9;
+  }
+  
 .button-return:hover {
     background-color: #23c82e;
 }
+
+.error {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+    background-color: #ff4c4c;
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: bold;
+    padding: 20px;
+    text-align: center;
+    border-radius: 10px;
+    animation: fadeIn 1s ease-in-out;
+    gap: 20px; /* espaço entre ícone, texto e botão */
+  }
+  
+  .error-icon {
+    width: 80px;
+    height: 80px;
+    color: #fff;
+    animation: pulseError 1.5s infinite;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  
+  @keyframes pulseError {
+    0% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 80vh;
+    background-color: #000;
+    color: white;
+    font-size: 1.5rem;
+  }
+  
+  .spinner {
+    border: 6px solid #f3f3f3; /* Light grey */
+    border-top: 6px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin-bottom: 20px;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .promo-banner-container {
+    width: 100%;
+  }
+  
+  .desktop-banner {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    background-color: #000;
+    padding: 20px;
+    border-radius: 10px;
+    flex-wrap: wrap;
+  }
+  
+  .mobile-carousel {
+    display: none;
+  }  
+
+  .swiper-slide .promo-item {
+    background-color: #1a1a1a;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    border: 1px solid #333;   
+    max-width: 300px;
+    margin: 20px auto;
+  }  
   
 @media (min-width: 480px) {
   .container {
@@ -119,6 +301,25 @@ img {
     .container {
         grid-template-columns: repeat(3, 1fr);
     }
+    .swiper-slide .promo-item {
+      display: none;
+    }  
+}
+
+@media (max-width: 768px) {
+  .desktop-banner {
+    display: none;
+  }
+
+  .mobile-carousel {
+    display: block;
+    padding: 20px;
+    background-color: #000;
+    border-radius: 10px;
+  }
+  .swiper-slide {
+    justify-content: center;
+  }
 }
 
 @media (min-width: 1200px) {

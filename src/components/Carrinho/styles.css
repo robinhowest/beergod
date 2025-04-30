@@ -1,16 +1,28 @@
-tbody {
-  display: grid;
-  width: 100%;    
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px;
 }
 
-tbody td {
-  display: flex;  
-  width: 110px;
-  justify-content: left;
-  align-items: center;
-  gap: 5rem;
+thead th {
+  text-align: left;
+  padding: 10px;
+  text-transform: uppercase;
   color: #ffffff;
-  max-width: 67%;
+}
+
+td {
+  padding: 10px;
+  vertical-align: middle;
+  color: #ffffff;
+}
+
+td img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
 }
 
 tbody tr {
@@ -18,31 +30,20 @@ tbody tr {
   &:last-child {
     border: 0;
   }
-}
+} 
 
-table {
-  width: 100%;
-  border-collapse: collapse;  
-  margin: 20px;    
-}
-
-thead {
+.product-info {
+  width: 99px;
   display: flex;
-  border-bottom: 3px solid #eee;  
-}  
-
-thead tr {
-  display: grid;  
-  gap: 5.5rem;
-  margin-left: 18px;
-  grid-template-columns: 102px 32px 110px 15px;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
 }
 
-thead  th {   
-  text-align: left;
-  padding-bottom: 10px;
-  text-transform: uppercase;
-  color: #ffffff;   
+.product-info span {
+  color: #fff;
+  font-size: 0.9rem;
+  text-align: center;
 }
 
 .titledefalt {
@@ -55,11 +56,6 @@ thead  th {
 .content {
   display: flex;
 }
- 
-td img {
-  width: 120px;
-  
-} 
 
 section {
   flex: 1;  
