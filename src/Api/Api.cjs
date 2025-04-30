@@ -13,6 +13,22 @@ const Order = require('../../models/Order.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
 
+const corsOptions = {
+  origin: function (origin, callback) {
+    const allowedOrigins = ['http://localhost:5173', 'https://beergod.vercel.app'];
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+};
+
+app.use(cors(corsOptions));
+
+app.options('*', cors(corsOptions));
+
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
   const token = authHead && authHead.split(" ")[1]
