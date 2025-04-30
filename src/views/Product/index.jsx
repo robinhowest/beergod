@@ -17,6 +17,7 @@ export const Product = () => {
     const fetchProducts = async () => {
       try {
         const response = await fetch(`${API_URL}/products`);
+        if (!response.ok) throw new Error("Falha ao buscar produtos");
         const data = await response.json();
         if (Array.isArray(data)) {
           setProducts(data);
@@ -34,7 +35,7 @@ export const Product = () => {
     
 
     fetchProducts();
-  }, []);
+  }, [API_URL]);
 
   const filteredProducts = Array.isArray(products)
   ? products
