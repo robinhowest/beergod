@@ -55,6 +55,11 @@ function checkAdmin(req, res, next) {
   }
 }
 
+ //open route / public route
+ app.get('/', (req, res) => {
+  res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
+})
+
 //config json response
 app.use(express.json())
 
