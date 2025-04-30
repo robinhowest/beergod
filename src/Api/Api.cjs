@@ -27,7 +27,6 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 
-app.options('*', cors(corsOptions));
 
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
@@ -73,11 +72,6 @@ function checkAdmin(req, res, next) {
 
 //config json response
 app.use(express.json())
-
-app.use(cors({
-  origin: ['http://localhost:5173', 'https://beergod.vercel.app'],
-  credentials: true
-}));
 
 //private route 
 app.get("/user/:id", checkToken, async (req, res) => {
@@ -267,7 +261,7 @@ app.post("/auth/login", async (req, res) => {
   }
 })
 
-/app.put('/user/:id', checkToken, async (req, res) => {
+app.put('/user/:id', checkToken, async (req, res) => {
   const { id } = req.params;
   const updateFields = req.body;
 
