@@ -77,7 +77,6 @@ export const Product = () => {
     );
   }
 
-  ;
   if (error) return (
     <div className="error">
       <svg
@@ -131,21 +130,21 @@ export const Product = () => {
       >
         <SwiperSlide>
           <div className="promo-item">
-            <img src="/public/truck.svg" alt="Entrega" className="promo-icon-entrega" />
+            <img src="/truck.svg" alt="Entrega" className="promo-icon-entrega" />
             <h3>RECEBA EM CASA</h3>
             <p>Enviamos para todo o Brasil</p>
           </div>
         </SwiperSlide>
         <SwiperSlide>
           <div className="promo-item">
-            <img src="/public/pix.svg" alt="Pix" className="promo-icon-pix" />
+            <img src="/pix.svg" alt="Pix" className="promo-icon-pix" />
             <h3>DESCONTO DE 10%</h3>
             <p>No pagamento via PIX</p>
           </div>
         </SwiperSlide>
         <SwiperSlide>
           <div className="promo-item">
-            <img src="/public/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
+            <img src="/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
             <h3>PARCELE EM ATÉ 12x</h3>
             <p>Sem juros no cartão</p>
           </div>

@@ -93,7 +93,7 @@ img {
 .button-return {   
     
     display: grid;
-    width: 10%;
+    width: 34%;
     padding: 4px;
     background-color: #ffffff;
     color: #000000;
@@ -206,7 +206,7 @@ img {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 80vh;
+    height: 50vh;
     background-color: #ff4c4c;
     color: #fff;
     font-size: 1.8rem;
