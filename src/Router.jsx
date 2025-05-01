@@ -9,6 +9,7 @@ import { ProductManager } from "./views/ProductManager"
 import { CadastrarProduct } from "./views/CadastrarProduct"
 import { PedidosConfirmados } from "./views/PedidosConfirmados"
 import { Perfil } from "./components/Perfil"
+import { Pedidos } from "./components/Pedidos"
 
 export function Router () {
   return(
@@ -21,6 +22,7 @@ export function Router () {
       <Route path="/produto" element={<Product/>}/> 
       <Route path="/checkout" element={<History/>}/> 
       <Route path="/perfil" element={<Perfil/>}/> 
+      <Route path="/pedidos" element={<Pedidos/>}/> 
       <Route path="/cadastrar-product" element={<CadastrarProduct />} /> 
       <Route path="/productManager" element={<ProductManager/>}/>     
     </Routes>

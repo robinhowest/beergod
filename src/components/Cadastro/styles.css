@@ -118,6 +118,32 @@ h1 {
   animation: fadeInOut 3s ease-in-out;
 }
 
+/* Fundo escuro que cobre toda a tela */
+.cadastro-popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5); /* semi-transparente */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000; /* bem acima de tudo */
+}
+
+/* Área branca do formulário */
+.cadastro-popup-content {
+ 
+  border-radius: 10px;
+  width: 90%;
+  max-width: 500px;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+
 .popup-error {
   position: fixed;
   top: 50%;
@@ -147,6 +173,9 @@ h1 {
   .form-field.address-field {
     width: 315px;
   }  
+  .form-row {
+    display: grid;
+  }
 }
 
 @media (min-width: 768px) {

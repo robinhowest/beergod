@@ -1,22 +1,34 @@
 import { ErrorMessage, Field, Form, Formik } from "formik";
   import * as yup from "yup";
-  import { Header } from "../Header";
   import './styles.css';
-  import { useState } from "react";
+  import { useEffect, useState, useRef } from "react";
   import { useNavigate } from "react-router-dom";
   import { FiEye, FiEyeOff } from 'react-icons/fi';
 
   const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
-  export function Cadastro() {
+  export function Cadastro({onClose}) {
     const [erro, setError ] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [isFormSubmitting, setFormSubmitting] = useState(false);
     const [emailInUse, setEmailInUse] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const cadastroRef = useRef();
 
     const navigate = useNavigate();
+
+    useEffect(() => {
+        function handleClickOutside(event) {
+          if (cadastroRef.current && !cadastroRef.current.contains(event.target)) {
+            onClose && onClose(); // Se tiver a função onClose, fecha
+          }
+        }
+        document.addEventListener("mousedown", handleClickOutside);
+        return () => {
+          document.removeEventListener("mousedown", handleClickOutside);
+        };
+      }, [onClose]);
   
     const validationSchema = yup.object().shape({
       firstName: yup.string().required("Este campo é obrigatório"),
@@ -114,8 +126,8 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
     }
 
     return (
-      <div>        
-        <Header />
+      <div className="cadastro-popup">
+        <div className="cadastro-popup-content" ref={cadastroRef}>       
         {erro && (
           <div className="popup-error">
             {erro}
@@ -343,6 +355,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
             </Form>
           </Formik>
         </div>
+      </div>
       </div>
     );
   }

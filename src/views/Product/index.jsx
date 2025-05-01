@@ -1,8 +1,6 @@
   import React, { useContext, useEffect, useState } from "react";
   import "./styles.css";
   import { AppContext } from "../../Context/AppContext";
-  import { Swiper, SwiperSlide } from 'swiper/react';
-  import { Pagination } from 'swiper/modules';
   import 'swiper/css';
   import 'swiper/css/pagination';
 
@@ -114,7 +112,7 @@
     return (
       <>    
       <div className="promo-banner-container">
-        <div className="desktop-banner">
+        <div className="promo-banner">
           <div className="promo-item">
             <img src="/truck.svg" alt="Entrega" className="promo-icon-entrega" />
             <h3>RECEBA EM CASA</h3>
@@ -131,37 +129,8 @@
             <p>Sem juros no cartão</p>
           </div>
         </div>
-
-        <Swiper
-          className="mobile-carousel"
-          modules={[Pagination]}
-          pagination={{ clickable: true }}
-          spaceBetween={30}
-          slidesPerView={1}
-        >
-          <SwiperSlide>
-            <div className="promo-item">
-              <img src="/truck.svg" alt="Entrega" className="promo-icon-entrega" />
-              <h3>RECEBA EM CASA</h3>
-              <p>Enviamos para todo o Brasil</p>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="promo-item">
-              <img src="/pix.svg" alt="Pix" className="promo-icon-pix" />
-              <h3>DESCONTO DE 10%</h3>
-              <p>No pagamento via PIX</p>
-            </div>
-          </SwiperSlide>
-          <SwiperSlide>
-            <div className="promo-item">
-              <img src="/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
-              <h3>PARCELE EM ATÉ 12x</h3>
-              <p>Sem juros no cartão</p>
-            </div>
-          </SwiperSlide>
-        </Swiper>
       </div>
+
       <div className="container">
         {filteredProducts.length > 0 ? (
           filteredProducts.map((product) => (

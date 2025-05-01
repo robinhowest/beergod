@@ -153,9 +153,11 @@ app.post('/auth/register', async (req, res) =>{
 })
 
 // CREATE - Criar novo pedido
-app.post('/order', async (req, res) => {
+app.post('/order', checkToken, async (req, res) => {
   try {
-    const newOrder = new Order(req.body);
+    const userId = req.user.id;
+    const { products, total } = req.body;
+    const newOrder = new Order({ products, total, userId });
     const savedOrder = await newOrder.save();
     res.status(201).json(savedOrder);
   } catch (err) {

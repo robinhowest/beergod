@@ -1,19 +1,38 @@
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as yup from "yup";
 import './styles.css';
-import { Header } from "../Header";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { FiEye, FiEyeOff } from 'react-icons/fi';
+import { useEffect, useRef } from "react";
+import { Cadastro } from "../Cadastro";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+const API_URL = "https://beergod.onrender.com";
 
-export function Login() {
+export function Login({ onClose, onSwitchToCadastro }) {
+  const [showCadastroPopup, setShowCadastroPopup] = useState(false)
+  const loginRef = useRef();
   const navigate = useNavigate();
   const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
 
+  const handleCadastroClick = () => {
+    onSwitchToCadastro && onSwitchToCadastro();
+  };
+  
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (loginRef.current && !loginRef.current.contains(event.target)) {
+        onClose && onClose(); // Se tiver a função onClose, fecha
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]);
 
   const validationSchema = yup.object().shape({
     email: yup
@@ -57,7 +76,7 @@ export function Login() {
         if (result.user.role === "admin") {
           navigate("/cadastrar-product");
         } else {
-          navigate("/");
+          location.reload();
         }
       }, 3000);     
 
@@ -68,8 +87,8 @@ export function Login() {
   }
 
   return (
-    <div>
-      <Header />
+    <div className="login-popup">
+      <div ref={loginRef}>
       {loginSuccessMessage && (
         <div className="popup-success">
           {loginSuccessMessage}
@@ -130,7 +149,14 @@ export function Login() {
           )}
         </Formik>
         <span>Não tem cadastro? </span>
-        <Link to='/cadastro'>Quero me cadastrar</Link>
+        <Link onClick={handleCadastroClick}>Quero me cadastrar</Link>
+      </div>
+      {showCadastroPopup && (
+        <Cadastro onClose={() => {
+          setShowCadastroPopup(false);
+          setShowLoginPopup(true); // Quando fechar o Cadastro, volta a mostrar o Login
+        }}/>
+      )}
       </div>
     </div>
   );

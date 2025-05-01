@@ -132,7 +132,7 @@ export const Cart = () => {
             </thead>
             <tbody>
               {cart.map((item) => (
-                <tr key={`item-${item.id ?? Math.random()}`}>
+                <tr key={`item-${item._id ?? Math.random()}`}>
                   <td className="product-info">
                     <img src={item.image} alt={item.name} />
                     <span>{item.name}</span>

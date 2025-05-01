@@ -1,19 +1,23 @@
-import { BiCart, BiSearch, BiHome,BiLogOut } from "react-icons/bi"
+import { BiCart, BiSearch, BiHome,BiLogOut, BiPackage } from "react-icons/bi"
 import './styles.css'
 import { Header } from "../Header"
 import { Link, useNavigate } from "react-router-dom"
 import { useContext, useEffect, useState, useRef } from "react"
 import { AppContext } from "../../Context/AppContext"
 import { FaUserCircle } from "react-icons/fa"
+import { Login } from "../Login"
+import { Cadastro } from "../Cadastro"
 
 
 export const Navbar =() => {
+  const [showLoginPopup, setShowLoginPopup] = useState(false);
+  const [showCadastroPopup, setShowCadastroPopup] = useState(false);
+  
   const navigate = useNavigate();
   const { cart, setSearchQuery, searchQuery } = useContext(AppContext);
   const [userName, setUserName] = useState("");
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef(null);
-
   const totalItemsInCart = cart.reduce((total, item) => total + item.quantity, 0);
 
   const [ searchTerm ] = useState('');
@@ -44,7 +48,7 @@ export const Navbar =() => {
     if (userName) {
       navigate("/perfil");
     } else {
-      navigate("/login");
+      setShowLoginPopup(true);
     }
   };  
 
@@ -78,7 +82,7 @@ export const Navbar =() => {
               </div>
               {showMenu && (
                 <div className="dropdown-menu" ref={menuRef}>
-                  <button >Pedidos</button>
+                  <button onClick={() => navigate("/pedidos")}>Pedidos</button>
                   <button onClick={() => navigate("/perfil")}>Perfil</button>
                   <button onClick={handleLogout}>Sair</button>
                 </div>
@@ -94,7 +98,27 @@ export const Navbar =() => {
             </Link>
           </div>          
         </div>
-      </Header>  
+      </Header>
+      {showLoginPopup && (
+  <Login 
+    onClose={() => setShowLoginPopup(false)} 
+    onSwitchToCadastro={() => {
+      setShowLoginPopup(false);
+      setShowCadastroPopup(true);
+    }}
+  />
+)}
+
+{showCadastroPopup && (
+        <Cadastro 
+          onClose={() => setShowCadastroPopup(false)}
+          onSwitchToLogin={() => {
+            setShowCadastroPopup(false);
+            setShowLoginPopup(true);
+          }}
+        />
+      )}
+
       <div className="mobile-footer">
         <button onClick={() => navigate("/")}>
           <BiHome size={24} />
@@ -102,6 +126,11 @@ export const Navbar =() => {
         <button onClick={handleProfileClick}>
           <FaUserCircle size={24} />
         </button>
+        {userName && (  // <-- SOMENTE SE LOGADO
+          <button onClick={() => navigate("/pedidos")}>
+            <BiPackage size={24} />  {/* Ícone de caixinha */}
+          </button>
+        )}
         <button onClick={() => navigate("/carrinho")} className="cart-icon">
           <BiCart size={24} />
           {totalItemsInCart > 0 && <span className="cart-badge">{totalItemsInCart}</span>}
