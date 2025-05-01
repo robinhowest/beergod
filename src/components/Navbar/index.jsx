@@ -1,4 +1,4 @@
-import { BiCart, BiSearch } from "react-icons/bi"
+import { BiCart, BiSearch, BiHome,BiLogOut } from "react-icons/bi"
 import './styles.css'
 import { Header } from "../Header"
 import { Link, useNavigate } from "react-router-dom"
@@ -8,16 +8,11 @@ import { FaUserCircle } from "react-icons/fa"
 
 
 export const Navbar =() => {
-
-  const [ active, setActive ] = useState("wraper");
-
-  const mobileMenu = () => {
-    active === 'wraper' ? setActive('wraper wraperActive') : setActive('wraper');
-  }
   const navigate = useNavigate();
   const { cart, setSearchQuery, searchQuery } = useContext(AppContext);
   const [userName, setUserName] = useState("");
   const [showMenu, setShowMenu] = useState(false);
+  const menuRef = useRef(null);
 
   const totalItemsInCart = cart.reduce((total, item) => total + item.quantity, 0);
 
@@ -30,10 +25,13 @@ export const Navbar =() => {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem("user");
-    localStorage.removeItem("token");
-    setUserName("");
-    navigate("/");
+    const confirmLogout = window.confirm("Tem certeza que deseja sair da sua sessão?");
+    if (confirmLogout) {
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+      setUserName("");
+      navigate("/");
+    }
   };
 
   const handleSearch = () => {
@@ -42,32 +40,13 @@ export const Navbar =() => {
       .replace(/[\u0300-\u036f]/g, '');  // Remove acentos e diacríticos   
   };
   
-  const handleKeyDown = (e) => {
-    if (e.key === "Enter") {
-      handleSearch();
+  const handleProfileClick = () => {
+    if (userName) {
+      navigate("/perfil");
+    } else {
+      navigate("/login");
     }
   };  
-
-  const menuRef = useRef(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (menuRef.current && !menuRef.current.contains(event.target)) {
-        setShowMenu(false);
-      }
-    };
-  
-    if (showMenu) {
-      document.addEventListener("mousedown", handleClickOutside);
-    } else {
-      document.removeEventListener("mousedown", handleClickOutside);
-    }
-  
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-    };
-  }, [showMenu]);
-  
 
   return (
     <nav className="nav">
@@ -79,13 +58,13 @@ export const Navbar =() => {
             placeholder="Pesquisar"  
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
+            onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
           /> 
           <button className="search-lupa" title="Buscar Produto" onClick={handleSearch}>
               <i><BiSearch/></i>
           </button>
         </div>        
-        <div className={active}>
+        <div className="header-links">
           {!userName ? ( 
             <>
               <Link to='/cadastro'>Quero me cadastrar</Link>
@@ -115,12 +94,24 @@ export const Navbar =() => {
             </Link>
           </div>          
         </div>
-        <div onClick={mobileMenu} className="mobile-menu">
-            <div className="line1"></div>
-            <div className="line2"></div>
-            <div className="line3"></div>
-        </div>
-      </Header>       
+      </Header>  
+      <div className="mobile-footer">
+        <button onClick={() => navigate("/")}>
+          <BiHome size={24} />
+        </button>
+        <button onClick={handleProfileClick}>
+          <FaUserCircle size={24} />
+        </button>
+        <button onClick={() => navigate("/carrinho")} className="cart-icon">
+          <BiCart size={24} />
+          {totalItemsInCart > 0 && <span className="cart-badge">{totalItemsInCart}</span>}
+        </button>
+        {userName && (
+          <button onClick={handleLogout}>
+            <BiLogOut size={24} />
+          </button>
+        )}
+      </div>     
     </nav>
   )
 }
