@@ -56,7 +56,7 @@ function checkAdmin(req, res, next) {
 }
 
  //open route / public route
- app.get('/', (req, res) => {
+app.get('/', (req, res) => {
   res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
 })
 
@@ -64,7 +64,7 @@ function checkAdmin(req, res, next) {
 app.use(express.json())
 
 app.use(cors({
-  origin: ['http://localhost:5173', 'https://beergod.vercel.app'],
+  origin: ['https://beergod.vercel.app','http://localhost:5173'],
   credentials: true
 }));
 
