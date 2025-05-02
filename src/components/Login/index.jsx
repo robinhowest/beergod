@@ -7,7 +7,7 @@ import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { useEffect, useRef } from "react";
 import { Cadastro } from "../Cadastro";
 
-const API_URL = "https://beergod.onrender.com";
+const API_URL ="https://beergod.onrender.com";
 
 export function Login({ onClose, onSwitchToCadastro }) {
   const [showCadastroPopup, setShowCadastroPopup] = useState(false)

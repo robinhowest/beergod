@@ -5,7 +5,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
   import { useNavigate } from "react-router-dom";
   import { FiEye, FiEyeOff } from 'react-icons/fi';
 
-  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+  const API_URL = "https://beergod.onrender.com";
 
   export function Cadastro({onClose}) {
     const [erro, setError ] = useState("");
@@ -165,7 +165,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
                     type="text"
                     name="firstName"
                     className="form-field short-field"
-                    placeholder="Primeiro Nome"
+                    placeholder="Nome"
                   />
                   <ErrorMessage
                     component="span"

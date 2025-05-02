@@ -9,7 +9,6 @@ body {
   align-items: center;
   justify-content: center;
   background-color: #292727; /* Fundo preto */
-  margin-top: 50px;
 } 
  
 h1 {
@@ -37,14 +36,14 @@ h1 {
 }
   
 .form-row {
-  display: flex;
+ /* display: flex;*/
   gap: 20px;
 }
-
+/*
 .form-field.address-field {  
-  width: 187px; /* Garantindo que o campo preencha 70% da linha */
+  width: 187px; 
 }
-  
+ */ 
 .form-field {
   max-width: 100%;
   padding: 12px;
@@ -174,13 +173,16 @@ h1 {
     width: 315px;
   }  
   .form-row {
-    display: grid;
+    display: flex;
   }
 }
 
 @media (min-width: 768px) {
   .form-field.address-field {
     width: 448px;
+  }
+  .form-field.address-field {  
+    width: 187px; 
   }
 }
 
