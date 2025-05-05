@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Header } from '../Header';
 import './styles.css'; // Vamos criar um CSS simples para ele depois
 
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+const API_URL = "https://beergod.onrender.com";
 
 export const Pedidos = () => {
   const [pedidos, setPedidos] = useState([]);

@@ -9,10 +9,102 @@
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const API_URL = "https://beergod.onrender.com";
+    const API_URL ="https://beergod.onrender.com";
+    const [selectedSizes, setSelectedSizes] = useState({}); // Controle de tamanho selecionado para cada produto
+    const [addedMessage, setAddedMessage] = useState('');
+
+    const sizes = ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"];
+
+    const handleSizeClick = (product, size) => {
+      if (product.stock?.[size] > 0) {
+        setSelectedSizes(prev => ({
+          ...prev,
+          [product._id]: size, // Armazena o tamanho selecionado para o produto específico
+        }));
+      }
+    };
+
+    const handleAddToCart = (product) => {
+      // Verifica se o tamanho foi selecionado
+      const selectedSize = selectedSizes[product._id];
+      if (!selectedSize) {
+        alert('Selecione um tamanho antes de adicionar ao carrinho.');
+        return; // Interrompe o processo de adicionar ao carrinho
+      }
+
+      // Se o tamanho foi selecionado, adiciona ao carrinho
+      addToCart(product, selectedSize);
+
+      // Mostrar mensagem de sucesso
+      setAddedMessage(`${product.name} adicionado ao carrinho!`);
+
+      // Resetar o tamanho selecionado
+      setSelectedSizes(prev => {
+        const updatedSizes = { ...prev };
+        delete updatedSizes[product._id]; // Remover o tamanho selecionado após adicionar ao carrinho
+        return updatedSizes;
+      });
+
+      // Esconder a mensagem após 2 segundos
+      setTimeout(() => setAddedMessage(''), 2000);
+    };
+
+    const addToCart = async (product, selectedSize) => {
+      try {
+        // Chama a API para verificar o estoque do produto e o tamanho
+        const response = await fetch(`${API_URL}/product/${product._id}/stock?size=${selectedSize}`);
+        const stockItem = await response.json();
+        
+        // Verifique se a resposta tem o estoque
+        if (!stockItem || stockItem.stock === undefined) {
+          alert('Estoque não encontrado.');
+          return;
+        }
+    
+        const availableStock = stockItem.stock; // Acesse diretamente o estoque retornado pela API
+    
+        setCart((prevCart) => {
+          const existingIndex = prevCart.findIndex(
+            (item) => item._id === product._id && item.size === selectedSize
+          );
+    
+          if (existingIndex !== -1) {
+            const updatedQuantity = prevCart[existingIndex].quantity + 1;
+    
+            // Verifique se a quantidade no carrinho não ultrapassa o estoque
+            if (updatedQuantity <= availableStock) {
+              // Se a quantidade for válida, atualize o item no carrinho
+              const updatedCart = prevCart.map((item, index) =>
+                index === existingIndex
+                  ? { ...item, quantity: updatedQuantity }
+                  : item
+              );
+              localStorage.setItem('cart', JSON.stringify(updatedCart));
+              return updatedCart;
+            } else {
+              // Se a quantidade ultrapassar o estoque, exibe um alerta
+              alert(`Há apenas ${availableStock} item(s) disponível(eis) no estoque para o tamanho (${selectedSize}).`);
+              return prevCart;
+            }
+          } else {
+            // Se o produto não está no carrinho, adiciona com a quantidade 1
+            const updatedCart = [...prevCart, { ...product, quantity: 1, size: selectedSize }];
+            localStorage.setItem('cart', JSON.stringify(updatedCart));
+            return updatedCart;
+          }
+        });
+      } catch (error) {
+        console.error("Erro ao verificar o estoque: ", error);
+        alert("Erro ao verificar estoque.");
+      }
+    };
+    
+
+    const clearSearch = () => {
+      setSearchQuery('');
+    };
 
     useEffect(() => {
-      
       const fetchProducts = async () => {
         try {
           const response = await fetch(`${API_URL}/products`);
@@ -31,51 +123,30 @@
           setLoading(false);
         }
       };
-      
 
       fetchProducts();
     }, []);
 
     const filteredProducts = Array.isArray(products)
-    ? products
-        .filter(product => product.active)
-        .filter(product => {
-          const normalizedSearchQuery = searchQuery
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+      ? products
+          .filter(product => product.active)
+          .filter(product => {
+            const normalizedSearchQuery = searchQuery
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '');
 
-          const normalizedProductName = product.name
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+            const normalizedProductName = product.name
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '');
 
-          const normalizedProductDescription = product.description
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+            const normalizedProductDescription = product.description
+              .normalize('NFD')
+              .replace(/[\u0300-\u036f]/g, '');
 
-          return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
-            normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
-        })
-    : [];  // se não for array, retorna array vazio
-    
-
-    const addToCart = (product) => {
-      setCart((prevCart) => {
-        const existingIndex = prevCart.findIndex((item) => item._id === product._id);
-
-        const updatedCart = existingIndex !== -1
-          ? prevCart.map((item, index) =>
-              index === existingIndex ? { ...item, quantity: item.quantity + 1 } : item
-            )
-          : [...prevCart, { ...product, quantity: 1 }];
-
-        localStorage.setItem('cart', JSON.stringify(updatedCart));
-        return updatedCart;
-      });
-    };
-
-    const clearSearch = () => {
-      setSearchQuery('');
-    };
+            return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
+              normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
+          })
+      : [];
 
     if (loading) {
       return (
@@ -107,59 +178,99 @@
           Recarregar
         </button>
       </div>
-    );  
+    );
 
     return (
       <>    
-      <div className="promo-banner-container">
-        <div className="promo-banner">
-          <div className="promo-item">
-            <img src="/truck.svg" alt="Entrega" className="promo-icon-entrega" />
-            <h3>RECEBA EM CASA</h3>
-            <p>Enviamos para todo o Brasil</p>
-          </div>
-          <div className="promo-item">
-            <img src="/pix.svg" alt="Pix" className="promo-icon-pix" />
-            <h3>DESCONTO DE 10%</h3>
-            <p>No pagamento via PIX</p>
-          </div>
-          <div className="promo-item">
-            <img src="/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
-            <h3>PARCELE EM ATÉ 12x</h3>
-            <p>Sem juros no cartão</p>
+        <div className="promo-banner-container">
+          <div className="promo-banner">
+            <div className="promo-item">
+              <img src="/truck.svg" alt="Entrega" className="promo-icon-entrega" />
+              <h3>RECEBA EM CASA</h3>
+              <p>Enviamos para todo o Brasil</p>
+            </div>
+            <div className="promo-item">
+              <img src="/pix.svg" alt="Pix" className="promo-icon-pix" />
+              <h3>DESCONTO DE 10%</h3>
+              <p>No pagamento via PIX</p>
+            </div>
+            <div className="promo-item">
+              <img src="/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
+              <h3>PARCELE EM ATÉ 12x</h3>
+              <p>Sem juros no cartão</p>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div className="container">
-        {filteredProducts.length > 0 ? (
-          filteredProducts.map((product) => (
-            <div className="container-div" key={product._id}>
-              <img src={product.image} alt={product.name} />
-              <h2>
-                {new Intl.NumberFormat('pt-BR', {
-                  style: 'currency',
-                  currency: 'BRL'
-                }).format(product.price)}
-              </h2>
-              <div>
-                <h2>{product.name}</h2>
-                <p>{product.description}</p>
-              </div>
-              <div className="button-div">
-                <button className="button-product" type="button" onClick={() => addToCart(product)}>
-                  Adicionar ao Carrinho
-                </button>
-              </div>
-            </div>
-          ))
-        ) : (
-          <div className="search-not">
-            <p className="messenger-search">Nenhum produto encontrado</p>
-            <button className="button-return" onClick={clearSearch}>Retornar</button>
+        {addedMessage && (
+          <div className="added-message">
+            {addedMessage}
           </div>
         )}
-      </div>
+        <div className="container">
+          {filteredProducts.length > 0 ? (
+            filteredProducts.map((product) => (
+              <div className="container-div" key={product._id}>
+                <img src={product.image} alt={product.name} />
+                <div className="product-info-pri">
+                  <h2>{product.name}</h2>
+                  <p>{product.description}</p>
+                  <div className="sizes">
+                  {sizes.map((size) => (
+                    <button
+                      key={size}
+                      className={`size-button ${
+                        selectedSizes[product._id] === size ? "selected" : ""
+                      } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`} // ✅ Agora protegido
+                      onClick={() => handleSizeClick(product, size)}
+                      disabled={product.stock?.[size] === 0} // ✅ Agora protegido
+                    >
+                      {size}
+                    </button>
+                  ))}
+
+                  </div>
+                </div>
+
+                <div className="price-info">
+                  <h2>
+                    {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price)}
+                  </h2>
+                  <p className="installments">
+                    Em até 12x de {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price / 12)}
+                  </p>
+                  <p className="pix-discount">
+                    ou {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price * 0.9)} no Pix
+                  </p>
+                </div>
+                
+                <div className="button-div">
+                  <button
+                    className="button-product"
+                    type="button"
+                    onClick={() => handleAddToCart(product)} // Passando o produto
+                    disabled={!selectedSizes[product._id]} // Desabilita se o tamanho não foi selecionado
+                  >
+                    Adicionar
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="search-not">
+              <p className="messenger-search">Nenhum produto encontrado</p>
+              <button className="button-return" onClick={clearSearch}>Retornar</button>
+            </div>
+          )}
+        </div>
       </>
     );
   };

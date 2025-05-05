@@ -1,33 +1,66 @@
+
+
 .container-pedidos {
-  max-width: 800px;
+  max-width: 1000px;
   margin: 0 auto;
   padding: 20px;
 }
 
-.pedido-card {
-  border: 1px solid #ccc;
-  border-radius: 10px;
-  padding: 16px;
-  margin-bottom: 20px;
-  background-color: #f8f8f8;
+h1 {
+  text-align: center;
+  margin-bottom: 24px;
+  font-size: 32px;
+  color: #ffffff;
 }
+
+.pedido-card {
+  background: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease;
+}
+
+.pedido-card:hover {
+  transform: scale(1.01);
+}
+
 .pedido-card input {
   margin-top: 8px;
-  padding: 6px;
+  padding: 10px;
   width: 100%;
+  background-color: #2c2c2c;
+  border: 1px solid #555;
+  border-radius: 8px;
+  color: #e0e0e0;
 }
+
+.pedido-card input::placeholder {
+  color: #aaa;
+}
+
 .pedido-card button {
-  margin-top: 8px;
-  padding: 8px 16px;
-  width: 100px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  margin-top: 12px;
+  padding: 10px 16px;
+  width: 100%;
+  background-color: #6200ea;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.pedido-card button:hover {
+  background-color: #3700b3;
 }
 
 .no-orders-message {
-  font-size: 18px;
-  color: #666;
+  font-size: 20px;
+  color: #bbb;
   margin-top: 20px;
   text-align: center;
 }
@@ -36,30 +69,31 @@
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
+  margin-top: 12px;
 }
 
 .product-item {
   width: 100%; /* Mobile first */
+  background: #2c2c2c;
+  border-radius: 8px;
   display: flex;
   align-items: center;
-  padding: 8px;
+  padding: 10px;
   box-sizing: border-box;
-  border: 1px solid #e0e0e0;
-  border-radius: 6px;
-  background-color: #f9f9f9;
+  border: 1px solid #444;
 }
 
 .product-image {
   width: 60px;
   height: 60px;
   object-fit: cover;
-  border-radius: 4px;
-  margin-right: 12px;
+  border-radius: 6px;
+  margin-right: 14px;
 }
 
 .product-details p {
   margin: 2px 0;
-  color: black  ;
+  color: #ddd;
 }
 
 .product-details {
@@ -67,6 +101,7 @@
   flex-direction: column;
 }
 
+/* Tablet: 2 por linha */
 @media (min-width: 600px) {
   .product-item {
     width: calc(50% - 8px);
@@ -78,4 +113,15 @@
   .product-item {
     width: calc(33.33% - 10.66px);
   }
+}
+
+.status-message {
+  background-color: #2e7d32;
+  color: #ffffff;
+  padding: 10px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.5);
 }

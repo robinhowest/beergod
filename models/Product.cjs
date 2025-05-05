@@ -5,8 +5,17 @@ const ProductSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   description: {type: String},
   image: {type: String},
-  quantity: { type: Number, default: 1 },
-  active: { type: Boolean, default: true }
+  active: { type: Boolean, default: true },
+  stock: {
+    P: { type: Number, default: 0 },
+    M: { type: Number, default: 0 },
+    G: { type: Number, default: 0 },
+    GG: { type: Number, default: 0 },
+    "1GG": { type: Number, default: 0 },
+    "2GG": { type: Number, default: 0 },
+    "3GG": { type: Number, default: 0 },
+    "4GG": { type: Number, default: 0 },
+  },
 }, { timestamps: true });
 
 module.exports = mongoose.model('Product', ProductSchema);

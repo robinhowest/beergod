@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const port = process.env.PORT || 3000;
+const axios = require('axios');
  
 const app = express() 
 const cors = require('cors');
@@ -22,15 +23,17 @@ function checkToken(req, res, next) {
   }
 
   try {
-
     const secret = process.env.SECRET
+    const decoded = jwt.verify(token, secret) // Decodificando o token
 
-    jwt.verify(token, secret)
+    req.user = decoded // Atribuindo o usuário decodificado ao req.user
 
-    next()
-
-  } catch(error) {
-    res.status(400).json({ msg: 'Token invalido'})
+    next() // Chama o próximo middleware
+  } catch (error) {
+    if (error.name === 'TokenExpiredError') {
+      return res.status(401).json({ msg: 'Nescessario fazer Login' })
+    }
+    res.status(400).json({ msg: 'Token inválido' })
   }
 }
 
@@ -55,18 +58,48 @@ function checkAdmin(req, res, next) {
   }
 }
 
- //open route / public route
-app.get('/', (req, res) => {
-  res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
-})
-
-//config json response
-app.use(express.json())
-
 app.use(cors({
   origin: ['https://beergod.vercel.app','http://localhost:5173'],
   credentials: true
 }));
+
+//config json response
+app.use(express.json())
+
+app.post('/calcular-frete', async (req, res) => {
+  try {
+    const { from, to, package: pacote, service } = req.body;
+
+    const response = await axios.post(
+      'https://www.melhorenvio.com.br/api/v2/me/shipment/calculate',
+      {
+        from,
+        to,
+        package: pacote,
+        services: [service]
+      },
+      {
+        headers: {
+          Accept: 'application/json',
+          Authorization: `Bearer ${process.env.MELHOR_ENVIO_TOKEN}`,
+          'Content-Type': 'application/json',
+          'User-Agent': process.env.USER_AGENT_EMAIL
+        }
+      }
+    );
+
+    res.status(200).json(response.data);
+  } catch (error) {
+    console.error(error.response?.data || error.message);
+    res.status(error.response?.status || 500).json({
+      error: error.response?.data || 'Erro ao calcular frete'
+    });
+  }
+});
+
+app.get('/', (req, res) => {
+  res.status(200).json({ msg: 'Bem vindo a nossa Api!' })
+})
 
 //private route 
 app.get("/user/:id", checkToken, async (req, res) => {
@@ -154,9 +187,44 @@ app.post('/auth/register', async (req, res) =>{
 
 // CREATE - Criar novo pedido
 app.post('/order', checkToken, async (req, res) => {
+  const authHead = req.headers['authorization'];
+  const token = authHead && authHead.split(" ")[1];
+
+  if (!token) {
+    return res.status(401).json({ msg: 'Acesso negado' });
+  }
+
   try {
     const userId = req.user.id;
     const { products, total } = req.body;
+
+    // Verificar e atualizar o estoque para cada produto
+    for (const item of products) {
+      const product = await Product.findById(item.productId);
+
+      if (!product) {
+        return res.status(404).json({ msg: `Produto não encontrado: ${item.productId}` });
+      }
+
+      // Verificar se o estoque para o tamanho escolhido é suficiente
+      if (!product.stock || product.stock[item.size] === undefined || product.stock[item.size] < item.quantity) {
+        return res.status(400).json({
+          msg: `Estoque insuficiente para o produto ${product.name} tamanho ${item.size}. Há apenas ${product.stock[item.size]} disponível.`
+        });
+      }
+
+      // Atualiza o estoque
+      product.stock[item.size] -= item.quantity;
+
+      // Garantir que o estoque não fique negativo
+      if (product.stock[item.size] < 0) {
+        product.stock[item.size] = 0;
+      }
+
+      await product.save();
+    }
+
+    // Criar o novo pedido
     const newOrder = new Order({ products, total, userId });
     const savedOrder = await newOrder.save();
     res.status(201).json(savedOrder);
@@ -164,6 +232,8 @@ app.post('/order', checkToken, async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 });
+
+
 
 // READ - Listar todos os pedidos
 app.get('/order', async (req, res) => {
@@ -247,7 +317,7 @@ app.post("/auth/login", async (req, res) => {
     const token = jwt.sign(
       { id: user._id, role: user.role },
       secret,
-      { expiresIn: '1h' }
+      { expiresIn: '7d' }
     );
     
   return res.status(200).json({ msg: 'Autenticaçao realizada com sucesso', token, user })
@@ -300,6 +370,29 @@ app.put('/user/:id', checkToken, async (req, res) => {
   }
 });
 
+// Buscar estoque de um produto por ID e tamanho
+app.get('/product/:id/stock', async (req, res) => {
+  const { id } = req.params;
+  const { size } = req.query;
+
+  try {
+    const product = await Product.findById(id);
+
+    if (!product) {
+      return res.status(404).json({ msg: 'Produto não encontrado' });
+    }
+
+    if (!size || !product.stock || product.stock[size] === undefined) {
+      return res.status(400).json({ msg: `Estoque não encontrado para o tamanho ${size}` });
+    }
+
+    // Retorna a quantidade disponível no estoque para o tamanho
+    res.status(200).json({ stock: product.stock[size] });
+  } catch (err) {
+    console.error("Erro ao buscar estoque:", err);
+    res.status(500).json({ msg: 'Erro ao buscar estoque', error: err.message });
+  }
+});
 
 // GET all products
 app.get('/products', async (req, res) => {

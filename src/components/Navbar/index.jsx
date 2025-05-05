@@ -7,6 +7,9 @@ import { AppContext } from "../../Context/AppContext"
 import { FaUserCircle } from "react-icons/fa"
 import { Login } from "../Login"
 import { Cadastro } from "../Cadastro"
+import { jwtDecode } from "jwt-decode"; // ✅ certo
+
+
 
 
 export const Navbar =() => {
@@ -21,22 +24,50 @@ export const Navbar =() => {
   const totalItemsInCart = cart.reduce((total, item) => total + item.quantity, 0);
 
   const [ searchTerm ] = useState('');
+
+  const handleLogout = (expired = false) => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+    setUserName("");
+    navigate("/");
+  
+    if (expired) {
+      alert("Sua sessão expirou. Faça login novamente."); // Mostra mensagem só se foi expiração
+    }
+  };
+
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!token) return;
+  
+    try {
+      const decoded = jwtDecode(token);
+      const exp = decoded.exp * 1000; // exp é em segundos, transformamos para milissegundos
+      const now = Date.now();
+      const timeLeft = exp - now;
+  
+      if (timeLeft <= 0) {
+        handleLogout(true);
+      } else {
+        const timer = setTimeout(() => {
+          handleLogout(true);
+        }, timeLeft);
+  
+        return () => clearTimeout(timer);
+      }
+    } catch (error) {
+      console.error("Erro ao decodificar o token:", error);
+      handleLogout(true);
+    }
+  }, []);
+  
+
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
     if (user && user.firstName) {
       setUserName(user.firstName);
     }
-  }, []);
-
-  const handleLogout = () => {
-    const confirmLogout = window.confirm("Tem certeza que deseja sair da sua sessão?");
-    if (confirmLogout) {
-      localStorage.removeItem("user");
-      localStorage.removeItem("token");
-      setUserName("");
-      navigate("/");
-    }
-  };
+  }, []); 
 
   const handleSearch = () => {
     const normalizedSearchTerm = searchTerm

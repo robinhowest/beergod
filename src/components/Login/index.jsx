@@ -2,9 +2,8 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as yup from "yup";
 import './styles.css';
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { FiEye, FiEyeOff } from 'react-icons/fi';
-import { useEffect, useRef } from "react";
 import { Cadastro } from "../Cadastro";
 
 const API_URL ="https://beergod.onrender.com";
@@ -21,18 +20,36 @@ export function Login({ onClose, onSwitchToCadastro }) {
     onSwitchToCadastro && onSwitchToCadastro();
   };
   
+  function handleUnauthorized() {
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('user');
+    window.location.href = '/'; // ou navigate('/'), depende do seu sistema de rotas
+  }
 
-  useEffect(() => {
-    function handleClickOutside(event) {
-      if (loginRef.current && !loginRef.current.contains(event.target)) {
-        onClose && onClose(); // Se tiver a função onClose, fecha
-      }
+  async function fetchWithAuth(url, options = {}) {
+    const token = localStorage.getItem('token');
+    
+    if (!token) {
+      handleUnauthorized(); // Caso não tenha token, chama o logout imediatamente
+      return;
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+    
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      ...options.headers, // Permite sobrescrever os headers quando necessário
     };
-  }, [onClose]);
+  
+    const response = await fetch(url, { ...options, headers });
+  
+    if (response.status === 401) {
+      handleUnauthorized(); // Token expirado ou inválido
+      throw new Error('Unauthorized');
+    }
+  
+    return response;
+  }
 
   const validationSchema = yup.object().shape({
     email: yup
@@ -85,6 +102,18 @@ export function Login({ onClose, onSwitchToCadastro }) {
       alert("Erro ao tentar fazer login. Tente novamente.");
     }
   }
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (loginRef.current && !loginRef.current.contains(event.target)) {
+        onClose && onClose(); // Se tiver a função onClose, fecha
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, [onClose]); 
 
   return (
     <div className="login-popup">
