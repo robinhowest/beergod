@@ -75,8 +75,8 @@ app.post('/calcular-frete', async (req, res) => {
       {
         from,
         to,
-        package: pacote,
-        services: [service]
+        package: pacote
+        
       },
       {
         headers: {

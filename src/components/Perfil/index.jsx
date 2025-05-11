@@ -2,8 +2,9 @@ import { useState, useEffect } from "react";
 import "./styles.css"; // Você pode criar esse CSS depois
 import { Header } from "../Header";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
-const API_URL ="https://beergod.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
 export const Perfil = () => {
   const [userData, setUserData] = useState(null);
@@ -22,6 +23,20 @@ export const Perfil = () => {
     city: "",
     postalCode: "",
   });
+
+  async function buscarEnderecoPorCep(cep) {
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      if (!response.ok) throw new Error('Erro ao buscar CEP');
+      const data = await response.json();
+      if (data.erro) throw new Error('CEP não encontrado');
+      return data; // Retorna { localidade, uf, ... }
+    } catch (error) {
+      console.error(error);
+      throw error;
+    }
+  }
+  
 
   useEffect(() => {
     async function fetchUserData() {
@@ -65,10 +80,35 @@ export const Perfil = () => {
   function handleChange(e) {
     const { name, value } = e.target;
     setEditedData(prev => ({ ...prev, [name]: value }));
+  
+    // Se o campo alterado for "postalCode" e tiver 8 números
+    if (name === 'postalCode' && value.replace(/\D/g, '').length === 8) {
+      buscarEnderecoPorCep(value.replace(/\D/g, ''))
+        .then(data => {
+          setEditedData(prev => ({
+            ...prev,
+            city: data.localidade,
+            state: data.uf,
+          }));
+        })
+        .catch(err => {
+          console.error('Erro ao buscar endereço pelo CEP:', err);
+          // Se quiser, avise o usuário com um toast ou mensagem
+          alert('CEP inválido ou não encontrado.');
+        });
+    }
   }
+  
 
   async function handleSubmit() {
     try {
+      // 🛑 Validação do CEP
+    const cep = editedData.postalCode.replace(/\D/g, '');
+    if (cep.length !== 8) {
+      toast.error('Por favor, insira um CEP válido com exatamente 8 dígitos.');
+      setSaving(false);
+      return;
+    }
       setSaving(true);
       const token = localStorage.getItem("token");
       await fetch(`${API_URL}/user/${userData._id}`, {
@@ -80,6 +120,8 @@ export const Perfil = () => {
         body: JSON.stringify(editedData),
       });
       setUserData(editedData);
+      const updatedUser = { ...JSON.parse(localStorage.getItem('user')), ...editedData };
+      localStorage.setItem('user', JSON.stringify(updatedUser));
       setIsEditing(false);
       setSaving(false);
     } catch (error) {
@@ -152,7 +194,7 @@ export const Perfil = () => {
             name="state"
             value={editedData.state}
             onChange={handleChange}
-            disabled={!isEditing}
+            disabled
           />
 
           <label>Cidade:</label>
@@ -161,7 +203,7 @@ export const Perfil = () => {
             name="city"
             value={editedData.city}
             onChange={handleChange}
-            disabled={!isEditing}
+            disabled
           />
 
           <label>CEP:</label>

@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { Cadastro } from "../Cadastro";
 
-const API_URL ="https://beergod.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
 export function Login({ onClose, onSwitchToCadastro }) {
   const [showCadastroPopup, setShowCadastroPopup] = useState(false)

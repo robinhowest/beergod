@@ -79,7 +79,8 @@ aside {
   
 
   button {
-    display: flex;
+   /* display: flex;*/
+    display: none;
     align-items: center;
     background: transparent;
     border: 0;
@@ -123,4 +124,122 @@ tbody h2 {
   height: 10%;
 }
 
+.payment-options {
+  margin-top: 2rem;
+  padding: 1rem;
+  background: #1c1c1c;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
 
+.payment-options h2 {
+  color: #fff;
+  font-size: 1.5rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.payment-methods {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); 
+  gap: 1.2rem;
+}
+
+.payment-methods label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: #2a2a2a;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.payment-methods input[type="radio"] {
+  display: none;
+}
+
+.payment-methods label:hover,
+.payment-methods input[type="radio"]:checked + div {
+  border-color: #4caf50;
+  background: #333;
+}
+
+.promo-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.promo-icon-pix,
+.promo-icon-cartoes {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 0.5rem;
+}
+
+.promo-item h3 {
+  color: #4caf50;
+  font-size: 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.promo-item p {
+  color: #ccc;
+  font-size: 0.85rem;
+}
+
+.installments-select {
+  margin-top: 2rem;
+  text-align: center;
+}
+
+.installments-select label {
+  display: block;
+  color: #fff;
+  margin-bottom: 0.5rem;
+  font-weight: bold;
+}
+
+.installments-select select {
+  width: 200px;
+  padding: 10px;
+  background: #2a2a2a;
+  color: #fff;
+  border: 2px solid #4caf50;
+  border-radius: 8px;
+  font-size: 1rem;
+  appearance: none;
+  outline: none;
+  transition: 0.3s;
+}
+
+.installments-select select:hover {
+  background: #333;
+}
+
+/* Responsividade extra */
+@media (max-width: 600px) {
+  .payment-methods {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-options {
+    padding: 0.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .payment-methods {
+    grid-template-columns: repeat(2, 1fr); /* continua 2 mesmo no celular */
+    gap: 0.5rem;
+  }
+  .payment-methods label{
+    gap: 0.5rem;
+    width: 115px;
+  }
+}

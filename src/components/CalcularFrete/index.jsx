@@ -1,145 +1,238 @@
-import React, { useState } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
+import React, { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+import './styles.css';
+import { useNavigate } from 'react-router-dom';
 
-export default function CalcularFrete({ setFreteSelecionado }) {
-    
+
+export default function CalcularFrete({ setFreteSelecionado, cart }) {
   const [cepDestino, setCepDestino] = useState('');
   const [fretes, setFretes] = useState([]);
   const [loading, setLoading] = useState(false);
+  const Navigate = useNavigate();
+  const user = JSON.parse(localStorage.getItem('user'));
+  const [freteSelecionadoIndex, setFreteSelecionadoIndex] = useState(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem('user'); // <-- Pega o user do localStorage
+    if (userData) {
+      const user = JSON.parse(userData);
+      if (user.postalCode) {
+        setCepDestino(user.postalCode.toString().padStart(8, '0')); 
+        // .toString().padStart(8, '0') garante que fique com 8 dígitos
+      }
+    }
+  }, []);
+
+  const temFreteGratis = (carrinho = cart) => {
+    const quantidadeTotal = carrinho.reduce((total, item) => total + (item.quantity || 1), 0);
+    return quantidadeTotal >= 4;
+  };
+
+  useEffect(() => {
+  if (cart.length > 0 && cepDestino.length === 8) {
+    calcularFrete();
+  }
+  setFreteSelecionado(null);
+  setFreteSelecionadoIndex(null);
+}, [cart, cepDestino]);
   
 
+  const calcularPeso = () => {
+    return cart.reduce((total, item) => {
+      const pesoPorItem = item.weight || 0.3; // Peso padrão de 0.3kg se não tiver definido
+      return total + (pesoPorItem * (item.quantity || 1));
+    }, 0);
+  };
+  
+  
+  
   const calcularFrete = async () => {
-    if (!/^\d{8}$/.test(cepDestino)) {
+  if (!cart || cart.length === 0) {
+    setTimeout(() => {
+      toast.error('Seu carrinho está vazio. Adicione produtos antes de calcular o frete.');
+    }, 100);
+    return;
+  }
+  
+  if (!/^\d{8}$/.test(cepDestino)) {
+    setTimeout(() => {
       toast.error('Por favor, insira um CEP válido (8 números).');
+    }, 100);
+    return;
+  }
+
+  const cartSnapshot = JSON.stringify(cart);
+  setLoading(true);
+  
+  try {
+    const cepOrigem = '49300-000';
+    const comprimento = '20';
+    const altura = '15';
+    const largura = '15';
+    const peso = calcularPeso();
+
+    if (temFreteGratis(cart)) { // <-- Verifica aqui, antes de chamar API
+      setFretes([{ name: "Frete Grátis", price: 0, delivery_time: 3 }]);
+      setTimeout(() => {
+        toast.success('Frete grátis aplicado!');
+      }, 100);
+      return; // 🛑 Sai daqui. Nem chama API.
+    }
+
+    // Se não tem frete grátis, aí sim calcula normal:
+    const response = await fetch(`${API_URL}/calcular-frete`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from: { postal_code: cepOrigem.replace(/\D/g, '') },
+        to: { postal_code: cepDestino.replace(/\D/g, '') },
+        package: {
+          height: Number(altura),
+          width: Number(largura),
+          length: Number(comprimento),
+          weight: Number(peso),
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Erro ao calcular frete');
+    }
+
+    const data = await response.json();
+
+    if (cartSnapshot !== JSON.stringify(cart)) {
+      setTimeout(() => {
+        toast.error('Carrinho alterado durante o cálculo. Recalcule o frete.');
+      }, 100);
       return;
     }
 
-    setLoading(true);
-    try {
-      const cepOrigem = '49300-000';
-      const peso = '1';
-      const comprimento = '20';
-      const altura = '15';
-      const largura = '15';
+    const pac = data.find(f => f.name.includes('PAC'));
+    const sedex = data.find(f => f.name.includes('SEDEX'));
+    const opcoesFrete = [pac, sedex].filter(Boolean);
 
-      const calcular = async (service) => {        
-        const response = await fetch(`${API_URL}/calcular-frete`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            from: {
-              postal_code: cepOrigem.replace(/\D/g, '')
-            },
-            to: {
-              postal_code: cepDestino.replace(/\D/g, '')
-            },
-            package: {
-              height: Number(altura),
-              width: Number(largura),
-              length: Number(comprimento),
-              weight: Number(peso)
-            },
-            service // <------ aqui você adiciona o serviço
-          }),
-        });
-      
-        if (!response.ok) {
-          throw new Error('Erro ao calcular frete');
-        }      
-        return response.json();
-      };      
-
-      const pac = await calcular('41106');
-      const sedex = await calcular('40010');
-
-      setFretes([
-        { tipo: 'PAC', ...pac },
-        { tipo: 'SEDEX', ...sedex },
-      ]);
-      
+    setFretes(opcoesFrete);
+    setTimeout(() => {
       toast.success('Fretes calculados com sucesso!');
-    } catch (error) {
-      console.error('Erro ao calcular frete:', error);
-      toast.error('Erro ao calcular o frete. Tente novamente.');
-    } finally {
-      setLoading(false);
-    }
-  };
+    }, 100);
 
-  const selecionarFrete = (frete) => {
-    setFreteSelecionado(frete);
-    toast.success(`Frete ${frete.tipo} selecionado!`);
+  } catch (error) {
+    console.error('Erro ao calcular frete:', error);
+    setTimeout(() => {
+      toast.error('Erro ao calcular o frete. Tente novamente.');
+    }, 100);
+  } finally {
+    setLoading(false);
+  }
+};
+
+
+  
+  const selecionarFrete = (frete) => {  
+    if (frete && frete.name && (frete.price != null) && frete.delivery_time !== undefined)
+      {
+      const freteAdaptado = {
+        tipo: frete.name,
+        price: frete.price,
+        PrazoEntrega: frete.delivery_time,
+      };
+  
+      setFreteSelecionado(freteAdaptado);
+      setTimeout(() => {
+        toast.success(`Frete ${freteAdaptado.tipo} selecionado!`);
+      }, 100);
+      
+    } else {
+      console.error('Tentou selecionar um frete inválido:', frete);
+      setTimeout(() => {
+      toast.error('Erro ao selecionar frete. Tente novamente.');
+    }, 100);
+    }    
   };
+  
 
   return (
-    <div className="p-4">
-      <ToastContainer />
-
-      <h2 className="text-xl font-bold mb-4">Calcular Frete</h2>
-
+    <div className="frete-container">
+      <h2>Calcular Frete</h2>
       <input
         type="text"
-        placeholder="Digite seu CEP (somente números)"
+        placeholder={cepDestino ? '' : "Digite seu CEP (somente números)"}
         value={cepDestino}
         onChange={(e) => setCepDestino(e.target.value.replace(/\D/g, ''))}
-        className="border p-2 mb-4 w-full"
+        className="frete-input"
         maxLength={8}
+        disabled
       />
 
       <button
         onClick={calcularFrete}
-        className="bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50 flex items-center justify-center gap-2 w-full"
+        className="frete-button"
         disabled={loading || cepDestino.length !== 8}
       >
-        {loading ? (
-          <>
-            <svg
-              className="animate-spin h-5 w-5 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              ></circle>
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v8H4z"
-              ></path>
-            </svg>
-            Calculando...
-          </>
-        ) : (
-          'Calcular Frete'
-        )}
+        {loading ? 'Calculando...' : 'Calcular Frete'}
+      </button>
+      
+      <div style={{ marginTop: '20px' }}>
+      <button className="frete-button" onClick={() => Navigate('/perfil')}>
+        Alterar Endereço
       </button>
 
+      <div className='frete-address'>
+        <p><strong>Endereço de entrega:</strong></p>
+        <p><strong>Rua:</strong> {user?.address || '-'}
+          <strong>, </strong> {user?.houseNumber || '-'}</p>
+        <p><strong>Cidade:</strong> {user?.city || '-'}
+          <strong> - </strong> {user?.state || '-'}</p>
+      </div>
+    </div>
       <div className="mt-6">
-        {fretes.map((frete, index) => (
-          <div key={index} className="border p-4 mb-4 rounded shadow">
-            <h3 className="text-lg font-semibold">{frete.tipo}</h3>
-            <p>Valor: {frete.price ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}` : 'Valor indisponível'}</p>
+        {fretes.map((frete, index) => {
+          const valorDisponivel = frete.price !== undefined && frete.price !== null;
+          const isSelectable = valorDisponivel && !loading; // 🔥 Adicionado: só pode clicar se loading = false
+          return (
+            <div key={index} className="frete-card" onClick={() => {
+              if (isSelectable) { // Só permite clicar se o valor estiver disponível
+                selecionarFrete(frete);
+                setFreteSelecionadoIndex(index);
+              }
+            }}  style={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              cursor: isSelectable ? 'pointer' : 'not-allowed', // 🔥 Altera o cursor
+              opacity: isSelectable ? 1 : 0.6, // 🔥 Deixa visualmente desativado
+              marginBottom: '10px' 
+            }}
+          >
+            {/* Bolinha */}
+      <div style={{
+        width: '20px',
+        height: '20px',
+        borderRadius: '50%',
+        border: '2px solid #333',
+        marginRight: '10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: freteSelecionadoIndex === index ? '#cfddd3' : 'transparent'
+      }}>
+      </div>
 
-            <p>Prazo: {frete.delivery_time} dias úteis</p>
-            <button
-              onClick={() => selecionarFrete(frete)}
-              className="mt-2 bg-green-600 text-white px-4 py-2 rounded w-full"
-            >
-              Selecionar Frete
-            </button>
-          </div>        
-        ))}
-      </div>      
+      {/* Texto do frete */}
+      <div>
+        <h3>{frete.name}</h3>
+        <p>Valor: {valorDisponivel
+          ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
+          : 'Valor indisponível'}
+        </p>
+        <p>Prazo: {frete.delivery_time} dias úteis</p>
+      </div>
+    </div>
+  );
+})}
+      </div>
     </div>
   );
 }

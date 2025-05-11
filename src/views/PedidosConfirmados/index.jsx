@@ -4,7 +4,7 @@ import './styles.css';
 export function PedidosConfirmados() {
   const [orders, setOrders] = useState([]);
   const [message, setMessage] = useState('');
-  const API_URL = "https://beergod.onrender.com";
+  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
   useEffect(() => {
     const fetchOrders = async () => {

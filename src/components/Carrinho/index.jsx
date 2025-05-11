@@ -6,17 +6,59 @@ import { Sumary } from '../Sumary';
 import { BiTrash } from 'react-icons/bi';
 import { useNavigate } from 'react-router-dom';
 import CalcularFrete from '../CalcularFrete';
-const API_URL ="https://beergod.onrender.com";
+import { useMemo } from 'react';
+import { toast } from 'react-toastify';
+const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
 export const Cart = () => {
   const [freteSelecionado, setFreteSelecionado] = useState(null);
-  const { cart, setCart } = useContext(AppContext);
+  const { cart, setCart } = useContext(AppContext);  
+  const [paymentMethod, setPaymentMethod] = useState('');
+  const [installments, setInstallments] = useState(1);
+
+
   const navigate = useNavigate();
 
   const userId = localStorage.getItem('userId');
+
+  const freteValor = freteSelecionado && freteSelecionado.price
+  ? parseFloat(freteSelecionado.price.replace(',', '.'))
+  : 0;
   
   const handleCheckout = async () => {
     const purchaseTime = new Date().toLocaleString();
+
+    const allItemsSelected = cart.every(item => item.size);
+    if (!allItemsSelected) {
+      toast.error("Por favor, selecione o tamanho para todos os produtos antes de finalizar a compra.");
+      return;
+    }
+ 
+    if (!userId) {
+      toast.error("Usuário não identificado. Faça login antes de finalizar a compra.");
+      return;
+    }     
+
+    try {
+      const token = localStorage.getItem("token");  
+      
+      for (const item of cart) {
+      const response = await fetch(`${API_URL}/product/${item._id}/stock?size=${item.size}`);
+      const stockItem = await response.json();
+      
+      if (!stockItem || stockItem.stock === undefined) {
+        toast.error(`Estoque do produto ${item.name} não encontrado.`);
+        return;
+      }
+
+      const availableStock = stockItem.stock;
+
+      if (item.quantity > availableStock) {
+        toast.error(`Estoque insuficiente para ${item.name} (Tamanho: ${item.size}). Apenas ${availableStock} disponível(s).`);
+        return; // Interrompe o checkout
+      }
+    }
+
     const orderData = {
       products: cart.map(item => ({
         productId: item._id,
@@ -24,28 +66,15 @@ export const Cart = () => {
         price: item.price,
         quantity: item.quantity,
         image: item.image,
-        size: item.size        
+        size: item.size,
+        paymentMethod,
+        installments: paymentMethod === 'card' ? installments : 1,        
       })),
       total: cartTotal,
       frete: freteSelecionado,
       userId,
-    };
-
-    const allItemsSelected = cart.every(item => item.size);
-
-  
-  if (!allItemsSelected) {
-    alert("Por favor, selecione o tamanho para todos os produtos antes de finalizar a compra.");
-    return;
-  }
- 
-    if (!userId) {
-      alert("Usuário não identificado. Faça login antes de finalizar a compra.");
-      return;
-    }
-
-    try {
-      const token = localStorage.getItem("token");     
+    };    
+    
       const response = await fetch(`${API_URL}/order`, {
         method: 'POST',
         headers: {
@@ -53,26 +82,37 @@ export const Cart = () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify(orderData),
-      }).then(savedOrder => {
-        // Processamento do pedido
-        setCart([]);
-        localStorage.removeItem('cart');
-        navigate('/checkout', {
-          state: {
-            cartTotal,
-            purchasedItems: cart,
-            purchaseTime,
-            orderId: savedOrder._id, // opcional
-          },
-        });
       })
+      
+      const savedOrder = await response.json();      
+      setCart([]);
+      localStorage.removeItem('cart');
+      navigate('/checkout', {
+        state: {
+          cartTotal,
+          purchasedItems: cart,
+          purchaseTime,
+          orderId: savedOrder._id,
+        },
+      });      
   
     } catch (err) {
       console.error(err);
-      alert("Erro ao finalizar pedido");
+      toast.error("Erro ao finalizar pedido");
     }
   };
   
+  const baseTotal = useMemo(() => {
+    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  }, [cart]);
+
+  const cartTotal = useMemo(() => {
+    let total = baseTotal;
+    if (paymentMethod === 'pix') {
+      total *= 0.9; // 10% de desconto
+    }
+    return total;
+  }, [baseTotal, freteValor, paymentMethod]);
 
   const handleDec = (_id, size) => {
     const updatedCart = cart.map((item) => {        
@@ -110,7 +150,7 @@ export const Cart = () => {
             return { ...item, quantity: updatedQuantity };
           } else {
             // Caso a quantidade ultrapasse o estoque, exibe a mensagem com a quantidade correta
-            alert(`Há apenas ${availableStock} da camisa do ${item.name} tamanho: (${item.size}).`);
+            toast.error(`Há apenas ${availableStock} da camisa do ${item.name} tamanho: (${item.size}).`);
             return item; // Retorna o item original sem alteração
           }
         }
@@ -123,7 +163,7 @@ export const Cart = () => {
   
     } catch (error) {
       console.error("Erro ao buscar o estoque: ", error);
-      alert("Erro ao verificar estoque.");
+      toast.error("Erro ao verificar estoque.");
     }
   }; 
 
@@ -132,23 +172,13 @@ export const Cart = () => {
     setCart(updatedCart);
     localStorage.setItem('cart', JSON.stringify(updatedCart));
   };
-  
-  
 
-  const getTotal = () => {
-    let sum =0    
-    for(let item of cart) {
-      sum += item.price * item.quantity;
-    }
-    return sum;
-  }
-  
-  const cartTotal = getTotal();
-
-  useEffect(() => {
+useEffect(() => {
+  if (cart.length === 0) {
     const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
     setCart(storedCart);
-  }, []);
+  }
+}, []);
 
   return (
     <div>
@@ -186,12 +216,12 @@ export const Cart = () => {
                   </td>
                   <td>
                   <div className='qty'>
-                    <button>
-                      <i className='bx bx-minus' onClick={() => handleDec(item._id, item.size)}>-</i>
+                    <button onClick={() => handleDec(item._id, item.size)}>
+                      <i className='bx bx-minus'>-</i>
                     </button>          
                     <span>{item.quantity}</span>
-                    <button>
-                      <i className='bx bx-plus' onClick={() => handleAdd(item._id, item.size)}>+</i>
+                    <button onClick={() => handleAdd(item._id, item.size)}>
+                      <i className='bx bx-plus'>+</i>
                     </button>
                   </div>
                   </td>
@@ -219,22 +249,65 @@ export const Cart = () => {
           </table>
         </section>
         <aside>
-  <Sumary total={cartTotal + (freteSelecionado ? parseFloat(freteSelecionado.Valor.replace(',', '.')) : 0)} onCheckout={handleCheckout} cart={cart} />
-  
-  <div style={{ marginTop: '20px' }}>
-    <CalcularFrete setFreteSelecionado={setFreteSelecionado} />
-  </div>
+        <Sumary 
+          total={cartTotal + freteValor} 
+          onCheckout={handleCheckout} 
+          cart={cart} 
+          freteSelecionado={freteSelecionado}
+          userId={userId}
+        />
+        <div style={{ marginTop: '20px' }}>
+          <CalcularFrete setFreteSelecionado={setFreteSelecionado} cart={cart}/>
+          {freteSelecionado && (
+          <div className="payment-options">
+            <h2>Selecione o método de pagamento:</h2>
+            <div className="payment-methods">
+              <label>
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="pix" 
+                  checked={paymentMethod === 'pix'} 
+                  onChange={() => { setPaymentMethod('pix'); setInstallments(1); }}
+                /><div className="promo-item">
+                  <img src="/pix.svg" alt="Pix" className="promo-icon-pix" />
+                  <h3>DESCONTO DE 10%</h3>
+                  <p>No pagamento via PIX</p>
+                </div>
+              </label>
 
-  {freteSelecionado && (
-    <div className="p-4 border rounded mt-4 bg-green-100">
-      <h3 className="text-lg font-bold">Frete Escolhido:</h3>
-      <p><strong>Tipo:</strong> {freteSelecionado.tipo}</p>
-      <p><strong>Valor:</strong> R$ {freteSelecionado.Valor}</p>
-      <p><strong>Prazo:</strong> {freteSelecionado.PrazoEntrega} dias úteis</p>
-    </div>
-  )}
-</aside>
+              <label>
+                <input 
+                  type="radio" 
+                  name="payment" 
+                  value="card" 
+                  checked={paymentMethod === 'card'} 
+                  onChange={() => setPaymentMethod('card')}
+                />
+                <div className="promo-item">
+                  <img src="/cartoes.svg" alt="Cartão" className="promo-icon-cartoes" />
+                  <h3>PARCELE EM ATÉ 12x</h3>
+                  <p>Sem juros no cartão</p>
+                </div>
+              </label>
+            </div>
 
+            {paymentMethod === 'card' && (
+              <div className="installments-select">
+                <label>Selecione o número de parcelas:</label>
+                <select value={installments} onChange={(e) => setInstallments(Number(e.target.value))}>
+                  {Array.from({ length: 12 }, (_, i) => i + 1).map(num => (
+                    <option key={num} value={num}>
+                      {num}x de {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format((cartTotal + freteValor) / num)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        )}
+        </div>  
+      </aside>      
       </div>
     </div>
   );

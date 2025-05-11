@@ -4,8 +4,10 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
   import { useEffect, useState, useRef } from "react";
   import { useNavigate } from "react-router-dom";
   import { FiEye, FiEyeOff } from 'react-icons/fi';
+  import { useFormikContext, useField } from "formik";
+  
 
-  const API_URL = "https://beergod.onrender.com";
+  const API_URL =  import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
   export function Cadastro({onClose}) {
     const [erro, setError ] = useState("");
@@ -125,6 +127,53 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
       }, 3000);
     }
 
+    function CepField() {
+      const { setFieldValue, setFieldError } = useFormikContext();
+      const [field, meta] = useField('postalCode');
+    
+      async function handleCepBlur(e) {
+        const cep = e.target.value.replace(/\D/g, '');
+    
+        if (cep.length !== 8) {
+          setFieldError('postalCode', 'O CEP deve ter 8 dígitos');
+          return;
+        }
+    
+        try {
+          const response = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+          const data = await response.json();
+    
+          if (data.erro) {
+            setFieldError('postalCode', 'CEP não encontrado');
+          } else {
+            setFieldValue('state', data.uf);
+            setFieldValue('city', data.localidade);
+          }
+        } catch (error) {
+          setFieldError('postalCode', 'Erro ao buscar o CEP');
+        }
+      }
+    
+      return (
+        <div className="register-form-group">
+          <Field
+            {...field}
+            type="text"
+            name="postalCode"
+            className="form-field short-field"
+            placeholder="CEP"
+            onBlur={handleCepBlur}
+          />
+          <ErrorMessage
+            component="span"
+            name="postalCode"
+            className="form-error"
+          />
+        </div>
+      );
+    }
+    
+
     return (
       <div className="cadastro-popup">
         <div className="cadastro-popup-content" ref={cadastroRef}>       
@@ -205,6 +254,8 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
 
               {/* Endereço e número da casa */}
               <div className="form-row">
+                <CepField />
+
                 <div className="register-form-group">
                   <Field
                     type="text"
@@ -262,21 +313,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
                     name="city"
                     className="form-error"
                   />
-                </div>
-
-                <div className="register-form-group">
-                  <Field
-                    type="text"
-                    name="postalCode"
-                    className="form-field short-field"
-                    placeholder="CEP"
-                  />
-                  <ErrorMessage
-                    component="span"
-                    name="postalCode"
-                    className="form-error"
-                  />
-                </div>
+                </div>                
               </div>
 
               {/* Email */}

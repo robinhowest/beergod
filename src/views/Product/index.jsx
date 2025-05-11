@@ -3,15 +3,17 @@
   import { AppContext } from "../../Context/AppContext";
   import 'swiper/css';
   import 'swiper/css/pagination';
+import { toast } from "react-toastify";
 
   export const Product = () => {
     const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const API_URL ="https://beergod.onrender.com";
+    const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
     const [selectedSizes, setSelectedSizes] = useState({}); // Controle de tamanho selecionado para cada produto
     const [addedMessage, setAddedMessage] = useState('');
+    const [showMessage, setShowMessage] = useState(false);
 
     const sizes = ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"];
 
@@ -24,11 +26,16 @@
       }
     };
 
+    const isProductOutOfStock = (product) => {
+      if (!product.stock) return true;
+      return Object.values(product.stock).every((quantity) => quantity === 0);
+    };
+
     const handleAddToCart = (product) => {
       // Verifica se o tamanho foi selecionado
       const selectedSize = selectedSizes[product._id];
       if (!selectedSize) {
-        alert('Selecione um tamanho antes de adicionar ao carrinho.');
+        toast.error('Por favor, selecione um tamanho antes de adicionar ao carrinho.');
         return; // Interrompe o processo de adicionar ao carrinho
       }
 
@@ -36,7 +43,7 @@
       addToCart(product, selectedSize);
 
       // Mostrar mensagem de sucesso
-      setAddedMessage(`${product.name} adicionado ao carrinho!`);
+      toast.success(`${product.name} adicionado ao carrinho!`);
 
       // Resetar o tamanho selecionado
       setSelectedSizes(prev => {
@@ -46,7 +53,9 @@
       });
 
       // Esconder a mensagem após 2 segundos
-      setTimeout(() => setAddedMessage(''), 2000);
+      setTimeout(() => {
+        setShowMessage(false);
+      }, 2000);
     };
 
     const addToCart = async (product, selectedSize) => {
@@ -98,11 +107,6 @@
         alert("Erro ao verificar estoque.");
       }
     };
-    
-
-    const clearSearch = () => {
-      setSearchQuery('');
-    };
 
     useEffect(() => {
       const fetchProducts = async () => {
@@ -148,14 +152,15 @@
           })
       : [];
 
-    if (loading) {
-      return (
-        <div className="loading-spinner">
-          <div className="spinner"></div> {/* O círculo de carregamento */}
-          <p>Carregando produtos...</p>
-        </div>
-      );
-    }
+      if (loading) {
+        return (
+          <div className="loading-spinner">
+            <div className="spinner"></div>
+            <p>Carregando produtos, por favor aguarde...</p>
+          </div>
+        );
+      }
+      
 
     if (error) return (
       <div className="error">
@@ -203,7 +208,7 @@
         </div>
         {addedMessage && (
           <div className="added-message">
-            {addedMessage}
+            {showMessage}
           </div>
         )}
         <div className="container">
@@ -253,21 +258,20 @@
                 </div>
                 
                 <div className="button-div">
-                  <button
-                    className="button-product"
-                    type="button"
-                    onClick={() => handleAddToCart(product)} // Passando o produto
-                    disabled={!selectedSizes[product._id]} // Desabilita se o tamanho não foi selecionado
-                  >
-                    Adicionar
-                  </button>
+                <button
+                  className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
+                  type="button"
+                  onClick={() => handleAddToCart(product)}
+                  disabled={isProductOutOfStock(product)}
+                >
+                  {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
+                </button>
                 </div>
               </div>
             ))
           ) : (
             <div className="search-not">
-              <p className="messenger-search">Nenhum produto encontrado</p>
-              <button className="button-return" onClick={clearSearch}>Retornar</button>
+              <p className="messenger-search">Nenhum produto encontrado</p>              
             </div>
           )}
         </div>

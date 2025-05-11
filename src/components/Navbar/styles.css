@@ -220,6 +220,8 @@ input::placeholder {
         font-size: 24px;
         position: relative;
         cursor: pointer;
+        height: 30px;
+        width: 57px;
       }
     
       .mobile-footer .cart-badge {
