@@ -8,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import CalcularFrete from '../CalcularFrete';
 import { useMemo } from 'react';
 import { toast } from 'react-toastify';
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+const API_URL ="https://beergod.onrender.com";
 
 export const Cart = () => {
   const [freteSelecionado, setFreteSelecionado] = useState(null);
