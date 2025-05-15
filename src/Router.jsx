@@ -5,7 +5,6 @@ import { Login } from "./components/Login"
 import { DefaltLayout } from "./layout/DefaltLayout"
 import { Cart } from "./components/Carrinho"
 import { History } from "./components/History"
-import { ProductManager } from "./views/ProductManager"
 import { CadastrarProduct } from "./views/CadastrarProduct"
 import { Perfil } from "./components/Perfil"
 import { Pedidos } from "./components/Pedidos"
@@ -27,7 +26,6 @@ export function Router () {
       <Route path="/perfil" element={<Perfil/>}/> 
       <Route path="/pedidos" element={<Pedidos/>}/> 
       <Route path="/cadastrar-product" element={<CadastrarProduct />} /> 
-      <Route path="/productManager" element={<ProductManager/>}/>     
     </Routes>
   )
 }
