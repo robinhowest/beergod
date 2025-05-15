@@ -1,23 +1,135 @@
-.h1-history {
-    font-size: 2em;
-    text-align: center;
-    margin-top: 20px;
+.history-container {
+  max-width: 1000px;
+  margin: auto;
+  padding: 2rem;
+  background: #121212;
+  border-radius: 12px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+}
+
+.history-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  color: #e0e0e0;
+}
+
+.history-sub {
+  margin: 0.5rem 0;
+  font-size: 1rem;
+  color: #aaa;
+}
+
+.history-section-title {
+  margin-top: 2rem;
+  font-size: 1.5rem;
+  border-bottom: 2px solid #2c2c2c;
+  padding-bottom: 0.5rem;
+  color: #e0e0e0;
+}
+
+.items-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.item-card {
+  flex: 1 1 250px;
+  background: #1e1e1e;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #2c2c2c;
+  transition: transform 0.3s ease;
+}
+
+.item-card:hover {
+  transform: scale(1.03);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.item-image {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.item-info h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: #e0e0e0;
+}
+
+.history-container h2 {
+  color: #aaa;
+  text-align: center;
+}
+.item-info p {
+  margin: 0.2rem 0;
+  color: #aaa;
+}
+
+.history-total {
+  margin-top: 2rem;
+  font-size: 1.3rem;
+  font-weight: bold;
+  text-align: right;
+  color: #aaa;
+}
+
+.history-empty {
+  text-align: center;
+  font-size: 1.5rem;
+  color: #ff4c4c;
+  font-weight: bold;
+}
+
+.history-sub strong {
+  color: #ffff;
+}
+
+.history-container button {
+  background-color: #2196f3;
+  color: #fff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-top: 1rem;
+  transition: background-color 0.3s;
+}
+
+.history-container button:hover {
+  background-color: #1976d2;
+}
+
+@media (max-width: 768px) {
+  .items-grid {
+    flex-direction: column;
   }
-  
-  .p-history {
-    font-size: 1.2em;
-    color: #555;
-  }
-  
-  .purchased-item {
-    display: flex;
+
+  .item-card {
+    flex-direction: column;
     align-items: center;
-    margin-bottom: 15px;
+    text-align: center;
   }
-  
+
   .item-image {
-    width: 50px; /* Ajuste de tamanho da imagem */
-    height: 50px;
-    margin-right: 15px;
+    width: 80px;
+    height: 80px;
   }
-  
+
+  .history-total {
+    text-align: center;
+  }
+
+  .history-container button {
+    width: 100%;
+  }
+}

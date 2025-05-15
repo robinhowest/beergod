@@ -265,6 +265,9 @@ input::placeholder {
     .wraperActive {
         padding: 0PX;
     }
+     .main-content, .container, body {
+        padding-bottom: 70px; /* O valor deve ser igual ou maior que a altura do .mobile-footer */
+    }
         
 }
 

@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './styles.css';
 import { toast } from 'react-toastify';
 
-export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId }) => {
+export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId, installments }) => {
   // Verifica se o freteSelecionado existe e tem o valor.
   const freteValor = freteSelecionado?.price ? parseFloat(freteSelecionado.price) : 0; // Apenas converte para número diretamente
-
+  const [loading, setLoading] = useState(false);
   const subTotal = total - freteValor;
+
+  // Obtém o número de parcelas
+  const numeroParcelas = installments || 1;  // Se não tiver, assume 1 parcela
 
   const handleButtonClick = () => {
     if (!userId) {
@@ -15,6 +18,10 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId }) =>
     }
     if (!freteSelecionado) {
       toast.error("Você precisa selecionar um frete antes de finalizar a compra.");
+      return;
+    }
+    if (!installments) {
+      toast.error("Você precisa selecionar um tipo de pagamento antes de finalizar a compra.");
       return;
     }
     onCheckout();
@@ -36,8 +43,7 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId }) =>
           </div> 
           <div>
             <span>Frete</span>
-            <span>
-              {console.log('o que tem no frete:', freteSelecionado)}
+            <span>         
               {freteSelecionado               
                 ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(freteValor) // Formatando diretamente
                 : 'A calcular'}
@@ -55,12 +61,17 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId }) =>
         </footer>
       </div>
 
+      <div className='parcelas'>
+        <span>Parcelamento</span>
+        <span>{`Em ${numeroParcelas}x no cartão`}</span>
+      </div>
+
       <button 
         className='buttonSumary' 
         onClick={handleButtonClick} 
-        disabled={cart.length === 0}
+        disabled={cart.length === 0 || loading}
       >
-        Finalizar Compra
+         {loading ? 'Processando...' : 'Fazer Pedido'}
       </button>  
     </>
   );

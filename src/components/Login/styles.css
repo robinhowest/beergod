@@ -17,6 +17,13 @@ h1 {
     text-align: center;
 }
 
+.forgot-password {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+
 .login-form {     
     display: grid; 
     gap: 10px;    

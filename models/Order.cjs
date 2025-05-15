@@ -12,8 +12,12 @@ const orderSchema = new mongoose.Schema({
     },
   ],
   total: Number,
-  status: { type: String, default: 'finalizado' },
-  trackingCode: { type: String, default: '' },
+  freteValor: { type: Number },       // Novo campo
+  freteTipo: { type: String },        // Novo campo
+  tipoPagamento: { type: String },    // Novo campo
+  status: { type: String, default: 'Processamento' },
+  trackingCode: { type: String, default: 'Aguarde' },
+  parcelas: Number,
   userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
   createdAt: { type: Date, default: Date.now },
 });

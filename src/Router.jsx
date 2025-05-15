@@ -7,15 +7,18 @@ import { Cart } from "./components/Carrinho"
 import { History } from "./components/History"
 import { ProductManager } from "./views/ProductManager"
 import { CadastrarProduct } from "./views/CadastrarProduct"
-import { PedidosConfirmados } from "./views/PedidosConfirmados"
 import { Perfil } from "./components/Perfil"
 import { Pedidos } from "./components/Pedidos"
+import { RecuperarSenha } from "./components/RecuperarSenha"
+import { ResetPassword } from "./components/ResetPassword"
 
 export function Router () {
   return(
     <Routes>
       <Route path="/" element={<DefaltLayout/>}>        
-      </Route>       
+      </Route>
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
+      <Route path="/recuperar-senha" element={<RecuperarSenha/>} />
       <Route path="/login" element={<Login/>}/>   
       <Route path="/cadastro" element={<Cadastro/>}/> 
       <Route path="/carrinho" element={<Cart/>}/> 

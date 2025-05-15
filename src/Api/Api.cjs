@@ -5,7 +5,8 @@ const bcrypt = require('bcrypt')
 const jwt = require('jsonwebtoken')
 const port = process.env.PORT || 3000;
 const axios = require('axios');
- 
+const crypto = require('crypto');
+const nodemailer = require('nodemailer'); 
 const app = express() 
 const cors = require('cors');
 const User = require('../../models/User.cjs')
@@ -13,6 +14,35 @@ const Product = require('../../models/Product.cjs')
 const Order = require('../../models/Order.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
+const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN;
+const TELEGRAM_CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+
+async function sendTelegramMessage(message) {
+  const url = `https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage`;
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: TELEGRAM_CHAT_ID,
+        text: message,
+        parse_mode: 'Markdown', // ou 'HTML' se preferir
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!data.ok) {
+      console.error("Erro do Telegram:", data);
+    } else {
+      console.log("Mensagem enviada com sucesso ao Telegram!");
+    }
+  } catch (error) {
+    console.error("Erro ao enviar mensagem para o Telegram:", error);
+  }
+}
+
 
 function checkToken(req, res, next) {
   const authHead = req.headers['authorization']
@@ -54,8 +84,12 @@ function checkAdmin(req, res, next) {
     req.user = decoded;
     next();
   } catch (error) {
-    return res.status(400).json({ msg: 'Token inválido' });
+  if (error.name === 'TokenExpiredError') {
+    return res.status(401).json({ msg: 'Necessário fazer login novamente' });
   }
+  return res.status(400).json({ msg: 'Token inválido' });
+}
+
 }
 
 app.use(cors({
@@ -65,6 +99,85 @@ app.use(cors({
 
 //config json response
 app.use(express.json())
+
+app.post('/auth/forgot-password', async (req, res) => {
+  const { email } = req.body;
+  const recupereUser = process.env.EMAIL_USER
+  const recuperePass = process.env.EMAIL_PASS
+
+  try {
+    const user = await User.findOne({ email });
+
+    if (!user) {
+      return res.status(404).json({ msg: "Usuário não encontrado." });
+    }
+
+    const token = crypto.randomBytes(20).toString('hex');
+
+    user.resetPasswordToken = token;
+    user.resetPasswordExpires = Date.now() + 3600000; // 1 hora
+    await user.save();
+
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+        auth: {
+        user: recupereUser,        // Seu usuário SMTP
+        pass: recuperePass  // Sua senha SMTP
+      },
+  tls: {
+    ciphers: 'SSLv3',
+    rejectUnauthorized: false
+  }
+    });
+
+    const mailOptions = {
+      to: user.email,
+      from: recupereUser,
+      subject: 'Recuperação de senha',
+      html: `
+        <p>Você pediu para redefinir sua senha.</p>
+        <p>Clique no link abaixo para criar uma nova senha:</p>
+        <a href="http://localhost:5173/reset-password/${token}">Redefinir senha</a>
+      `,
+    };
+
+    await transporter.sendMail(mailOptions);
+
+    res.json({ msg: "Email de recuperação enviado!" });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ msg: "Erro ao enviar o e-mail." });
+  }
+});
+
+app.post('/auth/reset-password/:token', async (req, res) => {
+  const { password } = req.body;
+  const { token } = req.params;
+
+  try {
+    const user = await User.findOne({
+      resetPasswordToken: token,
+      resetPasswordExpires: { $gt: Date.now() }, // token ainda válido
+    });
+
+    if (!user) {
+      return res.status(400).json({ msg: "Token inválido ou expirado." });
+    }
+
+    const salt = await bcrypt.genSalt(12);
+    user.password = await bcrypt.hash(password, salt);
+    user.resetPasswordToken = undefined;
+    user.resetPasswordExpires = undefined;
+    await user.save();
+
+    res.json({ msg: "Senha redefinida com sucesso!" });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ msg: "Erro ao redefinir senha." });
+  }
+});
 
 app.post('/calcular-frete', async (req, res) => {
   try {
@@ -196,7 +309,14 @@ app.post('/order', checkToken, async (req, res) => {
 
   try {
     const userId = req.user.id;
-    const { products, total } = req.body;
+    const user = await User.findById(userId).select('firstName lastName phone');
+
+    // Verifica se o usuário foi encontrado
+    if (!user) {
+      return res.status(404).json({ error: 'Usuário não encontrado' });
+    }
+    const { products, total, freteValor, freteTipo, tipoPagamento, parcelas } = req.body;
+
 
     // Verificar e atualizar o estoque para cada produto
     for (const item of products) {
@@ -225,14 +345,65 @@ app.post('/order', checkToken, async (req, res) => {
     }
 
     // Criar o novo pedido
-    const newOrder = new Order({ products, total, userId });
+    const totalComFrete = parseFloat(total) + parseFloat(freteValor);
+    const newOrder = new Order({ 
+      products,
+      total: totalComFrete,
+      freteValor,
+      freteTipo,
+      tipoPagamento,
+      userId,
+      status: 'Processamento',
+      parcelas,
+    });
     const savedOrder = await newOrder.save();
+    // Mensagem que você quer enviar (personalize como quiser)
+    const message = `
+    📦 *Novo Pedido Criado!*
+    Cliente: ${user.firstName} ${user.lastName}
+    Telefone:${user.phone}
+    Total: R$${totalComFrete.toFixed(2)}
+    Produtos:
+    ${products.map(p => `- Produto: ${p.name}, Tamanho: ${p.size}, Quantidade: ${p.quantity}`).join('\n')}
+    Forma de pagamento: ${tipoPagamento} ${parcelas}
+    Status: Processamento
+    `;
+
+    // Envia a mensagem para o Telegram
+    await sendTelegramMessage(message);
     res.status(201).json(savedOrder);
   } catch (err) {
+    console.error('Erro na criação do pedido:', err);
     res.status(400).json({ error: err.message });
   }
 });
 
+// routes/orders.js ou dentro de app.js
+app.patch('/orders/:id/status', checkToken, checkAdmin, async (req, res) => {
+  try {
+    const { status } = req.body;
+    const validStatuses = ['Processamento', 'Pagamento Confirmado', 'Enviado', 'Entregue'];
+
+    if (!validStatuses.includes(status)) {
+      return res.status(400).json({ msg: 'Status inválido.' });
+    }
+
+    const order = await Order.findByIdAndUpdate(
+      req.params.id,
+      { status },
+      { new: true }
+    );
+
+    if (!order) {
+      return res.status(404).json({ msg: 'Pedido não encontrado.' });
+    }
+
+    res.json(order);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ msg: 'Erro ao atualizar status.' });
+  }
+});
 
 
 // READ - Listar todos os pedidos
@@ -246,6 +417,21 @@ app.get('/order', async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 });
+
+// Listar pedidos do usuário logado
+app.get('/my-orders', checkToken, async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    const orders = await Order.find({ userId })
+      .populate('products.productId');
+
+    res.json(orders);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar pedidos do usuário', error: err.message });
+  }
+});
+
 
 // READ - Obter pedido por ID
 app.get('/order/:id', async (req, res) => {
@@ -449,7 +635,7 @@ app.delete('/products/:id', async (req, res) => {
 
 //Order
 
-app.patch('/:id/tracking', checkToken, checkAdmin, async (req, res) => {
+app.patch('/orders/:id/tracking', checkToken, checkAdmin, async (req, res) => {
   const { trackingCode } = req.body;
   try {
     const order = await Order.findById(req.params.id);

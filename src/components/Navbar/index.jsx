@@ -8,9 +8,7 @@ import { FaUserCircle } from "react-icons/fa"
 import { Login } from "../Login"
 import { Cadastro } from "../Cadastro"
 import { jwtDecode } from "jwt-decode"; // ✅ certo
-
-
-
+import { toast } from "react-toastify"
 
 export const Navbar =() => {
   const [showLoginPopup, setShowLoginPopup] = useState(false);
@@ -32,7 +30,7 @@ export const Navbar =() => {
     navigate("/");
   
     if (expired) {
-      alert("Sua sessão expirou. Faça login novamente."); // Mostra mensagem só se foi expiração
+      toast.error("Sua sessão expirou. Faça login novamente."); // Mostra mensagem só se foi expiração
     }
   };
 
@@ -61,6 +59,20 @@ export const Navbar =() => {
     }
   }, []);
   
+  useEffect(() => {
+  const handleClickOutside = (event) => {
+    if (menuRef.current && !menuRef.current.contains(event.target)) {
+      setShowMenu(false);
+    }
+  };
+
+  document.addEventListener("mousedown", handleClickOutside);
+
+  return () => {
+    document.removeEventListener("mousedown", handleClickOutside);
+  };
+}, []);
+
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -86,24 +98,26 @@ export const Navbar =() => {
   return (
     <nav className="nav">
       <Header>
-        <div className="search-div">
-          <input 
-            className="search" 
-            type="text" 
-            placeholder="Pesquisar"  
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
-          /> 
-          <button className="search-lupa" title="Buscar Produto" onClick={handleSearch}>
+        {location.pathname === '/' && (
+          <div className="search-div">
+            <input 
+              className="search" 
+              type="text" 
+              placeholder="Pesquisar"  
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
+            /> 
+            <button className="search-lupa" title="Buscar Produto" onClick={handleSearch}>
               <i><BiSearch/></i>
-          </button>
-        </div>        
+            </button>
+          </div>
+        )}       
         <div className="header-links">
           {!userName ? ( 
             <>
-              <Link to='/cadastro'>Quero me cadastrar</Link>
-              <Link to='/login'>Login</Link>
+              <Link onClick={() => setShowCadastroPopup(true)}>Quero me cadastrar</Link>
+              <Link onClick={() => setShowLoginPopup(true)}>Login</Link>
             </>
           ) : (
             <div className="user-menu">
@@ -131,16 +145,15 @@ export const Navbar =() => {
         </div>
       </Header>
       {showLoginPopup && (
-  <Login 
-    onClose={() => setShowLoginPopup(false)} 
-    onSwitchToCadastro={() => {
-      setShowLoginPopup(false);
-      setShowCadastroPopup(true);
-    }}
-  />
-)}
-
-{showCadastroPopup && (
+      <Login 
+        onClose={() => setShowLoginPopup(false)} 
+        onSwitchToCadastro={() => {
+          setShowLoginPopup(false);
+          setShowCadastroPopup(true);
+        }}
+      />
+    )}
+    {showCadastroPopup && (
         <Cadastro 
           onClose={() => setShowCadastroPopup(false)}
           onSwitchToLogin={() => {

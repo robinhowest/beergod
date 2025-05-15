@@ -1,0 +1,17 @@
+.reset-password-container {
+  background: #1a1919;
+  padding: 30px;
+  border-radius: 10px;
+  width: 400px;
+  margin: auto;
+  margin-top: 10vh;
+  color: white;
+}
+
+.reset-password-form .form-group {
+  margin-bottom: 15px;
+}
+
+.button-login {
+  margin-top: 10px;
+}

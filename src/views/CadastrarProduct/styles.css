@@ -208,6 +208,35 @@ legend {
   background-color: #c62828;
 }
 
+.tabs, .sub-tabs {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.tabs button, .sub-tabs button {
+  padding: 10px 20px;
+  border: none;
+  background: #2a2a2a;
+  color: white;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.3s;
+  width: 32%;
+}
+
+.tabs button.active, .sub-tabs button.active {
+  background: #6200ea;
+}
+
+.tabs button:hover, .sub-tabs button:hover {
+  background: #3700b3;
+}
+
+
 /* Responsividade */
 @media (max-width: 768px) {
   .container-cadastrar {

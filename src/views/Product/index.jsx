@@ -10,7 +10,7 @@ import { toast } from "react-toastify";
     const [products, setProducts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-    const API_URL ="https://beergod.onrender.com";
+    const API_URL =  import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
     const [selectedSizes, setSelectedSizes] = useState({}); // Controle de tamanho selecionado para cada produto
     const [addedMessage, setAddedMessage] = useState('');
     const [showMessage, setShowMessage] = useState(false);

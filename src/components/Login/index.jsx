@@ -6,7 +6,7 @@ import { useState, useEffect, useRef } from "react";
 import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { Cadastro } from "../Cadastro";
 
-const API_URL = "https://beergod.onrender.com";
+const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
 
 export function Login({ onClose, onSwitchToCadastro }) {
   const [showCadastroPopup, setShowCadastroPopup] = useState(false)
@@ -15,7 +15,38 @@ export function Login({ onClose, onSwitchToCadastro }) {
   const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
+  const [forgotPasswordSuccess, setForgotPasswordSuccess] = useState("");
+  const [forgotPasswordError, setForgotPasswordError] = useState("");
 
+  async function handleForgotPassword(values) {
+  try {
+    const response = await fetch(`${API_URL}/auth/forgot-password`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: values.email }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      setForgotPasswordError(result.msg || "Erro ao enviar e-mail de recuperação.");
+      setTimeout(() => setForgotPasswordError(""), 3000);
+      return;
+    }
+
+    setForgotPasswordSuccess("E-mail de recuperação enviado! Verifique sua caixa de entrada.");
+    setTimeout(() => {
+      setShowForgotPassword(false);
+      setForgotPasswordSuccess("");
+    }, 3000);
+    } catch (error) {
+      console.error(error);
+      setForgotPasswordError("Erro ao tentar enviar o e-mail.");
+    }
+  }
+  
   const handleCadastroClick = () => {
     onSwitchToCadastro && onSwitchToCadastro();
   };
@@ -137,7 +168,47 @@ export function Login({ onClose, onSwitchToCadastro }) {
           onSubmit={handleClickLogin}
           validationSchema={validationSchema}
         >
-          {() => (
+          {showForgotPassword ? (
+  <div className="forgot-password-container">
+    <h2>Recuperar Senha</h2>
+
+    {forgotPasswordSuccess && <div className="popup-success">{forgotPasswordSuccess}</div>}
+    {forgotPasswordError && <div className="popup-error">{forgotPasswordError}</div>}
+
+    <Formik
+      initialValues={{ email: "" }}
+      onSubmit={handleForgotPassword}
+      validationSchema={yup.object({
+        email: yup.string().email("Email inválido").required("Campo obrigatório"),
+      })}
+    >
+      {() => (
+        <Form className="forgot-password-form">
+          <div className="form-group">
+            <Field
+              name="email"
+              type="email"
+              placeholder="Digite seu e-mail"
+              className="form-field"
+            />
+            <ErrorMessage
+              component="span"
+              name="email"
+              className="form-error"
+            />
+          </div>
+          <button type="submit" className="button-login">
+            Enviar recuperação
+          </button>
+        </Form>
+      )}
+    </Formik>
+
+    <button onClick={() => setShowForgotPassword(false)} className="back-to-login">
+      Voltar ao login
+    </button>
+  </div>
+) : (           
             <Form className="login-form">
               <div className="login-form-group">
                 <Field
@@ -177,6 +248,9 @@ export function Login({ onClose, onSwitchToCadastro }) {
             </Form>
           )}
         </Formik>
+        <div className="forgot-password">
+          <Link onClick={() => setShowForgotPassword(true)}>Esqueci minha senha</Link>
+        </div>
         <span>Não tem cadastro? </span>
         <Link onClick={handleCadastroClick}>Quero me cadastrar</Link>
       </div>

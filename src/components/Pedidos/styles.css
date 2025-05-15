@@ -6,6 +6,11 @@
     grid-template-columns: 1fr;
     gap: 2rem;
   }
+
+  .pedidos-container h2{
+    color: #ffff;
+    text-align: center;
+  }
   
   .pedido-card {
     background: #ffffff;
