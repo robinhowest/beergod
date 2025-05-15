@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+const API_URL ="https://beergod.onrender.com";
 import './styles.css';
 import { useNavigate } from 'react-router-dom';
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as yup from "yup";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com"; // mesmo endpoint
+const API_URL ="https://beergod.onrender.com"; // mesmo endpoint
 
 export function RecuperarSenha() {
   const [successMessage, setSuccessMessage] = useState("");

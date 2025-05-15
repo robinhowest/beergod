@@ -28,7 +28,7 @@ export function CadastrarProduct() {
   });
 
   const navigate = useNavigate();
-  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+  const API_URL ="https://beergod.onrender.com";
 
   const handleStockChange = (size, value) => {
     setStock(prev => ({

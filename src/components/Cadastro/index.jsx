@@ -7,7 +7,7 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
   import { useFormikContext, useField } from "formik";
   
 
-  const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+  const API_URL ="https://beergod.onrender.com";
 
   export function Cadastro({onClose}) {
     const [erro, setError ] = useState("");

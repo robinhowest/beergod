@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import './styles.css';
 
-const API_URL = import.meta.env.VITE_API_URL || "https://beergod.onrender.com";
+const API_URL ="https://beergod.onrender.com";
 
 export const Pedidos = () => {
   const [pedidos, setPedidos] = useState([]);
