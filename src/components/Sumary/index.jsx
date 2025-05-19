@@ -60,12 +60,6 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId, inst
           </span>
         </footer>
       </div>
-
-      <div className='parcelas'>
-        <span>Parcelamento</span>
-        <span>{`Em ${numeroParcelas}x no cartão`}</span>
-      </div>
-
       <button 
         className='buttonSumary' 
         onClick={handleButtonClick} 
