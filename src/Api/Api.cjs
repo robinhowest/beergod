@@ -93,7 +93,7 @@ function checkAdmin(req, res, next) {
 }
 
 app.use(cors({
-  origin: ['hhttps://www.beergodandshirts.com.br/','http://localhost:5173'],
+  origin: ['https://www.beergodandshirts.com.br','http://localhost:5173'],
   credentials: true
 }));
 
