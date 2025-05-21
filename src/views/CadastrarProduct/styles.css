@@ -97,6 +97,13 @@
   height: 120px;
   object-fit: cover;
   border-radius: 8px;
+} 
+
+.carousel-image {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 8px;
 }
 
 /* Texto dos Cards */
@@ -235,7 +242,29 @@ legend {
 .tabs button:hover, .sub-tabs button:hover {
   background: #3700b3;
 }
+.image-preview-grid {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 
+.image-preview-grid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.image-preview-grid button{
+  width: 70%;
+}
+
+.image-preview {
+  width: 153px;
+  height: 358px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
 
 /* Responsividade */
 @media (max-width: 768px) {

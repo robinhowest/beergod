@@ -556,6 +556,32 @@ app.put('/user/:id', checkToken, async (req, res) => {
   }
 });
 
+app.get('/product/:id', async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const product = await Product.findById(id).lean();
+
+    if (!product) {
+      return res.status(404).json({ msg: 'Produto não encontrado' });
+    }
+
+    // Garante que a imagem principal também esteja no array de imagens, se desejar
+    const fullImages = product.images?.includes(product.image)
+      ? product.images
+      : [product.image, ...(product.images || [])];
+
+    res.status(200).json({
+      ...product,
+      images: fullImages,
+    });
+
+  } catch (err) {
+    console.error("Erro ao buscar produto:", err);
+    res.status(500).json({ msg: 'Erro ao buscar produto', error: err.message });
+  }
+});
+
 // Buscar estoque de um produto por ID e tamanho
 app.get('/product/:id/stock', async (req, res) => {
   const { id } = req.params;

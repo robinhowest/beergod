@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
 import './styles.css';
 import { useNavigate } from 'react-router-dom';
-import { Header } from '../../components/Header';
 import { PedidosConfirmados } from '../PedidosConfirmados';
+import { Carousel } from '../../components/Carousel/Carousel';
+console
 
 export function CadastrarProduct() {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
-  const [imageFile, setImageFile] = useState(null);
+  const [imageFiles, setImageFiles] = useState([]);
+  const [imageUrls, setImageUrls]   = useState([]);
   const [message, setMessage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [editingProductId, setEditingProductId] = useState(null);
@@ -42,7 +44,8 @@ export function CadastrarProduct() {
     setPrice(product.price.toString());
     setDescription(product.description);
     setStock(product.stock || {});
-    setImageFile(null);
+    setImageFiles([]);
+    setImageUrls(product.images || []);
     setEditingProductId(product._id);
     setActiveTab('cadastrar');
   };
@@ -94,19 +97,22 @@ export function CadastrarProduct() {
     }
   };
 
-  const uploadImageToCloudinary = async (file) => {
-    const data = new FormData();
-    data.append('file', file);
-    data.append('upload_preset', 'unsigned_preset');
-    data.append('cloud_name', 'dswplpufs');
-
-    const res = await fetch('https://api.cloudinary.com/v1_1/dswplpufs/image/upload', {
-      method: 'POST',
-      body: data,
-    });
-
-    const result = await res.json();
-    return result.secure_url;
+  const uploadImagesToCloudinary = async (files) => {
+    const urls = [];
+    for (const file of files) {
+      const data = new FormData();
+      data.append('file', file);
+      data.append('upload_preset', 'unsigned_preset');
+      data.append('cloud_name', 'dswplpufs');
+      
+      const res = await fetch('https://api.cloudinary.com/v1_1/dswplpufs/image/upload', {
+        method: 'POST',
+        body: data,
+      });
+      const result = await res.json();
+      urls.push(result.secure_url);
+    } 
+    return urls;      
   };
 
   const handleSubmit = async (e) => {
@@ -118,24 +124,26 @@ export function CadastrarProduct() {
       return setMessage('Preencha todos os campos obrigatórios corretamente.');
     }
 
-    let imageUrl = '';
-    if (imageFile) {
+    let newImageUrls = [];
+    if (imageFiles.length > 0) {
       setUploading(true);
       try {
-        imageUrl = await uploadImageToCloudinary(imageFile);
+        newImageUrls = await uploadImagesToCloudinary(imageFiles);
       } catch (err) {
-        setMessage('Erro ao fazer upload da imagem.');
+        setMessage('Erro ao fazer upload das imagens.');
         setUploading(false);
         return;
       }
       setUploading(false);
     }
 
+    const allImages = [...imageUrls, ...newImageUrls];
+
     const product = {
       name,
       price: parseFloat(price),
       description,
-      image: imageUrl,
+      images: allImages,
       stock,
     };
 
@@ -144,14 +152,13 @@ export function CadastrarProduct() {
       const url = editingProductId
         ? `${API_URL}/products/${editingProductId}`
         : `${API_URL}/products`;
-
       const response = await fetch(url, {
         method,
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(editingProductId ? { ...product, image: imageUrl || undefined } : product),
+        body: JSON.stringify(product),
       });
 
       const result = await response.json();
@@ -171,7 +178,8 @@ export function CadastrarProduct() {
       setName('');
       setPrice('');
       setDescription('');
-      setImageFile(null);
+      setImageUrls([]);
+      setImageFiles([]);
       setStock({ P: 0, M: 0, G: 0, GG: 0, '1GG': 0, '2GG': 0, '3GG': 0, '4GG': 0 });
     } catch (error) {
       console.error(error);
@@ -201,11 +209,13 @@ export function CadastrarProduct() {
 
     fetchProducts();
   }, [navigate]);
+  const handleRemoveImage = (index) => {
+    setImageFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
 
   return (
     <div className="container-cadastrar">
-      <Header />
-
       <div className="tabs">
         <button className={activeTab === 'cadastrar' ? 'active' : ''} onClick={() => setActiveTab('cadastrar')}>Cadastrar Produto</button>
         <button className={activeTab === 'cadastrados' ? 'active' : ''} onClick={() => setActiveTab('cadastrados')}>Produtos Cadastrados</button>
@@ -243,7 +253,27 @@ export function CadastrarProduct() {
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
 
             <label>Imagem</label>
-            <input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files[0])} />
+            <input
+              type="file"
+              accept="image/*"
+              multiple  
+              onChange={(e) => {
+                const selected = Array.from(e.target.files);
+                setImageFiles(prev => [...prev, ...selected]);
+              }}
+            />
+            <div className="image-preview-grid">
+              {Array.isArray(imageFiles) && imageFiles.map((file, index) => (
+                <div key={index}>
+                  <img
+                    src={URL.createObjectURL(file)}
+                    alt={`Preview ${index}`}
+                    className="image-preview"
+                  />
+                  <button onClick={() => handleRemoveImage(index)}>Remover</button>
+                </div>
+              ))}
+            </div>            
 
             <fieldset className="stock-grid">
               <legend>Estoque por Tamanho</legend>
@@ -271,7 +301,16 @@ export function CadastrarProduct() {
         <div className="product-list">
           {products.map(product => (
             <div className="product-card" key={product._id}>
-              <img src={product.image} alt={product.name} className="product-thumb" />
+              <div className="carousel-container">
+                {product.images?.length > 0  
+                ? (
+                  <Carousel images={product.images}/>                  
+                )
+                :(
+                  <img src={product.image} alt={product.name} className="product-thumb" />
+                )
+              }
+              </div>
               <div>
                 <h3>{product.name}</h3>
                 <p><strong>Preço:</strong> R$ {product.price.toFixed(2)}</p>

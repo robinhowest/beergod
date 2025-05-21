@@ -10,6 +10,7 @@ import { Perfil } from "./components/Perfil"
 import { Pedidos } from "./components/Pedidos"
 import { RecuperarSenha } from "./components/RecuperarSenha"
 import { ResetPassword } from "./components/ResetPassword"
+import { Carousel } from "./components/Carousel/Carousel"
 
 export function Router () {
   return(

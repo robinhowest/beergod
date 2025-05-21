@@ -3,7 +3,7 @@ import { toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 const API_URL ="https://beergod.onrender.com";
 import './styles.css';
-import { useNavigate } from 'react-router-dom';
+import { replace, useNavigate } from 'react-router-dom';
 
 
 export default function CalcularFrete({ setFreteSelecionado, cart }) {
@@ -72,8 +72,10 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
     const altura = '15';
     const largura = '15';
     const peso = calcularPeso();
+    
+    const cepFormatado = cepDestino.replace(/\D/g, '');
 
-    if (temFreteGratis(cart)) { // <-- Verifica aqui, antes de chamar API
+    if (temFreteGratis(cart) || cepFormatado === '49300000') { // <-- Verifica aqui, antes de chamar API
       setFretes([{ name: "Frete Grátis", price: 0, delivery_time: 3 }]);
       setTimeout(() => {
         toast.success('Frete grátis aplicado!');

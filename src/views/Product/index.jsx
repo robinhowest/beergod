@@ -1,9 +1,12 @@
-  import React, { useContext, useEffect, useState } from "react";
+  import React, { useContext, useEffect, useRef, useState } from "react";
   import "./styles.css";
   import { AppContext } from "../../Context/AppContext";
   import 'swiper/css';
   import 'swiper/css/pagination';
-import { toast } from "react-toastify";
+  import { toast } from "react-toastify";
+  import { Swiper, SwiperSlide } from 'swiper/react';
+  import { Pagination } from 'swiper/modules';
+  
 
   export const Product = () => {
     const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
@@ -14,6 +17,21 @@ import { toast } from "react-toastify";
     const [selectedSizes, setSelectedSizes] = useState({}); // Controle de tamanho selecionado para cada produto
     const [addedMessage, setAddedMessage] = useState('');
     const [showMessage, setShowMessage] = useState(false);
+    const [showModal, setShowModal] = useState(false);
+    const [modalImages, setModalImages] = useState([]);
+    const [activeImageIndex, setActiveImageIndex] = useState(0);
+    const zoomRefs = useRef([]);
+    const [zoomingIndex, setZoomingIndex] = useState(null);
+
+    const handleImageClick = (product) => {
+    const images = product.images && product.images.length > 0 
+      ? product.images 
+      : [product.image]; // Usa array de imagens, ou imagem única fallback
+
+    setModalImages(images.slice(0, 5)); // Máximo 5 imagens
+    setActiveImageIndex(0);
+    setShowModal(true);
+  };
 
     const sizes = ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"];
 
@@ -92,7 +110,7 @@ import { toast } from "react-toastify";
               return updatedCart;
             } else {
               // Se a quantidade ultrapassar o estoque, exibe um alerta
-              alert(`Há apenas ${availableStock} item(s) disponível(eis) no estoque para o tamanho (${selectedSize}).`);
+              toast.error(`Há apenas ${availableStock} item(s) disponível(eis) no estoque para o tamanho (${selectedSize}).`);
               return prevCart;
             }
           } else {
@@ -107,6 +125,14 @@ import { toast } from "react-toastify";
         alert("Erro ao verificar estoque.");
       }
     };
+
+    useEffect(() => {
+      const handleKeyDown = (e) => {
+        if (e.key === 'Escape') setShowModal(false);
+      };
+      document.addEventListener('keydown', handleKeyDown);
+      return () => document.removeEventListener('keydown', handleKeyDown);
+    }, []);
 
     useEffect(() => {
       const fetchProducts = async () => {
@@ -185,6 +211,32 @@ import { toast } from "react-toastify";
       </div>
     );
 
+  const handleMouseMove = (e, index) => {
+    const container = zoomRefs.current[index];
+    if (!container) return;
+    const image = container.querySelector('img');
+    if (!image) return;
+
+    const rect = container.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+
+    image.style.transformOrigin = `${x}% ${y}%`;
+    image.style.transform = 'scale(2)';
+    setZoomingIndex(index);
+  };
+
+const handleMouseLeave = () => {
+  zoomRefs.current.forEach((container) => {
+    const image = container?.querySelector('img');
+    if (image) {
+      image.style.transform = 'scale(1)';
+      image.style.transformOrigin = 'center center';
+    }
+  });
+  setZoomingIndex(null);
+};
+
     return (
       <>    
         <div className="promo-banner-container">
@@ -215,7 +267,13 @@ import { toast } from "react-toastify";
           {filteredProducts.length > 0 ? (
             filteredProducts.map((product) => (
               <div className="container-div" key={product._id}>
-                <img src={product.image} alt={product.name} />
+                <img 
+                  src={product.images[0] || product.image} 
+                  alt={product.name} 
+                  onClick={() => handleImageClick(product)} 
+                  className="product-thumbnail" 
+                  style={{ cursor: 'pointer' }} 
+                />
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
                   <p>{product.description}</p>
@@ -275,6 +333,38 @@ import { toast } from "react-toastify";
             </div>
           )}
         </div>
+        {showModal && (
+          <div className="modal-overlay" onClick={() => setShowModal(false)}>
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <Swiper
+                modules={[Pagination]}
+                spaceBetween={10}
+                slidesPerView={1}
+                pagination={{ clickable: true }}
+                onSlideChange={(swiper) => setActiveImageIndex(swiper.activeIndex)}
+                initialSlide={activeImageIndex}
+              >
+                {modalImages.map((img, index) => (
+                  <SwiperSlide key={index}>
+                    <div
+                      className="zoom-container"
+                      onMouseMove={(e) => handleMouseMove(e, index)}
+                      onMouseLeave={handleMouseLeave}
+                      ref={(el) => (zoomRefs.current[index] = el)}
+                    >
+                      <img
+                        src={img}
+                        alt={`Detalhe ${index + 1}`}
+                        className={`zoom-image ${zoomingIndex === index ? 'zooming' : ''}`}
+                      />
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+              <button className="close-modal" onClick={() => setShowModal(false)}>×</button>
+            </div>
+          </div>
+        )}
       </>
     );
   };
