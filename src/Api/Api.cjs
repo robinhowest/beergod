@@ -100,6 +100,59 @@ app.use(cors({
 //config json response
 app.use(express.json())
 
+// GET all products
+app.get('/products', async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.json(products);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar produtos', err });
+  }
+});
+
+// POST new product
+app.post('/products', async (req, res) => {
+  try {
+    const product = new Product(req.body);
+    await product.save();
+    res.status(201).json(product);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao criar produto', error: err.message });
+  }
+});
+
+// PUT update product
+app.put('/products/:id', async (req, res) => {
+  try {
+    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    res.json(updated);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao atualizar produto', err });
+  }
+});
+
+// PATCH toggle active
+app.patch('/products/:id/toggle', async (req, res) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    product.active = !product.active;
+    await product.save();
+    res.json(product);
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao alternar ativo/inativo', err });
+  }
+});
+
+// DELETE product
+app.delete('/products/:id', async (req, res) => {
+  try {
+    await Product.findByIdAndDelete(req.params.id);
+    res.json({ msg: 'Produto removido' });
+  } catch (err) {
+    res.status(400).json({ msg: 'Erro ao deletar produto', err });
+  }
+});
+
 app.post('/auth/forgot-password', async (req, res) => {
   const { email } = req.body;
   const recupereUser = process.env.EMAIL_USER
@@ -603,59 +656,6 @@ app.get('/product/:id/stock', async (req, res) => {
   } catch (err) {
     console.error("Erro ao buscar estoque:", err);
     res.status(500).json({ msg: 'Erro ao buscar estoque', error: err.message });
-  }
-});
-
-// GET all products
-app.get('/products', async (req, res) => {
-  try {
-    const products = await Product.find();
-    res.json(products);
-  } catch (err) {
-    res.status(500).json({ msg: 'Erro ao buscar produtos', err });
-  }
-});
-
-// POST new product
-app.post('/products', async (req, res) => {
-  try {
-    const product = new Product(req.body);
-    await product.save();
-    res.status(201).json(product);
-  } catch (err) {
-    res.status(400).json({ msg: 'Erro ao criar produto', error: err.message });
-  }
-});
-
-// PUT update product
-app.put('/products/:id', async (req, res) => {
-  try {
-    const updated = await Product.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    res.json(updated);
-  } catch (err) {
-    res.status(400).json({ msg: 'Erro ao atualizar produto', err });
-  }
-});
-
-// PATCH toggle active
-app.patch('/products/:id/toggle', async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
-    product.active = !product.active;
-    await product.save();
-    res.json(product);
-  } catch (err) {
-    res.status(400).json({ msg: 'Erro ao alternar ativo/inativo', err });
-  }
-});
-
-// DELETE product
-app.delete('/products/:id', async (req, res) => {
-  try {
-    await Product.findByIdAndDelete(req.params.id);
-    res.json({ msg: 'Produto removido' });
-  } catch (err) {
-    res.status(400).json({ msg: 'Erro ao deletar produto', err });
   }
 }); 
 
