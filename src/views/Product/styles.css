@@ -461,7 +461,7 @@
   
 @media (max-width: 480px) {
   .close-modal {
-    width: 7%;
+    width: 10%;
     height: 7%;
     font-size: 1.5rem;
     right: -8px;
