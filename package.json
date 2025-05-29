@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "start": "nodemon src/Api/Api.cjs"
+    "start": "nodemon src/Api/Api.cjs",
+    "postbuild": "node generate-sitemap.js"
   },
   "dependencies": {
     "@cloudinary/react": "^1.14.1",
