@@ -272,7 +272,8 @@ const handleMouseLeave = () => {
                   alt={product.name} 
                   onClick={() => handleImageClick(product)} 
                   className="product-thumbnail" 
-                  style={{ cursor: 'pointer' }} 
+                  style={{ cursor: 'pointer' }}
+                  loading="lazy" 
                 />
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
