@@ -277,8 +277,10 @@ const handleMouseLeave = () => {
                 />
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
-                  <p>{product.description}</p>
-                  <div className="sizes">
+                  <p>{product.description}</p>                  
+                </div>
+
+                <div className="sizes">
                   {sizes.map((size) => (
                     <button
                       key={size}
@@ -291,8 +293,6 @@ const handleMouseLeave = () => {
                       {size}
                     </button>
                   ))}
-
-                  </div>
                 </div>
 
                 <div className="price-info">

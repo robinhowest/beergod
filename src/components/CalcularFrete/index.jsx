@@ -161,7 +161,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
       <h2>Calcular Frete</h2>
       <input
         type="text"
-        placeholder={cepDestino ? '' : "Digite seu CEP (somente números)"}
+        placeholder={cepDestino ? '' : "Necessario Login para calcular frete"}
         value={cepDestino}
         onChange={(e) => setCepDestino(e.target.value.replace(/\D/g, ''))}
         className="frete-input"
