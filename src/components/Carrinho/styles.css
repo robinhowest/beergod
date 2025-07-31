@@ -8,7 +8,7 @@ thead th {
   text-align: left;
   padding: 10px;
   text-transform: uppercase;
-  color: #ffffff;
+  color: #ffcc00e0;
 }
 
 td {
@@ -51,10 +51,17 @@ tbody tr {
 }
 
 .titledefalt {
-  display: flex;
+  text-align: center;
+  font-size: 2rem;
+  color: #ffcc00e0;height: 140px;
+  border-radius: 20px;
   justify-content: center;
-  margin: 4rem;
-  margin-bottom: 0;
+  display: flex;
+  align-items: center;
+  background: rgb(28, 28, 28);
+  border-radius: 12px;
+  box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
+  margin-top: 80px;
 }
 
 .content {

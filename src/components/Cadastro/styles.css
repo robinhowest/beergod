@@ -36,6 +36,7 @@ h1 {
 
 .register-form h1 {
   margin-bottom: 1rem;
+  color: #ffcc00e0;
 }
 
 .register-form-group .password-input-wrapper{
@@ -93,7 +94,7 @@ h1 {
 }
 
 .button-cadastro:hover {
-  background-color: #23c82e;
+  background-color: #ffcc00e0;
 }
 
 .email-error {

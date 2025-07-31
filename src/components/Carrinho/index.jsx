@@ -74,6 +74,11 @@ export const Cart = () => {
       return;
     }
 
+    if (!paymentMethod) {
+      toast.error("Selecione um método de pagamento.");
+      return;
+    }
+
     const isValid = await validateStock();
     if (!isValid) return;
 
@@ -264,7 +269,7 @@ export const Cart = () => {
                 cart.map(item => (
                   <tr key={`item-${item._id}-${item.size}`} className="cart-item">
                     <td className="product-info">
-                      <img src={item.image} alt={item.name} />
+                      <img src={item?.images?.[0] || item?.image || '/default.jpg'}  />
                       <span>{item.name}</span>
                     </td>
                     <td className="item-details">

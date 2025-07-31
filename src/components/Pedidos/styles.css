@@ -10,6 +10,7 @@
   .pedidos-container h2{
     color: #ffff;
     text-align: center;
+    margin-top: 80px;
   }
   
   .pedido-card {
@@ -33,7 +34,7 @@
   
   .pedido-card p {
     margin: 0.5rem 0;
-    color: #555555;
+   /* color: #555555;*/
     font-size: 1rem;
   }
   
@@ -66,13 +67,6 @@
     object-fit: cover;
     border-radius: 8px;
     background-color: #f5f5f5;
-  }
-  
-  .titledefalt {
-    text-align: center;
-    margin-top: 2rem;
-    font-size: 2rem;
-    color: #ffffff;
   }
   
   /* Responsividade */

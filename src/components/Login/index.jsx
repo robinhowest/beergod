@@ -249,10 +249,10 @@ export function Login({ onClose, onSwitchToCadastro }) {
           )}
         </Formik>
         <div className="forgot-password">
-          <Link onClick={() => setShowForgotPassword(true)}>Esqueci minha senha</Link>
+          <Link onClick={() => setShowForgotPassword(true)} style={{ color: '#ffcc00e0' }}>Esqueci minha senha</Link>
         </div>
         <span>Não tem cadastro? </span>
-        <Link onClick={handleCadastroClick}>Quero me cadastrar</Link>
+        <Link onClick={handleCadastroClick} style={{ color: '#ffcc00e0' }}>Quero me cadastrar</Link>
       </div>
       {showCadastroPopup && (
         <Cadastro onClose={() => {

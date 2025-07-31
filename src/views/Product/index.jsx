@@ -6,6 +6,7 @@
   import { toast } from "react-toastify";
   import { Swiper, SwiperSlide } from 'swiper/react';
   import { Pagination } from 'swiper/modules';
+import { color } from "@cloudinary/url-gen/qualifiers/background";
   
 
   export const Product = () => {
@@ -22,6 +23,38 @@
     const [activeImageIndex, setActiveImageIndex] = useState(0);
     const zoomRefs = useRef([]);
     const [zoomingIndex, setZoomingIndex] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 20;
+    const [currentIndex, setCurrentIndex] = useState(0);
+    const [selectedCategory, setSelectedCategory] = useState("Camisas");
+
+    const images = [
+      "https://wallpapercrafter.com/desktop1/679137-Sports-Giorgian-De-Arrascaeta-Clube-de-Regatas-do.jpg",
+      "https://cdn.meutimao.com.br/_upload/wallpapers/memphis_depay_de_costas_pelo_corinthians_bc_1080x1920.jpg",
+      "https://library.sportingnews.com/styles/twitter_card_120x120/s3/2024-12/Cole%20Palmer%20Chelsea%20cold%20celebration%20122124.jpg?itok=N0vyc_FG"
+    ];
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prevIndex) =>
+        prevIndex === images.length - 1 ? 0 : prevIndex + 1
+      );
+    }, 5000); // troca a cada 5 segundos
+
+    return () => clearInterval(interval);
+  }, []);
+
+  const prevSlide = () => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+    );
+  };
+
+  const nextSlide = () => {
+    setCurrentIndex((prevIndex) =>
+      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+    );
+  };
 
     const handleImageClick = (product) => {
     const images = product.images && product.images.length > 0 
@@ -31,7 +64,7 @@
     setModalImages(images.slice(0, 5)); // Máximo 5 imagens
     setActiveImageIndex(0);
     setShowModal(true);
-  };
+    };
 
     const sizes = ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"];
 
@@ -47,6 +80,10 @@
     const isProductOutOfStock = (product) => {
       if (!product.stock) return true;
       return Object.values(product.stock).every((quantity) => quantity === 0);
+    };
+
+    const handleCategoryClick = (category) => {
+      setSelectedCategory(category);
     };
 
     const handleAddToCart = (product) => {
@@ -157,6 +194,17 @@
       fetchProducts();
     }, []);
 
+    useEffect(() => {
+      const timeout = setTimeout(() => {       
+        const adjustedScroll = document.body.scrollHeight / 2 - 2000; // ajuste de -100px
+        window.scrollTo({
+          top: adjustedScroll,
+          behavior: 'smooth'
+        });
+      }, 100);
+      return () => clearTimeout(timeout);
+    }, [currentPage]);
+
     const filteredProducts = Array.isArray(products)
       ? products
           .filter(product => product.active)
@@ -186,6 +234,10 @@
           </div>
         );
       }
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
       
 
     if (error) return (
@@ -260,15 +312,50 @@ const handleMouseLeave = () => {
         </div>
         {addedMessage && (
           <div className="added-message">
-            {showMessage}
+            {addedMessage}
           </div>
         )}
+
+        <div className="banners-home">
+          <button className="arrow left" onClick={prevSlide}>
+            ❮
+          </button>
+          <img src={images[currentIndex]} alt="Banner Produto" />
+          <button className="arrow right" onClick={nextSlide}>
+            ❯
+          </button>
+        </div>
+
+        <div className="promocoes">
+          Promoções
+        </div>
+        <p style={{ color: '#ffffff', display: 'flex', justifyContent: 'center', fontSize: '30px' }}>Em breve!</p>
+        <div className="lancamentos">
+          Lançamentos
+        </div>
+        <p style={{ color: '#ffffff', display: 'flex', justifyContent: 'center', fontSize: '30px' }}>Em breve!</p>
+        <div className="produtos-home">
+          Produtos
+        </div>
+
+        <div className="menu-opcoes">   
+          {["Camisas", "Chuteiras", "Meias"].map((category) => (
+            <button
+              key={category}
+              className={`botao-selecao ${selectedCategory === category ? 'active' : ''}`}
+              onClick={() => handleCategoryClick(category)}
+            >
+              {category}
+            </button>
+          ))}
+        </div>
+
         <div className="container">
-          {filteredProducts.length > 0 ? (
-            filteredProducts.map((product) => (
+          {paginatedProducts.length > 0 ? (
+            paginatedProducts.map((product) => (
               <div className="container-div" key={product._id}>
                 <img 
-                  src={product.images[0] || product.image} 
+                  src={product?.images?.[0] || product?.image || '/default.jpg'} 
                   alt={product.name} 
                   onClick={() => handleImageClick(product)} 
                   className="product-thumbnail" 
@@ -334,6 +421,21 @@ const handleMouseLeave = () => {
             </div>
           )}
         </div>
+
+        {totalPages > 1 && (
+          <div className="pagination">
+            {Array.from({ length: totalPages }, (_, index) => (
+              <button
+                key={index}
+                className={`pagination-button ${currentPage === index + 1 ? 'active' : ''}`}
+                onClick={() => setCurrentPage(index + 1)}
+              >
+                {index + 1}
+              </button>
+            ))}
+          </div>
+        )}
+
         {showModal && (
           <div className="modal-overlay" onClick={() => setShowModal(false)}>
             <div className="modal-content" onClick={(e) => e.stopPropagation()}>

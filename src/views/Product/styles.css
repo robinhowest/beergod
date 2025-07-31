@@ -6,23 +6,17 @@
     margin: 0 auto;  
     column-gap: 15px;  
     row-gap: 20px;
-    min-height: calc(100vh - 120px); /* altura da tela menos header e footer */   
+    /*min-height: calc(100vh - 120px);  altura da tela menos header e footer */   
 }
 
 .container-div {    
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    height: 100%;    
+    justify-content: space-between;   
     background-color:black;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);    
     border-radius: 7px;
     border: 2px solid transparent;  
-}
-
-.container-div h2,p {
-    color: #fff;
-    font-size: 15px;
 }
 
 .container-div img {
@@ -258,12 +252,12 @@
   border: 2px solid #ccc;
 }
 
-
+.product-info-pri h2,
 .product-info-pri {
+  font-size: 15px;
   flex-grow: 1;
   color: #fff;
-  margin-bottom: 10px;
-  margin-top: 8px;
+  margin-bottom: 4px;
   padding: 4px;
 }
 
@@ -283,6 +277,7 @@
   margin-top: 4px;
 }
 
+.pix-discount p,
 .pix-discount {
   font-size: 0.8rem; 
   color: #ffcc00; /* verde para destacar o Pix */
@@ -353,6 +348,10 @@
   transition: transform 0.3s ease;
 }
 
+.zoom-container:hover img {
+  transform: scale(1.2);
+}
+
 .error {
     display: flex;
     flex-direction: column;
@@ -376,6 +375,121 @@
     color: #fff;
     animation: pulseError 1.5s infinite;
   }
+
+  .pagination {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 40px 0 20px;
+}
+
+.pagination-button {
+  padding: 10px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+  background-color: #f9f9f9;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.pagination-button:hover {
+  background-color: #f0f0f0;
+  color: #111;
+  transform: translateY(-1px);
+}
+
+.pagination-button.active {
+  background-color: #222;
+  color: #fff;
+  font-weight: 600;
+  border-color: #111;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+
+  .menu-opcoes{
+    display: inline-flex;
+    gap: 10px;
+  }
+  .menu-opcoes button{
+    font-size: 15PX;
+    border-radius: 20px;
+    color: #ffcc00e0;
+    margin: 15px auto;
+  }
+
+  .botao-selecao {
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.botao-selecao.active {
+  background-color: yellow;
+  color: black;
+}
+
+.banners-home {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  height: 400px;
+  margin: 0 auto;
+  overflow: hidden;
+  margin-top: 30px;
+}
+
+.banners-home img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* evita distorção */
+  display: block;
+  transition: opacity 0.5s ease-in-out;
+}
+
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.7);
+  border: none;
+  font-size: 2rem;
+  padding: 0.5rem;
+  cursor: pointer;
+  z-index: 10;
+  border-radius: 50%;
+}
+
+.arrow.left {
+  left: 10px;
+  height: 60px;
+}
+
+.arrow.right {
+  right: 10px;
+  height: 60px;
+}
+
+.promocoes, .lancamentos, .produtos-home{
+  text-align: center;
+  font-size: 2rem;
+  color: #ffcc00e0;
+  height: 140px;
+  border-radius: 20px;
+  justify-content: center;
+  display: flex;
+  align-items: center;
+  background: rgb(28, 28, 28);
+  border-radius: 12px;
+  box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
+  margin: 30px;
+}
   
   @keyframes fadeIn {
     from { opacity: 0; transform: scale(0.95); }
@@ -397,7 +511,7 @@
     height: 80vh;
     background-color: #000;
     color: white;
-    font-size: 1.5rem;
+    font-size: 1rem;
   }
   
   .spinner {
@@ -417,6 +531,7 @@
   
   .promo-banner-container {
     width: 100%;
+     padding-top: 80px;
   }
   
   .desktop-banner {
@@ -444,6 +559,20 @@
   }  
   
 @media (max-width: 480px) {
+  .banners-home {
+    height: 200px;
+  }
+
+  .arrow {
+    display: none;
+  }
+  .pagination{
+    overflow-x: auto;
+    white-space: nowrap;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 0;
+  }
   .close-modal {
     width: 10%;
     height: 7%;
@@ -471,31 +600,17 @@
   }
   .promo-banner {
     padding: 1px auto;
-  }
-}
-
-@media (min-width: 769px) {
-  .zoom-container:hover img {
-    transform: scale(1.2);
-     cursor: zoom-in;
-  }
-}
-
-@media (max-width: 768px) {
-  .zoom-container {
-    overflow: auto;
-    touch-action: auto;
-  }
-
-  .zoom-container img {
-    touch-action: auto;
-    pointer-events: auto;
+    gap: 10px;
   }
 }
 
 @media (min-width: 768px) {
+  .pagination-button {
+    padding: 10px 20px;
+    font-size: 15px;
+  }
   .modal-content {
-    max-width:40%;  
+    max-width:40%;
   }
   .container-div img {
     height: 300px;
@@ -522,6 +637,10 @@
     }  
 }
 @media (min-width: 481px) and (max-width: 767px) {
+  .pagination-button {
+    padding: 8px 14px;
+    font-size: 14px;
+  }
   .modal-content {
     max-width:60%;
   }

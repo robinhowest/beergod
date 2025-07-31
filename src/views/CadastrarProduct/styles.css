@@ -6,6 +6,7 @@
   background-color: #1e1e1e;
   border-radius: 12px;
   box-shadow: 0px 4px 14px rgba(0, 0, 0, 0.5);
+  margin-top: 80px;
 }
 
 /* Títulos */
@@ -27,6 +28,10 @@
 .form-cadastrar label {
   font-weight: 600;
   color: #cccccc;
+}
+
+.stock-info {
+  color: #ffff;
 }
 
 .form-cadastrar input,

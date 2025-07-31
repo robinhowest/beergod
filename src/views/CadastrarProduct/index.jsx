@@ -188,6 +188,17 @@ export function CadastrarProduct() {
   };
 
   useEffect(() => {
+    if (message) {
+      const timer = setTimeout(() => {
+        setMessage('');
+      }, 10000); // 10 segundos
+
+      return () => clearTimeout(timer); // Limpeza ao desmontar
+    }
+  }, [message]);
+
+
+  useEffect(() => {
     const fetchProducts = async () => {
       const token = localStorage.getItem('token');
       const user = JSON.parse(localStorage.getItem('user'));
