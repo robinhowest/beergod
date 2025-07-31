@@ -90,7 +90,7 @@ export const Cart = () => {
         name: item.name,
         price: item.price,
         quantity: item.quantity,
-        image: item.image,
+        image: item.images?.[0] || 'sem-imagem',
         size: item.size,
       })),
       total: cartTotal,
@@ -100,7 +100,6 @@ export const Cart = () => {
       userId,
       parcelas: paymentMethod === 'card' ? installments : 1, 
     };
-
     try {
       const res = await fetch(`${API_URL}/order`, {
         method: 'POST',
@@ -197,7 +196,7 @@ export const Cart = () => {
             cart={cart}
             freteSelecionado={freteSelecionado}
             userId={userId}
-             installments={installments}
+            installments={installments}
           />
 
           <div style={{ marginTop: '20px' }}>

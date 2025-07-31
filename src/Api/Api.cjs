@@ -190,7 +190,7 @@ app.post('/auth/forgot-password', async (req, res) => {
       html: `
         <p>Você pediu para redefinir sua senha.</p>
         <p>Clique no link abaixo para criar uma nova senha:</p>
-        <a href="http://localhost:5173/reset-password/${token}">Redefinir senha</a>
+        <a href="https://www.beergodandshirts.com.br/reset-password/${token}">Redefinir senha</a>
       `,
     };
 

@@ -117,7 +117,10 @@ export function PedidosConfirmados({ status }) {
               <div className="products-list">
                 {order.products.map((prod, index) => (
                   <div key={index} className="product-item">
-                    <img src={prod.image} alt={prod.name} className="product-image" />
+                    <img src={prod?.images?.[0] || prod?.image || '/default.jpg'} 
+                         alt={prod.name} 
+                         className="product-image"
+                    />
                     <div className="product-details">
                       <p><strong>{prod.name}</strong></p>
                       <p>Quantidade: {prod.quantity}</p>

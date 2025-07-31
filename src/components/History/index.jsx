@@ -54,7 +54,7 @@ export const History = () => {
           {purchasedItems.map((item) => (
             <div key={`${item.productId}-${item.size}`} className="item-card">
               <img
-                src={item.image || '/default.jpg'}
+                src={item?.images?.[0] || item?.image || '/default.jpg'}
                 alt={item.name}
                 className="item-image"
               />
