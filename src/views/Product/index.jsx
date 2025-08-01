@@ -448,14 +448,16 @@ export const Product = () => {
                 <SwiperSlide key={index}>
                   <div
                     className="zoom-container"
+                    ref={(el) => (zoomRefs.current[index] = el)}
                     onMouseMove={(e) => handleMouseMove(e, index)}
                     onMouseLeave={handleMouseLeave}
-                    ref={(el) => (zoomRefs.current[index] = el)}
+                    onTouchStart={() => setZoomingIndex(index)} // ativa zoom visual se quiser
+                    onTouchEnd={() => setZoomingIndex(null)}   // remove após o toque
                   >
                     <img
                       src={img}
                       alt={`Detalhe ${index + 1}`}
-                      className={`zoom-image ${zoomingIndex === index ? 'zooming' : ''}`}
+                      className="zoom-image"
                     />
                   </div>
                 </SwiperSlide>

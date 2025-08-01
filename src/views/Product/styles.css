@@ -556,7 +556,20 @@
     border: 1px solid #333;   
     max-width: 300px;
     margin: 20px auto;
-  }  
+  } 
+  
+  @media (pointer: coarse) {
+  .zoom-container {
+    overflow: auto;
+    touch-action: pinch-zoom;
+  }
+
+  .zoom-image {
+    /* zoom no mobile será feito com gesto de pinça (nativo) */
+    max-width: none;
+    min-width: 100%;
+  }
+}
   
 @media (max-width: 480px) {
   .banners-home {
