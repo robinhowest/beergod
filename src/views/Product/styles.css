@@ -556,9 +556,9 @@
     border: 1px solid #333;   
     max-width: 300px;
     margin: 20px auto;
-  } 
+  }  
   
-  @media (pointer: coarse) {
+@media (max-width: 480px) {
   .zoom-container {
     overflow: auto;
     touch-action: pinch-zoom;
@@ -569,9 +569,6 @@
     max-width: none;
     min-width: 100%;
   }
-}
-  
-@media (max-width: 480px) {
   .banners-home {
     height: 200px;
   }
@@ -650,6 +647,16 @@
     }  
 }
 @media (min-width: 481px) and (max-width: 767px) {
+  .zoom-container {
+    overflow: auto;
+    touch-action: pinch-zoom;
+  }
+
+  .zoom-image {
+    /* zoom no mobile será feito com gesto de pinça (nativo) */
+    max-width: none;
+    min-width: 100%;
+  }
   .pagination-button {
     padding: 8px 14px;
     font-size: 14px;
