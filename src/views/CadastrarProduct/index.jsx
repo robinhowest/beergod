@@ -45,7 +45,9 @@ export function CadastrarProduct() {
     setDescription(product.description);
     setStock(product.stock || {});
     setImageFiles([]);
-    setImageUrls(product.images || []);
+    setImageUrls((product.images || []).filter(
+      url => typeof url === 'string' && url.trim() !== ''
+    ));
     setEditingProductId(product._id);
     setActiveTab('cadastrar');
   };
@@ -100,18 +102,27 @@ export function CadastrarProduct() {
   const uploadImagesToCloudinary = async (files) => {
     const urls = [];
     for (const file of files) {
-      const data = new FormData();
-      data.append('file', file);
-      data.append('upload_preset', 'unsigned_preset');
-      data.append('cloud_name', 'dswplpufs');
-      
-      const res = await fetch('https://api.cloudinary.com/v1_1/dswplpufs/image/upload', {
-        method: 'POST',
-        body: data,
-      });
-      const result = await res.json();
-      urls.push(result.secure_url);
-    } 
+      try {
+        const data = new FormData();
+        data.append('file', file);
+        data.append('upload_preset', 'unsigned_preset');
+        data.append('cloud_name', 'dswplpufs');
+
+        const res = await fetch('https://api.cloudinary.com/v1_1/dswplpufs/image/upload', {
+          method: 'POST',
+          body: data,
+        });
+
+        const result = await res.json();
+        if (result.secure_url) {
+          urls.push(result.secure_url);
+        } else {
+          console.warn('Imagem falhou ao subir:', result);
+        }
+      } catch (err) {
+        console.error('Erro ao subir imagem:', err);
+      }
+    }
     return urls;      
   };
 
@@ -137,7 +148,9 @@ export function CadastrarProduct() {
       setUploading(false);
     }
 
-    const allImages = [...imageUrls, ...newImageUrls];
+    const allImages = [...imageUrls, ...newImageUrls].filter(
+      url => typeof url === 'string' && url.trim() !== ''
+    );
 
     const product = {
       name,

@@ -4,15 +4,22 @@ import 'react-toastify/dist/ReactToastify.css';
 const API_URL ="https://beergod.onrender.com";
 import './styles.css';
 import { replace, useNavigate } from 'react-router-dom';
-
+import { Login } from '../Login';
+import { Cadastro } from '../Cadastro';
 
 export default function CalcularFrete({ setFreteSelecionado, cart }) {
   const [cepDestino, setCepDestino] = useState('');
   const [fretes, setFretes] = useState([]);
   const [loading, setLoading] = useState(false);
   const Navigate = useNavigate();
-  const user = JSON.parse(localStorage.getItem('user'));
+//  const user = JSON.parse(localStorage.getItem('user'));
   const [freteSelecionadoIndex, setFreteSelecionadoIndex] = useState(null);
+  const [showLoginPopup, setShowLoginPopup] = useState(false);
+  const [showCadastroPopup, setShowCadastroPopup] = useState(false);
+  const [userState, setUserState] = useState(() => {
+    const user = localStorage.getItem("user");
+    return user ? JSON.parse(user) : null;
+  });
 
   useEffect(() => {
     const userData = localStorage.getItem('user'); // <-- Pega o user do localStorage
@@ -45,8 +52,6 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
       return total + (pesoPorItem * (item.quantity || 1));
     }, 0);
   };
-  
-  
   
   const calcularFrete = async () => {
   if (!cart || cart.length === 0) {
@@ -130,8 +135,6 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
     setLoading(false);
   }
 };
-
-
   
   const selecionarFrete = (frete) => {  
     if (frete && frete.name && (frete.price != null) && frete.delivery_time !== undefined)
@@ -178,16 +181,51 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
       </button>
       
       <div style={{ marginTop: '20px' }}>
-      <button className="frete-button" onClick={() => Navigate('/perfil')}>
+      <button
+        className="frete-button"
+        onClick={() => {
+          if (userState) {
+            Navigate("/perfil");
+          } else {
+            setShowLoginPopup(true);
+          }
+        }}
+      >
         Alterar Endereço
       </button>
+      {showLoginPopup && (
+        <Login
+          onClose={() => setShowLoginPopup(false)}
+          onSwitchToCadastro={() => {
+            setShowLoginPopup(false);
+            setShowCadastroPopup(true);
+          }}
+          onLoginSuccess={(user) => {
+            localStorage.setItem('user', JSON.stringify(user));
+            setUserState(user);
+            setCepDestino(user.postalCode?.toString().padStart(8, '0') || '');
+            setShowLoginPopup(false);
+            toast.success('Login realizado com sucesso!');
+          }}
+        />
+      )}
+
+      {showCadastroPopup && (
+        <Cadastro
+          onClose={() => setShowCadastroPopup(false)}
+          onSwitchToLogin={() => {
+            setShowCadastroPopup(false);
+            setShowLoginPopup(true);
+          }}
+        />
+      )}
 
       <div className='frete-address'>
         <p><strong>Endereço de entrega:</strong></p>
-        <p><strong>Rua:</strong> {user?.address || '-'}
-          <strong>, </strong> {user?.houseNumber || '-'}</p>
-        <p><strong>Cidade:</strong> {user?.city || '-'}
-          <strong> - </strong> {user?.state || '-'}</p>
+        <p><strong>Rua:</strong> {userState?.address || '-'}
+          <strong>, </strong> {userState?.houseNumber || '-'}</p>
+        <p><strong>Cidade:</strong> {userState?.city || '-'}
+          <strong> - </strong> {userState?.state || '-'}</p>
       </div>
     </div>
       <div className="mt-6">
@@ -209,31 +247,31 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
             }}
           >
             {/* Bolinha */}
-      <div style={{
-        width: '20px',
-        height: '20px',
-        borderRadius: '50%',
-        border: '2px solid #333',
-        marginRight: '10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: freteSelecionadoIndex === index ? '#cfddd3' : 'transparent'
-      }}>
-      </div>
+          <div style={{
+            width: '20px',
+            height: '20px',
+            borderRadius: '50%',
+            border: '2px solid #333',
+            marginRight: '10px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: freteSelecionadoIndex === index ? '#cfddd3' : 'transparent'
+          }}>
+          </div>
 
-      {/* Texto do frete */}
-      <div>
-        <h3>{frete.name}</h3>
-        <p>Valor: {valorDisponivel
-          ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
-          : 'Valor indisponível'}
-        </p>
-        <p>Prazo: {frete.delivery_time} dias úteis</p>
-      </div>
-    </div>
-  );
-})}
+          {/* Texto do frete */}
+          <div>
+            <h3>{frete.name}</h3>
+            <p>Valor: {valorDisponivel
+              ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
+              : 'Valor indisponível'}
+            </p>
+            <p>Prazo: {frete.delivery_time} dias úteis</p>
+          </div>
+        </div>
+      );
+    })}
       </div>
     </div>
   );
