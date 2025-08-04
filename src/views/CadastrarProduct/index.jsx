@@ -3,7 +3,7 @@ import './styles.css';
 import { useNavigate } from 'react-router-dom';
 import { PedidosConfirmados } from '../PedidosConfirmados';
 import { Carousel } from '../../components/Carousel/Carousel';
-console
+
 
 export function CadastrarProduct() {
   const [name, setName] = useState('');
@@ -17,6 +17,9 @@ export function CadastrarProduct() {
   const [products, setProducts] = useState([]);
   const [activeTab, setActiveTab] = useState('cadastrar');
   const [activeSubTab, setActiveSubTab] = useState('processamento');
+  const [promotion, setPromotion] = useState('');
+  const [promotionEnabled, setPromotionEnabled] = useState(false);
+  const [launch, setLaunch] = useState(false);
   const statusMap = {
           processamento: 'Processamento',
           confirmado: 'Pagamento Confirmado',
@@ -50,6 +53,9 @@ export function CadastrarProduct() {
     ));
     setEditingProductId(product._id);
     setActiveTab('cadastrar');
+    setPromotion(product.promotion || '');
+    setPromotionEnabled(!!product.promotion);
+    setLaunch(!!product.launch);
   };
 
   const deleteProduct = async (productId) => {
@@ -155,6 +161,8 @@ export function CadastrarProduct() {
     const product = {
       name,
       price: parseFloat(price),
+      promotion: promotionEnabled && promotion ? parseFloat(promotion) : null,
+      launch,
       description,
       images: allImages,
       stock,
@@ -272,6 +280,45 @@ export function CadastrarProduct() {
 
             <label>Preço</label>
             <input type="number" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
+            
+            <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={promotionEnabled}
+                  onChange={(e) => {
+                    setPromotionEnabled(e.target.checked);
+                    if (!e.target.checked) setPromotion('');
+                  }}
+                />
+                Habilitar Preço Promocional
+              </label>
+            </div>
+
+            {promotionEnabled && (
+              <>
+                <label>Preço Promocional</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={promotion}
+                  onChange={(e) => setPromotion(e.target.value)}
+                  placeholder="Ex: 79.90"
+                  required={promotionEnabled}
+                />
+              </>
+            )}
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={launch}
+                  onChange={(e) => setLaunch(e.target.checked)}
+                />
+                Marcar como Lançamento
+              </label>
+            </div>
 
             <label>Descrição</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} />
@@ -336,7 +383,7 @@ export function CadastrarProduct() {
               }
               </div>
               <div>
-                <h3>{product.name}</h3>
+                <h3>{product.name}</h3>                
                 <p><strong>Preço:</strong> R$ {product.price.toFixed(2)}</p>
                 <p><strong>Descrição:</strong> {product.description}</p>
                 <div className="stock-info">

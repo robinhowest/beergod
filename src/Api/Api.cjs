@@ -110,6 +110,27 @@ app.get('/products', async (req, res) => {
   }
 });
 
+app.get('/products/promotions', async (req, res) => {
+  try {
+    const promotionalProducts = await Product.find({
+      promotion: { $ne: null },
+      active: true
+    });
+    res.json(promotionalProducts);
+  } catch (err) {
+    res.status(500).json({ error: 'Erro ao buscar produtos em promoção' });
+  }
+});
+
+app.get('/products/new', async (req, res) => {
+  try {
+    const newProducts = await Product.find({ launch: true, active: true });
+    res.json(newProducts);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar produtos de lançamento' });
+  }
+});
+
 // POST new product
 app.post('/products', async (req, res) => {
   try {

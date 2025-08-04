@@ -25,12 +25,32 @@ export const Product = () => {
   const itemsPerPage = 20;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState("Camisas");
+  const [promotionalProducts, setPromotionalProducts] = useState([]);
+  const [newProducts, setNewProducts] = useState([])
 
   const images = [
     "https://wallpapercrafter.com/desktop1/679137-Sports-Giorgian-De-Arrascaeta-Clube-de-Regatas-do.jpg",
     "https://cdn.meutimao.com.br/_upload/wallpapers/memphis_depay_de_costas_pelo_corinthians_bc_1080x1920.jpg",
     "https://library.sportingnews.com/styles/twitter_card_120x120/s3/2024-12/Cole%20Palmer%20Chelsea%20cold%20celebration%20122124.jpg?itok=N0vyc_FG"
   ];
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    fetch(`${API_URL}/products/promotions`)
+      .then(res => res.json())
+      .then(data => {setPromotionalProducts(data);})
+      .catch(err => console.error("Erro ao buscar promoções:", err));
+  }, []);
+  
+  useEffect(() => {
+    fetch(`${API_URL}/products/new`)
+      .then(res => res.json())
+      .then(data => {setNewProducts(data);})
+      .catch(err => console.error("Erro ao buscar lançamentos:", err));
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -40,7 +60,7 @@ export const Product = () => {
     }, 5000); // troca a cada 5 segundos
 
     return () => clearInterval(interval);
-  }, []);
+  }, []);  
 
   const prevSlide = () => {
     setCurrentIndex((prevIndex) =>
@@ -136,11 +156,13 @@ export const Product = () => {
           // Verifique se a quantidade no carrinho não ultrapassa o estoque
           if (updatedQuantity <= availableStock) {
             // Se a quantidade for válida, atualize o item no carrinho
+            const priceToUse = product.promotion || product.price;
             const updatedCart = prevCart.map((item, index) =>
               index === existingIndex
-                ? { ...item, quantity: updatedQuantity }
+                ? { ...item, quantity: updatedQuantity, price: priceToUse }
                 : item
             );
+
             localStorage.setItem('cart', JSON.stringify(updatedCart));
             return updatedCart;
           } else {
@@ -149,8 +171,9 @@ export const Product = () => {
             return prevCart;
           }
         } else {
-          // Se o produto não está no carrinho, adiciona com a quantidade 1
-          const updatedCart = [...prevCart, { ...product, quantity: 1, size: selectedSize }];
+          // Se o produto não está no carrinho, adiciona com a quantidade 
+          const priceToUse = product.promotion || product.price;
+          const updatedCart = [...prevCart, { ...product, price: priceToUse, quantity: 1, size: selectedSize }];
           localStorage.setItem('cart', JSON.stringify(updatedCart));
           return updatedCart;
         }
@@ -206,6 +229,7 @@ export const Product = () => {
   const filteredProducts = Array.isArray(products)
     ? products
         .filter(product => product.active)
+        .filter(product => !product.promotion) 
         .filter(product => {
           const normalizedSearchQuery = searchQuery
             .normalize('NFD')
@@ -271,7 +295,7 @@ export const Product = () => {
     const y = ((e.clientY - rect.top) / rect.height) * 100;
 
     image.style.transformOrigin = `${x}% ${y}%`;
-    image.style.transform = 'scale(4)';
+    image.style.transform = 'scale(3)';
     setZoomingIndex(index);
   };
 
@@ -323,14 +347,158 @@ export const Product = () => {
         </button>
       </div>
 
-      <div className="promocoes">
-        Promoções
-      </div>
-      <p style={{ color: '#ffffff', display: 'flex', justifyContent: 'center', fontSize: '30px' }}>Em breve!</p>
-      <div className="lancamentos">
-        Lançamentos
-      </div>
-      <p style={{ color: '#ffffff', display: 'flex', justifyContent: 'center', fontSize: '30px' }}>Em breve!</p>
+      {promotionalProducts.length > 0 && (
+        <div>
+          <h2 className="promocoes">Promoções</h2>
+          <div className="container">
+            {promotionalProducts.map(product => (
+              <div className="container-div" key={product._id}>                
+                <img 
+                  src={product?.images?.[0] || product?.image || '/default.jpg'} 
+                  alt={product.name} 
+                  onClick={() => handleImageClick(product)} 
+                  className="product-thumbnail" 
+                  style={{ cursor: 'pointer' }}
+                  loading="lazy" 
+                />
+                <div className="product-info-pri">
+                  <h2>{product.name}</h2>
+                  <p>{product.description}</p>                  
+                </div>
+
+                <div className="sizes">
+                  {sizes.map((size) => (
+                    <button
+                      key={size}
+                      className={`size-button ${
+                        selectedSizes[product._id] === size ? "selected" : ""
+                      } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`}
+                      onClick={() => handleSizeClick(product, size)}
+                      disabled={product.stock?.[size] === 0}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="price-info">
+                  <div style={{ color: '#ccc', fontSize: '14px', gap: '10px', display: 'flex', justifyContent: 'center'}}>
+                    <s>
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL'
+                      }).format(product.price)}
+                    </s>
+                    <strong 
+                      style={{color: 'black', backgroundColor: '#ffcc00', borderRadius: '20px'}}>
+                      {((product.promotion / product.price) * 100 - 100).toFixed(0)}%
+                    </strong>                   
+                  </div>
+                  <h2 style={{ color: 'green' }} >
+                    <strong>R$ {(product.promotion).toFixed(2)}</strong>
+                  </h2>
+                  <p className="installments">
+                    Em até 12x de {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.promotion / 12)}
+                  </p>
+                  <p className="pix-discount">
+                    ou {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.promotion * 0.9)} no Pix
+                  </p>
+                </div>  
+                <div className="button-div">
+                  <button
+                    className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    disabled={isProductOutOfStock(product)}
+                  >
+                    {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
+                  </button>
+                </div>              
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {newProducts.length > 0 && (
+        <div>
+          <h2 className="lancamentos">Lançamentos</h2>
+          <div className="container">
+            {newProducts.map(product => (
+              <div className="container-div" key={product._id}>                
+                <img 
+                  src={product?.images?.[0] || product?.image || '/default.jpg'} 
+                  alt={product.name} 
+                  onClick={() => handleImageClick(product)} 
+                  className="product-thumbnail" 
+                  style={{ cursor: 'pointer' }}
+                  loading="lazy" 
+                />
+                <div className="product-info-pri">
+                  <h2>{product.name}</h2>
+                  <p>{product.description}</p>                  
+                </div>
+
+                <div className="sizes">
+                  {sizes.map((size) => (
+                    <button
+                      key={size}
+                      className={`size-button ${
+                        selectedSizes[product._id] === size ? "selected" : ""
+                      } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`}
+                      onClick={() => handleSizeClick(product, size)}
+                      disabled={product.stock?.[size] === 0}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="price-info">
+                  <div>                  
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL'
+                      }).format(product.price)}                                      
+                  </div>
+                  <h2>
+                    <strong>R$ {(product.price).toFixed(2)}</strong>
+                  </h2>
+                  <p className="installments">
+                    Em até 12x de {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price/ 12)}
+                  </p>
+                  <p className="pix-discount">
+                    ou {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price * 0.9)} no Pix
+                  </p>
+                </div>  
+                <div className="button-div">
+                  <button
+                    className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    disabled={isProductOutOfStock(product)}
+                  >
+                    {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
+                  </button>
+                </div>              
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      
       <div className="produtos-home">
         Produtos
       </div>
@@ -346,7 +514,9 @@ export const Product = () => {
           </button>
         ))}
       </div>
-
+      <p style={{ color: '#fff', textAlign: 'center' }}>
+        Exibindo {startIndex + 1}–{Math.min(endIndex, filteredProducts.length)} de {filteredProducts.length} produtos
+      </p>
       <div className="container">
         {paginatedProducts.length > 0 ? (
           paginatedProducts.map((product) => (
@@ -401,14 +571,14 @@ export const Product = () => {
               </div>
               
               <div className="button-div">
-              <button
-                className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
-                type="button"
-                onClick={() => handleAddToCart(product)}
-                disabled={isProductOutOfStock(product)}
-              >
-                {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
-              </button>
+                <button
+                  className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
+                  type="button"
+                  onClick={() => handleAddToCart(product)}
+                  disabled={isProductOutOfStock(product)}
+                >
+                  {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
+                </button>
               </div>
             </div>
           ))
@@ -421,6 +591,14 @@ export const Product = () => {
 
       {totalPages > 1 && (
         <div className="pagination">
+          {currentPage > 1 && (
+            <button
+              className="pagination-button"
+              onClick={() => setCurrentPage(currentPage - 1)}
+            >
+              Anterior
+            </button>
+          )}
           {Array.from({ length: totalPages }, (_, index) => (
             <button
               key={index}
@@ -430,6 +608,15 @@ export const Product = () => {
               {index + 1}
             </button>
           ))}
+          {currentPage < totalPages && (
+            <button
+              className="pagination-button"
+              onClick={() => setCurrentPage(currentPage + 1)}
+            >
+              Próxima
+            </button>
+          )}
+
         </div>
       )}
 

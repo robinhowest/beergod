@@ -3,6 +3,21 @@ const mongoose = require('mongoose');
 const ProductSchema = new mongoose.Schema({
   name: { type: String, required: true },
   price: { type: Number, required: true },
+  promotion: {
+    type: Number,
+    required: false,
+    default: null
+  },
+ /* category: {
+    camisas: {type: Boolean, default: true},
+    chuteiras: {type: Boolean, default: false},
+    meias: {type: Boolean, default: false}
+  },
+  personalization: {
+    name: {type: string},
+    numero: {type: Number, default: null}
+  },*/
+  launch: {type: Boolean, default: false},
   description: {type: String},
   image: {type: String},
   images: { type: [String], default: [] },

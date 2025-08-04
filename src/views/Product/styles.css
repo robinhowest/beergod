@@ -51,11 +51,7 @@
 
 
 .messenger-search {
-    color: #fff;
-    margin: auto;
-    font-size: x-large;
-    padding-top: 100px;
-    justify-content: center;
+    color: #ffcc00e0;
 }
 
 .search-not {
@@ -64,8 +60,8 @@
     align-items: center; /* Centraliza horizontalmente */
     justify-content: center; /* Centraliza verticalmente */
     text-align: center; /* Alinha o texto ao centro */
-    position: absolute; /* Permite posicionar o elemento no centro */
-    top: 50%; /* Move para o centro vertical */
+    position: fixed; /* Permite posicionar o elemento no centro */
+    top: 11%; /* Move para o centro vertical */
     left: 50%; /* Move para o centro horizontal */
     transform: translate(-50%, -50%); /* Ajusta a posição para centralizar */
 }
@@ -475,6 +471,10 @@
   right: 10px;
   height: 60px;
 }
+.promocoes{
+  display: grid;
+  justify-items: center;
+}
 
 .promocoes, .lancamentos, .produtos-home{
   text-align: center;
@@ -556,22 +556,16 @@
     border: 1px solid #333;   
     max-width: 300px;
     margin: 20px auto;
-  }  
+  }    
   
 @media (max-width: 480px) {
-  .modal-content {
-    width: 90%;
-    height: auto;
-    max-height: 80vh;
-    overflow: auto;
-    touch-action: auto;
+  .promocoes {
+    display: none;
   }
-
-  .modal-image {
-    max-height: 60vh;
-    object-fit: contain;
-    width: 100%;
-    height: auto;
+  .container > *:nth-last-child(1):nth-child(odd) {
+    grid-column: span 2;
+    justify-self: center;
+    max-width: 190PX; /* ou um valor fixo, tipo max-width: 300px */
   }
   .banners-home {
     height: 200px;
@@ -677,7 +671,11 @@
   }
 
   .container {
-    grid-template-columns: repeat(3, 1fr); /* 2 produtos lado a lado */
+    display: grid;    
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    justify-items: center ;
+    align-self: center;
+
   }
 
   .promo-icon-entrega {
