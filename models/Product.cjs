@@ -8,15 +8,16 @@ const ProductSchema = new mongoose.Schema({
     required: false,
     default: null
   },
- /* category: {
+  category: {
     camisas: {type: Boolean, default: true},
     chuteiras: {type: Boolean, default: false},
     meias: {type: Boolean, default: false}
-  },
+  },/*
   personalization: {
     name: {type: string},
     numero: {type: Number, default: null}
   },*/
+  toOrder: {type: Boolean, default: false},
   launch: {type: Boolean, default: false},
   description: {type: String},
   image: {type: String},
@@ -31,6 +32,15 @@ const ProductSchema = new mongoose.Schema({
     "2GG": { type: Number, default: 0 },
     "3GG": { type: Number, default: 0 },
     "4GG": { type: Number, default: 0 },
+      // tamanhos chuteira
+    "36": { type: Number, default: 0 },
+    "37": { type: Number, default: 0 },
+    "38": { type: Number, default: 0 },
+    "39": { type: Number, default: 0 },
+    "40": { type: Number, default: 0 },
+    "41": { type: Number, default: 0 },
+    "42": { type: Number, default: 0 },
+    "43": { type: Number, default: 0 }
   },
 }, { timestamps: true });
 

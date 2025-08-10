@@ -12,6 +12,7 @@ const cors = require('cors');
 const User = require('../../models/User.cjs')
 const Product = require('../../models/Product.cjs')
 const Order = require('../../models/Order.cjs')
+const Banner = require('../../models/Banner.cjs')
 const dbUser = process.env.DB_USER
 const dbPassword = process.env.DB_PASS
 const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN;
@@ -99,6 +100,50 @@ app.use(cors({
 
 //config json response
 app.use(express.json())
+app.get('/banners', async (req, res) => {
+  try {
+    const banner = await Banner.findOne();
+    const urls = banner?.urls || [];
+    res.status(200).json({ urls });
+  } catch (err) {
+    console.error('Erro ao buscar banners:', err);
+    res.status(500).json({ error: 'Erro interno ao buscar banners' });
+  }
+});
+
+app.delete('/banners', async (req, res) => {
+  const { url } = req.body;
+
+  try {
+    const bannerDoc = await Banner.findOne();
+    if (!bannerDoc) return res.status(404).json({ msg: 'Documento de banners não encontrado.' });
+
+    bannerDoc.urls = bannerDoc.urls.filter(u => u !== url);
+    await bannerDoc.save();
+
+    res.status(200).json({ msg: 'Banner removido com sucesso.' });
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao remover banner.' });
+  }
+});
+
+app.post('/banners', async (req, res) => {
+  const { urls } = req.body;
+
+  try {
+    let bannerDoc = await Banner.findOne();
+    if (!bannerDoc) {
+      bannerDoc = new Banner({ urls });
+    } else {
+      bannerDoc.urls.push(...urls);
+    }
+
+    await bannerDoc.save();
+    res.status(200).json({ urls: bannerDoc.urls });
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao salvar banners' });
+  }
+});
 
 // GET all products
 app.get('/products', async (req, res) => {
@@ -128,6 +173,15 @@ app.get('/products/new', async (req, res) => {
     res.json(newProducts);
   } catch (err) {
     res.status(500).json({ msg: 'Erro ao buscar produtos de lançamento' });
+  }
+});
+
+app.get('/products/encom', async (req, res) => {
+  try {
+    const newEncom = await Product.find({ toOrder: true, active: true });
+    res.json(newEncom);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar produtos sob encomenda' });
   }
 });
 

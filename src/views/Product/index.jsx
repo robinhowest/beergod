@@ -6,6 +6,7 @@ import 'swiper/css/pagination';
 import { toast } from "react-toastify";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';  
+import { Carousel } from "../../components/Carousel/Carousel";
 
 export const Product = () => {
   const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
@@ -27,13 +28,23 @@ export const Product = () => {
   const [selectedCategory, setSelectedCategory] = useState("Camisas");
   const [promotionalProducts, setPromotionalProducts] = useState([]);
   const [newProducts, setNewProducts] = useState([])
+  const [newEncom, setNewEncom] = useState([])
+  const [banners, setBanners] = useState([]);
 
-  const images = [
-    "https://wallpapercrafter.com/desktop1/679137-Sports-Giorgian-De-Arrascaeta-Clube-de-Regatas-do.jpg",
-    "https://cdn.meutimao.com.br/_upload/wallpapers/memphis_depay_de_costas_pelo_corinthians_bc_1080x1920.jpg",
-    "https://library.sportingnews.com/styles/twitter_card_120x120/s3/2024-12/Cole%20Palmer%20Chelsea%20cold%20celebration%20122124.jpg?itok=N0vyc_FG"
-  ];
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const res = await fetch(`${API_URL}/banners`);
+        const data = await res.json();
+        setBanners(data.urls || []);
+      } catch (err) {
+        console.error('Erro ao carregar banners:', err);
+      }
+    };
 
+    fetchBanners();
+  }, []);
+  
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery]);
@@ -53,26 +64,21 @@ export const Product = () => {
   }, []);
 
   useEffect(() => {
+    fetch(`${API_URL}/products/encom`)
+      .then(res => res.json())
+      .then(data => {setNewEncom(data);})
+      .catch(err => console.error("Erro ao buscar produtos sob-encomenda:", err));
+  }, []);
+
+  useEffect(() => {
+    if (banners.length === 0) return;
+
     const interval = setInterval(() => {
-      setCurrentIndex((prevIndex) =>
-        prevIndex === images.length - 1 ? 0 : prevIndex + 1
-      );
-    }, 5000); // troca a cada 5 segundos
+      setCurrentIndex((prevIndex) => (prevIndex + 1) % banners.length);
+    }, 7000); // troca a cada 3 segundos
 
     return () => clearInterval(interval);
-  }, []);  
-
-  const prevSlide = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
-    );
-  };
-
-  const nextSlide = () => {
-    setCurrentIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
-    );
-  };
+  }, [banners]);
 
   const handleImageClick = (product) => {
   const images = product.images && product.images.length > 0 
@@ -84,7 +90,9 @@ export const Product = () => {
     setShowModal(true);
   };
 
-  const sizes = ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"];
+  const sizes = [
+    "P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG", "36", "37", "38", "39", "40", "41", "42", "43"
+  ];
 
   const handleSizeClick = (product, size) => {
     if (product.stock?.[size] > 0) {
@@ -229,7 +237,12 @@ export const Product = () => {
   const filteredProducts = Array.isArray(products)
     ? products
         .filter(product => product.active)
-        .filter(product => !product.promotion) 
+        .filter(product => !product.promotion)
+        .filter(product => !product.toOrder) 
+        .filter(product => {
+        if (!selectedCategory) return true; // se nenhuma categoria foi escolhida, mantém todos
+        return product.category?.[selectedCategory.toLowerCase()] === true;
+      })
         .filter(product => {
           const normalizedSearchQuery = searchQuery
             .normalize('NFD')
@@ -338,13 +351,15 @@ export const Product = () => {
       )}
 
       <div className="banners-home">
-        <button className="arrow left" onClick={prevSlide}>
-          ❮
-        </button>
-        <img src={images[currentIndex]} alt="Banner Produto" />
-        <button className="arrow right" onClick={nextSlide}>
-          ❯
-        </button>
+      {banners.length > 0 ? (
+        <img
+          src={banners[currentIndex]}
+          alt={`Banner ${currentIndex}`}
+          
+        />
+      ) : (
+        <p>Nenhum banner disponível.</p>
+          )}
       </div>
 
       {promotionalProducts.length > 0 && (
@@ -499,8 +514,80 @@ export const Product = () => {
         </div>
       )}
       
+      {newEncom.length > 0 && (
+        <div>
+          <h2 className="sob-encomenda">Sob-Encomenda</h2>
+          <div className="container">
+            {newEncom.map(product => (
+              <div className="container-div" key={product._id}>                
+                <img 
+                  src={product?.images?.[0] || product?.image || '/default.jpg'} 
+                  alt={product.name} 
+                  onClick={() => handleImageClick(product)} 
+                  className="product-thumbnail" 
+                  style={{ cursor: 'pointer' }}
+                  loading="lazy" 
+                />
+                <div className="product-info-pri">
+                  <h2>{product.name}</h2>
+                  <p>{product.description}</p>                  
+                </div>
+
+                <div className="sizes">
+                  {sizes.map((size) => (
+                    <button
+                      key={size}
+                      className={`size-button ${
+                        selectedSizes[product._id] === size ? "selected" : ""
+                      } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`}
+                      onClick={() => handleSizeClick(product, size)}
+                      disabled={product.stock?.[size] === 0}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="price-info">
+                  <div>                  
+                      {new Intl.NumberFormat('pt-BR', {
+                        style: 'currency',
+                        currency: 'BRL'
+                      }).format(product.price)}                                      
+                  </div>
+                  <h2>
+                    <strong>R$ {(product.price).toFixed(2)}</strong>
+                  </h2>
+                  <p className="installments">
+                    Em até 12x de {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price/ 12)}
+                  </p>
+                  <p className="pix-discount">
+                    ou {new Intl.NumberFormat('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL'
+                    }).format(product.price * 0.9)} no Pix
+                  </p>
+                </div>  
+                <div className="button-div">
+                  <button
+                    className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
+                    type="button"
+                    onClick={() => handleAddToCart(product)}
+                    disabled={isProductOutOfStock(product)}
+                  >
+                    {isProductOutOfStock(product) ? "Não há estoque" : "Adicionar"}
+                  </button>
+                </div>              
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="produtos-home">
-        Produtos
+        Produtos a pronta entrega
       </div>
 
       <div className="menu-opcoes">   
@@ -535,14 +622,17 @@ export const Product = () => {
               </div>
 
               <div className="sizes">
-                {sizes.map((size) => (
+                {(product.category?.chuteiras 
+                  ? ["36", "37", "38", "39", "40", "41", "42", "43"] 
+                  : ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"] // seu array original para roupas
+                ).map((size) => (
                   <button
                     key={size}
                     className={`size-button ${
                       selectedSizes[product._id] === size ? "selected" : ""
-                    } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`} // ✅ Agora protegido
+                    } ${product.stock?.[size] === 0 ? "out-of-stock" : ""}`}
                     onClick={() => handleSizeClick(product, size)}
-                    disabled={product.stock?.[size] === 0} // ✅ Agora protegido
+                    disabled={product.stock?.[size] === 0}
                   >
                     {size}
                   </button>

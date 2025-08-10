@@ -476,7 +476,7 @@
   justify-items: center;
 }
 
-.promocoes, .lancamentos, .produtos-home{
+.promocoes, .lancamentos, .produtos-home, .sob-encomenda{
   text-align: center;
   font-size: 2rem;
   color: #ffcc00e0;

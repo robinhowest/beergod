@@ -20,6 +20,15 @@ export function CadastrarProduct() {
   const [promotion, setPromotion] = useState('');
   const [promotionEnabled, setPromotionEnabled] = useState(false);
   const [launch, setLaunch] = useState(false);
+  const [toOrder, setToOrder] = useState(false);
+  const [bannerFiles, setBannerFiles] = useState([]);
+  const [bannerUrls, setBannerUrls] = useState([]);
+  const [bannerUploading, setBannerUploading] = useState(false);
+  const [category, setCategory] = useState({
+    camisas: true,
+    chuteiras: false,
+    meias: false,
+  });
   const statusMap = {
           processamento: 'Processamento',
           confirmado: 'Pagamento Confirmado',
@@ -56,6 +65,12 @@ export function CadastrarProduct() {
     setPromotion(product.promotion || '');
     setPromotionEnabled(!!product.promotion);
     setLaunch(!!product.launch);
+    setCategory({
+      camisas: product.category?.camisas || false,
+      chuteiras: product.category?.chuteiras || false,
+      meias: product.category?.meias || false,
+    });
+
   };
 
   const deleteProduct = async (productId) => {
@@ -130,7 +145,100 @@ export function CadastrarProduct() {
       }
     }
     return urls;      
+  }; 
+
+  const uploadBannerImagesToCloudinary = async (files) => {
+  const urls = [];
+  for (const file of files) {
+    try {
+      const data = new FormData();
+      data.append('file', file);
+      data.append('upload_preset', 'unsigned_preset');
+      data.append('cloud_name', 'dswplpufs');
+
+      const res = await fetch('https://api.cloudinary.com/v1_1/dswplpufs/image/upload', {
+        method: 'POST',
+        body: data,
+      });
+
+      const result = await res.json();
+      if (result.secure_url) {
+        urls.push(result.secure_url);
+      } else {
+        console.warn('Falha ao enviar imagem:', result);
+      }
+    } catch (err) {
+      console.error('Erro no upload:', err);
+    }
+  }
+  return urls;
+};
+
+  const handleBannerChange = (e) => {
+    const selected = Array.from(e.target.files);
+    setBannerFiles((prev) => [...prev, ...selected]);
   };
+
+  const handleSubmitBanner = async (e) => {
+    e.preventDefault();
+    setBannerUploading(true);
+
+    try {
+      const urls = await uploadBannerImagesToCloudinary(bannerFiles);
+      
+      // Salva no backend
+      await fetch(`${API_URL}/banners`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls })
+      });
+
+      setBannerUrls((prev) => [...prev, ...urls]);
+      setBannerFiles([]);
+      setMessage('Banners enviados com sucesso!');
+    } catch (err) {
+      console.error(err);
+      setMessage('Erro ao enviar banners.');
+    } finally {
+      setBannerUploading(false);
+    }
+  };
+
+  const handleRemoveBannerUrl = async (index) => {
+    const urlToRemove = bannerUrls[index];
+
+    try {
+      const res = await fetch(`${API_URL}/banners`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: urlToRemove }),
+      });
+
+      if (res.ok) {
+        setBannerUrls(prev => prev.filter((_, i) => i !== index));
+      } else {
+        console.error('Erro ao remover banner do banco');
+      }
+    } catch (err) {
+      console.error('Erro na remoção:', err);
+    }
+  };
+
+  useEffect(() => {
+    const fetchBanners = async () => {
+      try {
+        const res = await fetch(`${API_URL}/banners`);
+        const data = await res.json();
+        setBannerUrls(data.urls || []);
+      } catch (err) {
+        console.error('Erro ao buscar banners:', err);
+      }
+    };
+
+    fetchBanners();
+  }, []);
+  
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -163,9 +271,11 @@ export function CadastrarProduct() {
       price: parseFloat(price),
       promotion: promotionEnabled && promotion ? parseFloat(promotion) : null,
       launch,
+      toOrder,
       description,
       images: allImages,
       stock,
+      category,
     };
 
     try {
@@ -247,11 +357,12 @@ export function CadastrarProduct() {
 
 
   return (
-    <div className="container-cadastrar">
+        <div className="container-cadastrar">
       <div className="tabs">
         <button className={activeTab === 'cadastrar' ? 'active' : ''} onClick={() => setActiveTab('cadastrar')}>Cadastrar Produto</button>
         <button className={activeTab === 'cadastrados' ? 'active' : ''} onClick={() => setActiveTab('cadastrados')}>Produtos Cadastrados</button>
         <button className={activeTab === 'pedidos' ? 'active' : ''} onClick={() => setActiveTab('pedidos')}>Pedidos Confirmados</button>
+        <button className={activeTab === 'Banners' ? 'active' : ''} onClick={() => setActiveTab('Banners')}>Banners</button>
       </div>
 
       {activeTab === 'pedidos' && (
@@ -266,6 +377,61 @@ export function CadastrarProduct() {
             </button>
           ))}
         </div>
+      )}
+      
+      {activeTab === 'Banners' && (
+        <div>
+          <form onSubmit={handleSubmitBanner}>
+          <h2>Cadastrar Banner</h2>
+
+          <input
+            type="file"
+            accept="image/*"
+            multiple
+            onChange={handleBannerChange}
+          />
+
+          <div>
+            {bannerFiles.map((file, index) => (
+              <div key={index} style={{ display: 'inline-block', position: 'relative', margin: '5px' }}>
+                <img
+                  src={URL.createObjectURL(file)}
+                  alt="preview"
+                  style={{ width: "150px", height: "auto" }}
+                />
+                <button
+                  type="button"
+                  onClick={() => setBannerFiles(prev => prev.filter((_, i) => i !== index))}
+                  style={{
+                    position: 'absolute',
+                    top: 0,
+                    right: 0,
+                    backgroundColor: 'rgba(255,0,0,0.7)',
+                    color: 'white',
+                    border: 'none',
+                    borderRadius: '50%',
+                    cursor: 'pointer'
+                  }}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </div>
+            <button style={{backgroundColor:"green"}} type="submit">Cadastrar Banner</button>
+          </form>
+          <div>
+            <h3>Banners Enviados</h3>
+            <div className="banner-grid">
+              {bannerUrls.map((url, index) => (
+                <div key={index}>
+                  <img src={url} alt={`Banner ${index}`} style={{ width: "150px", height: "auto", margin: "5px" }} />
+                  <button style={{backgroundColor:"#e53935"}} onClick={() => handleRemoveBannerUrl(index)}>Remover</button>
+                </div>
+              ))}
+            </div>
+          </div>  
+        </div>        
       )}
 
       {message && <p className="status-message">{message}</p>}
@@ -317,6 +483,52 @@ export function CadastrarProduct() {
                   onChange={(e) => setLaunch(e.target.checked)}
                 />
                 Marcar como Lançamento
+              </label>
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={toOrder}
+                  onChange={(e) => setToOrder(e.target.checked)}
+                />
+                sob-encomenda
+              </label>
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={category.camisas}
+                  onChange={(e) =>
+                    setCategory((prev) => ({ ...prev, camisas: e.target.checked }))
+                  }
+                />
+                Camisas
+              </label>
+
+              <label>
+                <input
+                  type="checkbox"
+                  checked={category.chuteiras}
+                  onChange={(e) =>
+                    setCategory((prev) => ({ ...prev, chuteiras: e.target.checked }))
+                  }
+                />
+                Chuteiras
+              </label>
+
+              <label>
+                <input
+                  type="checkbox"
+                  checked={category.meias}
+                  onChange={(e) =>
+                    setCategory((prev) => ({ ...prev, meias: e.target.checked }))
+                  }
+                />
+                Meias
               </label>
             </div>
 
