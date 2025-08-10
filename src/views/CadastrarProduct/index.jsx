@@ -38,7 +38,8 @@ export function CadastrarProduct() {
 
   const [stock, setStock] = useState({
     P: 0, M: 0, G: 0, GG: 0,
-    '1GG': 0, '2GG': 0, '3GG': 0, '4GG': 0,
+    '1GG': 0, '2GG': 0, '3GG': 0, '4GG': 0, '36': 0, '37': 0, '38': 0, '39': 0, '40': 0, '41': 0, 
+    '42': 0, '43': 0
   });
 
   const navigate = useNavigate();
