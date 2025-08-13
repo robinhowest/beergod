@@ -9,6 +9,10 @@ const orderSchema = new mongoose.Schema({
       quantity: Number,
       image: String,
       size: String,
+      personalizacao: {
+        nome: { type: String },
+        numero: { type: Number }
+      }
     },
   ],
   total: Number,

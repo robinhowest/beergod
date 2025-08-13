@@ -8,17 +8,17 @@ import { Cadastro } from "../Cadastro";
 
 const API_URL ="https://beergod.onrender.com";
 
-export function Login({ onClose, onSwitchToCadastro }) {
+export function Login({ onClose, onSwitchToCadastro,successMessage }) {
   const [showCadastroPopup, setShowCadastroPopup] = useState(false)
   const loginRef = useRef();
   const navigate = useNavigate();
-  const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
   const [loginErrorMessage, setLoginErrorMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotPasswordEmail, setForgotPasswordEmail] = useState("");
   const [forgotPasswordSuccess, setForgotPasswordSuccess] = useState("");
   const [forgotPasswordError, setForgotPasswordError] = useState("");
+  const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
 
   async function handleForgotPassword(values) {
   try {
@@ -133,6 +133,12 @@ export function Login({ onClose, onSwitchToCadastro }) {
       alert("Erro ao tentar fazer login. Tente novamente.");
     }
   }
+useEffect(() => {
+  if (successMessage) {
+    setLoginSuccessMessage(successMessage);
+    setTimeout(() => setLoginSuccessMessage(""), 3000);
+  }
+}, [successMessage]);
 
   useEffect(() => {
     function handleClickOutside(event) {
@@ -147,7 +153,7 @@ export function Login({ onClose, onSwitchToCadastro }) {
   }, [onClose]); 
 
   return (
-    <div className="login-popup">
+    <div className="login-popup"> 
       <div ref={loginRef}>
       {loginSuccessMessage && (
         <div className="popup-success">

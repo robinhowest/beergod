@@ -13,6 +13,7 @@ import { toast } from "react-toastify"
 export const Navbar =() => {
   const [showLoginPopup, setShowLoginPopup] = useState(false);
   const [showCadastroPopup, setShowCadastroPopup] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
   
   const navigate = useNavigate();
   const { cart, setSearchQuery, searchQuery } = useContext(AppContext);
@@ -60,19 +61,18 @@ export const Navbar =() => {
   }, []);
   
   useEffect(() => {
-  const handleClickOutside = (event) => {
-    if (menuRef.current && !menuRef.current.contains(event.target)) {
-      setShowMenu(false);
-    }
-  };
+    const handleClickOutside = (event) => {
+      if (menuRef.current && !menuRef.current.contains(event.target)) {
+        setShowMenu(false);
+      }
+    };
 
-  document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
 
-  return () => {
-    document.removeEventListener("mousedown", handleClickOutside);
-  };
-}, []);
-
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));
@@ -144,25 +144,31 @@ export const Navbar =() => {
           </div>          
         </div>
       </Header>
-      {showLoginPopup && (
+    {showLoginPopup && (
       <Login 
-        onClose={() => setShowLoginPopup(false)} 
+        onClose={() => {
+          setShowLoginPopup(false);
+          setSuccessMessage(""); // 🔹 limpa sempre que fecha o login
+        }} 
+        successMessage={successMessage}
         onSwitchToCadastro={() => {
           setShowLoginPopup(false);
           setShowCadastroPopup(true);
+          setSuccessMessage(""); // 🔹 limpa ao trocar para cadastro
         }}
       />
     )}
-    {showCadastroPopup && (
-        <Cadastro 
-          onClose={() => setShowCadastroPopup(false)}
-          onSwitchToLogin={() => {
-            setShowCadastroPopup(false);
-            setShowLoginPopup(true);
-          }}
-        />
-      )}
 
+    {showCadastroPopup && (
+      <Cadastro 
+        onClose={() => setShowCadastroPopup(false)}
+        onSuccess={() => {
+          setShowCadastroPopup(false);
+          setShowLoginPopup(true);
+          setSuccessMessage("Cadastro realizado com sucesso!");
+        }}
+      />
+    )}
       <div className="mobile-footer">
         <button onClick={() => navigate("/")}>
           <BiHome size={24} />

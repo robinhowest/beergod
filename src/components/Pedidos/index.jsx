@@ -42,6 +42,7 @@ export const Pedidos = () => {
         {pedidos.map((pedido) => (
           <div key={pedido._id} className="pedido-card">
             <h3>Pedido #{pedido._id.slice(-6).toUpperCase()}</h3>
+            <p><strong>Data:</strong> {new Date(pedido.createdAt).toLocaleString('pt-BR')}</p>
             <p><strong>Status:</strong> {pedido.status}</p>
             <p><strong>Frete:</strong> {pedido.freteValor} ({pedido.freteTipo || 'Tipo de frete não informado'})</p>
             <p><strong>Pagamento:</strong> {pedido.tipoPagamento}</p>
@@ -64,6 +65,7 @@ export const Pedidos = () => {
                   <li key={index}>
                     <img src={produto.image} alt={produto.name} />
                     {produto.name} - Quantidade: {produto.quantity} - Tamanho: {produto.size}
+                    <br/>   Personalização: {produto.personalizacao.nome}{" "}{produto.personalizacao.numero}
                   </li>
                 ))}
               </ul>

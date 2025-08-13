@@ -11,7 +11,7 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId, inst
   // Obtém o número de parcelas
   const numeroParcelas = installments || 1;  // Se não tiver, assume 1 parcela
 
-  const handleButtonClick = () => {
+  const handleButtonClick = async () => {
     if (!userId) {
       toast.error("Você precisa fazer login para finalizar a compra.");
       return;
@@ -24,7 +24,14 @@ export const Sumary = ({ total, onCheckout, cart, freteSelecionado, userId, inst
       toast.error("Você precisa selecionar um tipo de pagamento antes de finalizar a compra.");
       return;
     }
-    onCheckout();
+    setLoading(true); // começa o "Processando..."
+    try {
+      await onCheckout(); // aguarda a finalização do pedido
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false); // volta ao "Fazer Pedido"
+    }   
   };
 
   return (

@@ -492,7 +492,14 @@ app.post('/order', checkToken, async (req, res) => {
     Telefone:${user.phone}
     Total: R$${totalComFrete.toFixed(2)}
     Produtos:
-    ${products.map(p => `- Produto: ${p.name}, Tamanho: ${p.size}, Quantidade: ${p.quantity}`).join('\n')}
+      ${products.map(p => `- 
+        Produto: ${p.name}, 
+        Tamanho: ${p.size}, 
+        Quantidade: ${p.quantity}, 
+        Personalização: ${p.personalizacao ? 
+          `${p.personalizacao.nome} 
+          ${p.personalizacao.numero}` : 'Nenhuma'
+        }`).join('\n')}
     Forma de pagamento: ${tipoPagamento} ${parcelas}
     Status: Processamento
     `;

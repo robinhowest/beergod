@@ -6,7 +6,6 @@ import 'swiper/css/pagination';
 import { toast } from "react-toastify";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';  
-import { Carousel } from "../../components/Carousel/Carousel";
 
 export const Product = () => {
   const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
@@ -30,6 +29,10 @@ export const Product = () => {
   const [newProducts, setNewProducts] = useState([])
   const [newEncom, setNewEncom] = useState([])
   const [banners, setBanners] = useState([]);
+  const [personalizando, setPersonalizando] = useState(null);
+  const [personalizados, setPersonalizados] = useState({});
+  const [nome, setNome] = useState("");
+  const [numero, setNumero] = useState("");
 
   useEffect(() => {
     const fetchBanners = async () => {
@@ -80,6 +83,29 @@ export const Product = () => {
     return () => clearInterval(interval);
   }, [banners]);
 
+  const handleConfirmar = () => {
+    if (!personalizando) return;
+
+    // Salva personalização no estado local
+    setPersonalizados(prev => ({
+      ...prev,
+      [personalizando]: { nome, numero }
+    }));
+
+    toast.success("Personalização salva!");
+
+    // Fecha formulário e limpa campos
+    setPersonalizando(null);
+    setNome("");
+    setNumero("");
+  };
+
+  const handleCancelar = () => {
+    setNome("");
+    setNumero("");
+    setPersonalizando(null);
+  };
+
   const handleImageClick = (product) => {
   const images = product.images && product.images.length > 0 
     ? product.images 
@@ -119,9 +145,9 @@ export const Product = () => {
       toast.error('Por favor, selecione um tamanho antes de adicionar ao carrinho.');
       return; // Interrompe o processo de adicionar ao carrinho
     }
-
+    const personalizacao = personalizados[product._id] || { nome: "", numero: "" };
     // Se o tamanho foi selecionado, adiciona ao carrinho
-    addToCart(product, selectedSize);
+    addToCart(product, selectedSize, personalizacao);
 
     // Mostrar mensagem de sucesso
     toast.success(`${product.name} adicionado ao carrinho!`);
@@ -139,7 +165,7 @@ export const Product = () => {
     }, 2000);
   };
 
-  const addToCart = async (product, selectedSize) => {
+  const addToCart = async (product, selectedSize, personalizacao) => {
     try {
       // Chama a API para verificar o estoque do produto e o tamanho
       const response = await fetch(`${API_URL}/product/${product._id}/stock?size=${selectedSize}`);
@@ -181,7 +207,15 @@ export const Product = () => {
         } else {
           // Se o produto não está no carrinho, adiciona com a quantidade 
           const priceToUse = product.promotion || product.price;
-          const updatedCart = [...prevCart, { ...product, price: priceToUse, quantity: 1, size: selectedSize }];
+          const updatedCart = [
+            ...prevCart, 
+            { 
+              ...product, 
+              price: priceToUse, 
+              quantity: 1, 
+              size: selectedSize,
+              personalizacao 
+            }];
           localStorage.setItem('cart', JSON.stringify(updatedCart));
           return updatedCart;
         }
@@ -263,9 +297,11 @@ export const Product = () => {
 
     if (loading) {
       return (
-        <div className="loading-spinner">
+        <div className="loading-spinner"> 
+          <div className="spinner"></div> 
           <div className="spinner"></div>
-          <p>Carregando produtos, por favor aguarde...</p>
+          <div className="spinner"></div>
+          <p>Carregando...</p>
         </div>
       );
     }
@@ -382,7 +418,10 @@ export const Product = () => {
                 </div>
 
                 <div className="sizes">
-                  {sizes.map((size) => (
+                  {(product.category?.chuteiras 
+                    ? ["36", "37", "38", "39", "40", "41", "42", "43"] 
+                    : ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"] // seu array original para roupas
+                  ).map((size) => (
                     <button
                       key={size}
                       className={`size-button ${
@@ -425,6 +464,48 @@ export const Product = () => {
                     }).format(product.promotion * 0.9)} no Pix
                   </p>
                 </div>  
+                {personalizando === product._id ? (
+                  <div className="personalizar-form">
+                    <input
+                      type="text"
+                      placeholder="Nome"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      style={{ display: "block", marginBottom: "5px" }}
+                    />
+                    <input
+                      type="number"
+                      placeholder="Número"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      style={{ display: "block", marginBottom: "10px" }}
+                    />
+
+                    <div className="botao-personalizar">
+                      <button onClick={handleConfirmar}>Confirmar</button>
+                      <button onClick={handleCancelar}>Cancelar</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="personalizar">
+                    <button
+                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      onClick={() => {
+                        // Se já existe personalização, pré-carrega no formulário
+                        if (personalizados[product._id]) {
+                          setNome(personalizados[product._id].nome);
+                          setNumero(personalizados[product._id].numero);
+                        } else {
+                          setNome("");
+                          setNumero("");
+                        }
+                        setPersonalizando(product._id);
+                      }}
+                    >
+                      {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
+                    </button>
+                  </div>
+                )}
                 <div className="button-div">
                   <button
                     className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
@@ -461,7 +542,10 @@ export const Product = () => {
                 </div>
 
                 <div className="sizes">
-                  {sizes.map((size) => (
+                  {(product.category?.chuteiras 
+                    ? ["36", "37", "38", "39", "40", "41", "42", "43"] 
+                    : ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"] // seu array original para roupas
+                  ).map((size) => (
                     <button
                       key={size}
                       className={`size-button ${
@@ -497,7 +581,49 @@ export const Product = () => {
                       currency: 'BRL'
                     }).format(product.price * 0.9)} no Pix
                   </p>
-                </div>  
+                </div> 
+                {personalizando === product._id ? (
+                  <div className="personalizar-form">
+                    <input
+                      type="text"
+                      placeholder="Nome"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      style={{ display: "block", marginBottom: "5px" }}
+                    />
+                    <input
+                      type="number"
+                      placeholder="Número"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      style={{ display: "block", marginBottom: "10px" }}
+                    />
+
+                    <div className="botao-personalizar">
+                      <button onClick={handleConfirmar}>Confirmar</button>
+                      <button onClick={handleCancelar}>Cancelar</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="personalizar">
+                    <button
+                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      onClick={() => {
+                        // Se já existe personalização, pré-carrega no formulário
+                        if (personalizados[product._id]) {
+                          setNome(personalizados[product._id].nome);
+                          setNumero(personalizados[product._id].numero);
+                        } else {
+                          setNome("");
+                          setNumero("");
+                        }
+                        setPersonalizando(product._id);
+                      }}
+                    >
+                      {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
+                    </button>
+                  </div>
+                )} 
                 <div className="button-div">
                   <button
                     className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
@@ -534,7 +660,10 @@ export const Product = () => {
                 </div>
 
                 <div className="sizes">
-                  {sizes.map((size) => (
+                  {(product.category?.chuteiras 
+                    ? ["36", "37", "38", "39", "40", "41", "42", "43"] 
+                    : ["P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG"] // seu array original para roupas
+                  ).map((size) => (
                     <button
                       key={size}
                       className={`size-button ${
@@ -570,7 +699,49 @@ export const Product = () => {
                       currency: 'BRL'
                     }).format(product.price * 0.9)} no Pix
                   </p>
-                </div>  
+                </div> 
+                {personalizando === product._id ? (
+                  <div className="personalizar-form">
+                    <input
+                      type="text"
+                      placeholder="Nome"
+                      value={nome}
+                      onChange={(e) => setNome(e.target.value)}
+                      style={{ display: "block", marginBottom: "5px" }}
+                    />
+                    <input
+                      type="number"
+                      placeholder="Número"
+                      value={numero}
+                      onChange={(e) => setNumero(e.target.value)}
+                      style={{ display: "block", marginBottom: "10px" }}
+                    />
+
+                    <div className="botao-personalizar">
+                      <button onClick={handleConfirmar}>Confirmar</button>
+                      <button onClick={handleCancelar}>Cancelar</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="personalizar">
+                    <button
+                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      onClick={() => {
+                        // Se já existe personalização, pré-carrega no formulário
+                        if (personalizados[product._id]) {
+                          setNome(personalizados[product._id].nome);
+                          setNumero(personalizados[product._id].numero);
+                        } else {
+                          setNome("");
+                          setNumero("");
+                        }
+                        setPersonalizando(product._id);
+                      }}
+                    >
+                      {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
+                    </button>
+                  </div>
+                )} 
                 <div className="button-div">
                   <button
                     className={`button-product ${isProductOutOfStock(product) ? "button-out-of-stock" : ""}`}
@@ -657,8 +828,50 @@ export const Product = () => {
                     style: 'currency',
                     currency: 'BRL'
                   }).format(product.price * 0.9)} no Pix
-                </p>
-              </div>
+                </p>                
+              </div> 
+              {personalizando === product._id ? (
+                <div className="personalizar-form">
+                  <input
+                    type="text"
+                    placeholder="Nome"
+                    value={nome}
+                    onChange={(e) => setNome(e.target.value)}
+                    style={{ display: "block", marginBottom: "5px" }}
+                  />
+                  <input
+                    type="number"
+                    placeholder="Número"
+                    value={numero}
+                    onChange={(e) => setNumero(e.target.value)}
+                    style={{ display: "block", marginBottom: "10px" }}
+                  />
+
+                  <div className="botao-personalizar">
+                    <button onClick={handleConfirmar}>Confirmar</button>
+                    <button onClick={handleCancelar}>Cancelar</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="personalizar">
+                  <button
+                    style={personalizados[product._id] ? { color: "green" } : {}}
+                    onClick={() => {
+                      // Se já existe personalização, pré-carrega no formulário
+                      if (personalizados[product._id]) {
+                        setNome(personalizados[product._id].nome);
+                        setNumero(personalizados[product._id].numero);
+                      } else {
+                        setNome("");
+                        setNumero("");
+                      }
+                      setPersonalizando(product._id);
+                    }}
+                  >
+                    {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
+                  </button>
+                </div>
+              )}             
               
               <div className="button-div">
                 <button

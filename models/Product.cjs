@@ -12,11 +12,11 @@ const ProductSchema = new mongoose.Schema({
     camisas: {type: Boolean, default: true},
     chuteiras: {type: Boolean, default: false},
     meias: {type: Boolean, default: false}
-  },/*
-  personalization: {
-    name: {type: string},
+  },
+  personalizacao: {
+    nome: {type: String, default:""},
     numero: {type: Number, default: null}
-  },*/
+  },
   toOrder: {type: Boolean, default: false},
   launch: {type: Boolean, default: false},
   description: {type: String},

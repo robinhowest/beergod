@@ -92,6 +92,7 @@ export const Cart = () => {
         quantity: item.quantity,
         image: item.images?.[0] || 'sem-imagem',
         size: item.size,
+        personalizacao: item.personalizacao || { nome: null, numero: null }
       })),
       total: cartTotal,
       freteValor: freteSelecionado?.price,
@@ -275,8 +276,16 @@ export const Cart = () => {
                       <div className="price">{formatBRL(item.price)}</div>
                       <div className="size">
                         <p>Tamanho: <strong>{item.size}</strong></p>
+                        {item.personalizacao?.nome && (
+                          <p style={{fontSize: "13px"}}>Personalizado:<br/> 
+                            <strong style={{color: "#ffcc00e0"}}>
+                              {item.personalizacao.nome} {" "}
+                              {item.personalizacao.numero}
+                            </strong>
+                          </p>
+                        )}
                       </div>
-                    </td>
+                    </td>                 
                     <td>
                       <div className="qty">
                         <button onClick={() => handleDec(item._id, item.size)} aria-label="Diminuir quantidade">-</button>

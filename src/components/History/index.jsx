@@ -62,6 +62,9 @@ export const History = () => {
                 <h3>{item.name}</h3>
                 <p><strong>Tamanho:</strong> {item.size}</p>
                 <p><strong>Quantidade:</strong> {item.quantity}</p>
+                <p><strong>Personalização:</strong> 
+                   {item.personalizacao.nome}{" "}{item.personalizacao.numero}
+                </p>
                 <p><strong>Preço Unitário:</strong> {formatCurrency(item.price)}</p>
               </div>
             </div>

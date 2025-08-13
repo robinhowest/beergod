@@ -125,6 +125,14 @@ export function PedidosConfirmados({ status }) {
                       <p><strong>{prod.name}</strong></p>
                       <p>Quantidade: {prod.quantity}</p>
                       <p>Tamanho: {prod.size}</p>
+                      {prod.personalizacao && (
+                        <>
+                          <p>Personalizaçao: {prod.personalizacao.nome}
+                            {" "}
+                            {prod.personalizacao.numero}</p>
+                          
+                        </>
+                      )}
                       <p>Preço: R$ {prod.price.toFixed(2)}</p>                      
                     </div>                   
                   </div>                  

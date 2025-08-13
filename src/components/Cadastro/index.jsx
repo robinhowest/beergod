@@ -2,20 +2,22 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
   import * as yup from "yup";
   import './styles.css';
   import { useEffect, useState, useRef } from "react";
-  import { useNavigate } from "react-router-dom";
+  import { Link, useNavigate } from "react-router-dom";
   import { FiEye, FiEyeOff } from 'react-icons/fi';
   import { useFormikContext, useField } from "formik";
+import { Login } from "../Login";
   
 
   const API_URL ="https://beergod.onrender.com";
 
-  export function Cadastro({onClose}) {
+  export function Cadastro({onClose, onSuccess}) {
     const [erro, setError ] = useState("");
     const [successMessage, setSuccessMessage] = useState("");
     const [isFormSubmitting, setFormSubmitting] = useState(false);
     const [emailInUse, setEmailInUse] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [showLoginPopup, setShowLoginPopup] = useState(false);
     const cadastroRef = useRef();
 
     const navigate = useNavigate();
@@ -88,12 +90,9 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
         }).then(async (res) => {
           const result = await res.json()
 
-          if (res.status === 201) {
-            renderSuccess("Cadastro realizado com sucesso!");
-            resetForm(); 
-            setTimeout(() => {
-              navigate("/login"); // ajuste se a sua rota for diferente
-            }, 3000); // espera 3 segundos antes de redirecionar
+          if (res.status === 201) {            
+            resetForm();             
+            onSuccess();             
           } else {
             const errorMsg = result.msg || "Erro ao cadastrar";
             // Verifica se o erro envolve email já cadastrado
@@ -392,6 +391,15 @@ import { ErrorMessage, Field, Form, Formik } from "formik";
             </Form>
           </Formik>
         </div>
+        {showLoginPopup && (
+      <Login 
+        onClose={() => setShowLoginPopup(false)} 
+        onSwitchToCadastro={() => {
+          setShowLoginPopup(false);
+          setShowCadastroPopup(true);
+        }}
+      />
+    )}
       </div>
       </div>
     );

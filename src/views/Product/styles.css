@@ -296,7 +296,7 @@
 
 .modal-content {
   max-width: 90%;
-  max-height: 90%;
+  max-height: 70%;
   position: relative;
   border-radius: 10px;
   border: 2px solid rgb(20, 20, 143);
@@ -353,12 +353,12 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    height: 50vh;
+    height: 70vh;
     background-color: #ff4c4c;
     color: #fff;
     font-size: 1.8rem;
     font-weight: bold;
-    padding: 20px;
+    padding-top: 60px;
     text-align: center;
     border-radius: 10px;
     animation: fadeIn 1s ease-in-out;
@@ -476,6 +476,58 @@
   justify-items: center;
 }
 
+.personalizar {
+ border-radius: 2px;
+}
+
+.personalizar button{
+  width: 100%;
+  background-color: #ffcc00;
+  color: black;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  height: auto;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+
+.personalizar-form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.personalizar-form input {
+  padding: 5px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  width: 150px;
+}
+
+.personalizar-form button{
+  color: white;
+  width: 80px;
+  height: 35px;
+  border-radius: 15px;
+  font-size: 15px;
+}
+
+.personalizar-form button:first-child {
+  background-color: #ffcc00;
+  color: #000;
+}
+
+.personalizar-form button:last-child {
+  background-color: #dc3545;
+}
+
+.botao-personalizar {
+  display: flex;
+  width: 160px;
+}
+
 .promocoes, .lancamentos, .produtos-home, .sob-encomenda{
   text-align: center;
   font-size: 2rem;
@@ -503,30 +555,55 @@
   }
   
 
-.loading-spinner {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    height: 80vh;
-    background-color: #000;
+.loading-spinner {    
+    height: 80vh;    
     color: white;
-    font-size: 1rem;
+    position: relative;
+    display: flex;    
+    justify-content: center;
+    align-items: center;  
   }
   
   .spinner {
-    border: 6px solid #f3f3f3; /* Light grey */
-    border-top: 6px solid #3498db; /* Blue */
+    width: 200px;
+    height: 200px;
+    border: 0px solid #011015;
     border-radius: 50%;
-    width: 60px;
-    height: 60px;
-    animation: spin 1s linear infinite;
-    margin-bottom: 20px;
+    position: absolute;
   }
   
-  @keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+  
+  .spinner:nth-child(1){
+    border-bottom-width: 8px;
+    border-color: rgb(255, 0, 255);
+    animation: rotate1 2s linear infinite;
+  }
+  
+  .spinner:nth-child(2){
+    border-right-width: 8px;
+    border-color: rgb(0, 247, 255);
+    animation: rotate2 2s linear infinite;
+  }
+
+  .spinner:nth-child(3){
+    border-top-width: 8px;
+    border-color: rgb(0, 255, 13);
+    animation: rotate3 2s linear infinite;
+  }
+
+  @keyframes rotate1 {
+    0% { transform: rotateX(35deg) rotateY(-45deg) rotateZ(0deg); }
+    100% { transform: rotateX(35deg) rotateY(-45deg) rotateZ(360deg); }
+  }
+
+  @keyframes rotate2 {
+    0% { transform: rotateX(50deg) rotateY(10deg) rotateZ(0deg); }
+    100% { transform: rotateX(50deg) rotateY(10deg) rotateZ(360deg); }
+  }
+
+  @keyframes rotate3 {
+    0% { transform: rotateX(35deg) rotateY(55deg) rotateZ(0deg); }
+    100% { transform: rotateX(35deg) rotateY(55deg) rotateZ(360deg); }
   }
   
   .promo-banner-container {
@@ -618,7 +695,7 @@
     font-size: 15px;
   }
   .modal-content {
-    max-width:40%;
+    max-width:37%;
   }
   .container-div img {
     height: 300px;

@@ -45,7 +45,7 @@ h1 {
 }
   
 .register-form-group {
-  margin-top: 5px;
+  margin-top: 13px;
   max-width: 100%;  
   display: flex;
   flex-direction: column;
@@ -186,6 +186,7 @@ h1 {
   }  
   .form-row {
     display: flex;
+    gap: 10px;
   }
 }
 
