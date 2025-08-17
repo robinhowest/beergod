@@ -80,12 +80,6 @@ export const Navbar =() => {
       setUserName(user.firstName);
     }
   }, []); 
-
-  const handleSearch = () => {
-    const normalizedSearchTerm = searchTerm
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');  // Remove acentos e diacríticos   
-  };
   
   const handleProfileClick = () => {
     if (userName) {
@@ -108,7 +102,7 @@ export const Navbar =() => {
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
             /> 
-            <button className="search-lupa" title="Buscar Produto" onClick={handleSearch}>
+            <button className="search-lupa" title="Buscar Produto">
               <i><BiSearch/></i>
             </button>
           </div>

@@ -7,7 +7,7 @@ import { toast } from "react-toastify";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';  
 
-export const Product = () => {
+export const Product = (product) => {
   const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -25,15 +25,34 @@ export const Product = () => {
   const itemsPerPage = 20;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState("Camisas");
-  const [promotionalProducts, setPromotionalProducts] = useState([]);
-  const [newProducts, setNewProducts] = useState([])
-  const [newEncom, setNewEncom] = useState([])
   const [banners, setBanners] = useState([]);
   const [personalizando, setPersonalizando] = useState(null);
   const [personalizados, setPersonalizados] = useState({});
   const [nome, setNome] = useState("");
   const [numero, setNumero] = useState("");
+  const [promoPage, setPromoPage] = useState(1);
+  const [launchPage, setLaunchPage] = useState(1);
+  const [encomPage, setencomePage] = useState(1);
+  const handleSavePersonalizacao = async () => {
+    try {
+      const res = await fetch(`/api/products/${product._id}/personalizacao`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, numero, active: true }),
+      });
+      const updatedProduct = await res.json();
 
+      // Atualiza estado local
+      setProducts((prev) =>
+        prev.map((p) => (p._id === product._id ? updatedProduct : p))
+      );
+
+      setPersonalizando(null);
+    } catch (err) {
+      console.error("Erro ao salvar personalização:", err);
+    }
+  };
+  
   useEffect(() => {
     const fetchBanners = async () => {
       try {
@@ -49,29 +68,11 @@ export const Product = () => {
   }, []);
   
   useEffect(() => {
-    setCurrentPage(1);
+    setCurrentPage(1),
+    setPromoPage(1),
+    setLaunchPage(1),
+    setencomePage(1);
   }, [searchQuery]);
-
-  useEffect(() => {
-    fetch(`${API_URL}/products/promotions`)
-      .then(res => res.json())
-      .then(data => {setPromotionalProducts(data);})
-      .catch(err => console.error("Erro ao buscar promoções:", err));
-  }, []);
-  
-  useEffect(() => {
-    fetch(`${API_URL}/products/new`)
-      .then(res => res.json())
-      .then(data => {setNewProducts(data);})
-      .catch(err => console.error("Erro ao buscar lançamentos:", err));
-  }, []);
-
-  useEffect(() => {
-    fetch(`${API_URL}/products/encom`)
-      .then(res => res.json())
-      .then(data => {setNewEncom(data);})
-      .catch(err => console.error("Erro ao buscar produtos sob-encomenda:", err));
-  }, []);
 
   useEffect(() => {
     if (banners.length === 0) return;
@@ -268,33 +269,48 @@ export const Product = () => {
     return () => clearTimeout(timeout);
   }, [currentPage]);
 
-  const filteredProducts = Array.isArray(products)
-    ? products
-        .filter(product => product.active)
-        .filter(product => !product.promotion)
-        .filter(product => !product.toOrder) 
-        .filter(product => {
-        if (!selectedCategory) return true; // se nenhuma categoria foi escolhida, mantém todos
-        return product.category?.[selectedCategory.toLowerCase()] === true;
-      })
-        .filter(product => {
-          const normalizedSearchQuery = searchQuery
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+  const normalize = (str = "") =>
+    str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-          const normalizedProductName = product.name
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+  const matchesSearch = (product) => {
+    const query = normalize(searchQuery);
+    return normalize(product.name).includes(query) || normalize(product.description).includes(query);
+  };
 
-          const normalizedProductDescription = product.description
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
+  // Pronta entrega
+  const filteredProducts = products.filter(product =>
+    product.active &&
+    !product.promotion &&
+    !product.toOrder &&
+    (!selectedCategory || product.category?.[selectedCategory.toLowerCase()]) &&
+    matchesSearch(product)
+  );
 
-          return normalizedProductName.toLowerCase().includes(normalizedSearchQuery.toLowerCase()) ||
-            normalizedProductDescription.toLowerCase().includes(normalizedSearchQuery.toLowerCase());
-        })
-    : [];
+  // Promoções
+  const promotionalProducts = products.filter(product =>
+    product.active &&
+    product.promotion &&
+    (!selectedCategory || product.category?.[selectedCategory.toLowerCase()]) &&
+    matchesSearch(product)
+  );
 
+  // Lançamentos
+  const newProducts = products.filter(product =>
+    product.active &&
+    product.launch &&
+    (!selectedCategory || product.category?.[selectedCategory.toLowerCase()]) &&
+    matchesSearch(product)
+  );
+
+  // Sob encomenda
+  const newEncom = products.filter(product =>
+    product.active &&
+    product.toOrder &&
+    (!selectedCategory || product.category?.[selectedCategory.toLowerCase()]) &&
+    matchesSearch(product)
+  );
+
+      
     if (loading) {
       return (
         <div className="loading-spinner"> 
@@ -305,33 +321,52 @@ export const Product = () => {
         </div>
       );
     }
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+      //estado para pronta entrega
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+    const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);  
     
-  if (error) return (
-    <div className="error">
-      <svg
-        className="error-icon"
-        xmlns="http://www.w3.org/2000/svg"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="12" cy="12" r="10"></circle>
-        <line x1="12" y1="8" x2="12" y2="12"></line>
-        <line x1="12" y1="16" x2="12" y2="16"></line>
-      </svg>
-      <p>Erro ao carregar produtos. Tente novamente mais tarde.</p>
-      <button className="button-return" onClick={() => window.location.reload()}>
-        Recarregar
-      </button>
-    </div>
-  );
+      // promoções
+    const promoStart = (promoPage - 1) * itemsPerPage;
+    const promoEnd = promoStart + itemsPerPage;
+    const paginatedPromo = promotionalProducts.slice(promoStart, promoEnd);
+    const promoTotalPages = Math.ceil(promotionalProducts.length / itemsPerPage);
+
+    // lançamentos
+    const launchStart = (launchPage - 1) * itemsPerPage;
+    const launchEnd = launchStart + itemsPerPage;
+    const paginatedLaunch = newProducts.slice(launchStart, launchEnd);
+    const launchTotalPages = Math.ceil(newProducts.length / itemsPerPage);
+
+    // sob encomenda
+    const encomStart = (encomPage - 1) * itemsPerPage;
+    const encomEnd = encomStart + itemsPerPage;
+    const paginatedEncom = newEncom.slice(encomStart, encomEnd);
+    const encomTotalPages = Math.ceil(newEncom.length / itemsPerPage);
+
+    if (error) return (
+      <div className="error">
+        <svg
+          className="error-icon"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12" y2="16"></line>
+        </svg>
+        <p>Erro ao carregar produtos. Tente novamente mais tarde.</p>
+        <button className="button-return" onClick={() => window.location.reload()}>
+          Recarregar
+        </button>
+      </div>
+    );
 
   const handleMouseMove = (e, index) => {
     const container = zoomRefs.current[index];
@@ -398,11 +433,26 @@ export const Product = () => {
           )}
       </div>
 
+      <div className="menu-opcoes">   
+        {["Camisas", "Chuteiras", "Meias"].map((category) => (
+          <button
+            key={category}
+            className={`botao-selecao ${selectedCategory === category ? 'active' : ''}`}
+            onClick={() => handleCategoryClick(category)}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
       {promotionalProducts.length > 0 && (
         <div>
           <h2 className="promocoes">Promoções</h2>
+          <p style={{ color: '#fff', textAlign: 'center' }}>
+            Exibindo {promoStart + 1}–{Math.min(promoEnd, promotionalProducts.length)} de {promotionalProducts.length} produtos
+          </p>
           <div className="container">
-            {promotionalProducts.map(product => (
+            {paginatedPromo.map(product => (
               <div className="container-div" key={product._id}>                
                 <img 
                   src={product?.images?.[0] || product?.image || '/default.jpg'} 
@@ -489,9 +539,15 @@ export const Product = () => {
                 ) : (
                   <div className="personalizar">
                     <button
-                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      disabled={!product.personalizacao?.active}
+                      style={{
+                        ...(product.personalizacao?.active
+                          ? {}
+                          : { backgroundColor: "gray", cursor: "not-allowed"}),
+                        ...(product.personalizacao?.nome ? { color: "green" } : {})
+                      }}
                       onClick={() => {
-                        // Se já existe personalização, pré-carrega no formulário
+                        if (!product.personalizacao?.active) return; // segurança extra
                         if (personalizados[product._id]) {
                           setNome(personalizados[product._id].nome);
                           setNumero(personalizados[product._id].numero);
@@ -504,6 +560,25 @@ export const Product = () => {
                     >
                       {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
                     </button>
+
+                    {personalizando === product._id && (
+                      <div className="personalizacao-form">
+                        <input
+                          type="text"
+                          placeholder="Nome"
+                          value={nome}
+                          onChange={(e) => setNome(e.target.value)}
+                        />
+                        <input
+                          type="number"
+                          placeholder="Número"
+                          value={numero || ""}
+                          onChange={(e) => setNumero(Number(e.target.value))}
+                        />
+                        <button onClick={handleSavePersonalizacao}>Salvar</button>
+                        <button onClick={() => setPersonalizando(null)}>Cancelar</button>
+                      </div>
+                    )}
                   </div>
                 )}
                 <div className="button-div">
@@ -519,14 +594,36 @@ export const Product = () => {
               </div>
             ))}
           </div>
+          {promoTotalPages > 1 && (
+            <div className="pagination">
+              {promoPage > 1 && (
+                <button className="pagination-button" onClick={() => setPromoPage(promoPage - 1)}>Anterior</button>
+              )}
+              {Array.from({ length: promoTotalPages }, (_, i) => (
+                <button
+                  key={i}
+                  className={`pagination-button ${promoPage === i + 1 ? 'active' : ''}`}
+                  onClick={() => setPromoPage(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              {promoPage < promoTotalPages && (
+                <button className="pagination-button" onClick={() => setPromoPage(promoPage + 1)}>Próxima</button>
+              )}
+            </div>
+          )}            
         </div>
       )}
 
       {newProducts.length > 0 && (
         <div>
           <h2 className="lancamentos">Lançamentos</h2>
+          <p style={{ color: '#fff', textAlign: 'center' }}>
+            Exibindo {launchStart + 1}–{Math.min(launchEnd, newProducts.length)} de {newProducts.length} produtos
+          </p>
           <div className="container">
-            {newProducts.map(product => (
+            {paginatedLaunch.map(product => (
               <div className="container-div" key={product._id}>                
                 <img 
                   src={product?.images?.[0] || product?.image || '/default.jpg'} 
@@ -607,9 +704,15 @@ export const Product = () => {
                 ) : (
                   <div className="personalizar">
                     <button
-                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      disabled={!product.personalizacao?.active}
+                      style={{
+                        ...(product.personalizacao?.active
+                          ? {}
+                          : { backgroundColor: "gray", cursor: "not-allowed"}),
+                        ...(product.personalizacao?.nome ? { color: "green" } : {})
+                      }}
                       onClick={() => {
-                        // Se já existe personalização, pré-carrega no formulário
+                        if (!product.personalizacao?.active) return; // segurança extra
                         if (personalizados[product._id]) {
                           setNome(personalizados[product._id].nome);
                           setNumero(personalizados[product._id].numero);
@@ -637,14 +740,39 @@ export const Product = () => {
               </div>
             ))}
           </div>
+          {launchTotalPages > 1 && (
+            <div className="pagination">
+              {launchPage   > 1 && (
+                <button className="pagination-button" onClick={() => setLaunchPage(launchPage  - 1)}>Anterior</button>
+              )}
+              {Array.from({ length: launchTotalPages }, (_, i) => (
+                <button
+                  key={i}
+                  className={`pagination-button ${launchPage  === i + 1 ? 'active' : ''}`}
+                  onClick={() => setLaunchPage(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              {launchPage  < launchTotalPages && (
+                <button className="pagination-button" onClick={() => setLaunchPage(launchPage  + 1)}>Próxima</button>
+              )}
+            </div>
+          )}    
         </div>
       )}
       
       {newEncom.length > 0 && (
-        <div>
+        <div>          
           <h2 className="sob-encomenda">Sob-Encomenda</h2>
+          <strong style={{display: "flex", color:"yellow", textAlign: "center", margin: "20px"}}>
+            Atenção! Produtos sob encomenda têm um prazo de envio mais longo, normalmente entre 7 a 30 dias úteis após a confirmação do envio. Em casos excepcionais, o prazo máximo pode chegar a 90 dias úteis. É importante notar que não serão efetuadas trocas ou devoluções de camisas personalizadas, de acordo com o CDC
+          </strong>
+          <p style={{ color: '#fff', textAlign: 'center' }}>
+            Exibindo {encomStart + 1}–{Math.min(encomEnd, newEncom.length)} de {newEncom.length} produtos
+          </p>          
           <div className="container">
-            {newEncom.map(product => (
+            {paginatedEncom.map(product => (
               <div className="container-div" key={product._id}>                
                 <img 
                   src={product?.images?.[0] || product?.image || '/default.jpg'} 
@@ -725,9 +853,15 @@ export const Product = () => {
                 ) : (
                   <div className="personalizar">
                     <button
-                      style={personalizados[product._id] ? { color: "green" } : {}}
+                      disabled={!product.personalizacao?.active}
+                      style={{
+                        ...(product.personalizacao?.active
+                          ? {}
+                          : { backgroundColor: "gray", cursor: "not-allowed"}),
+                        ...(product.personalizacao?.nome ? { color: "green" } : {})
+                      }}
                       onClick={() => {
-                        // Se já existe personalização, pré-carrega no formulário
+                        if (!product.personalizacao?.active) return; // segurança extra
                         if (personalizados[product._id]) {
                           setNome(personalizados[product._id].nome);
                           setNumero(personalizados[product._id].numero);
@@ -755,23 +889,30 @@ export const Product = () => {
               </div>
             ))}
           </div>
+          {encomTotalPages  > 1 && (
+            <div className="pagination">
+              {encomPage    > 1 && (
+                <button className="pagination-button" onClick={() => setencomePage(encomPage   - 1)}>Anterior</button>
+              )}
+              {Array.from({ length: encomTotalPages  }, (_, i) => (
+                <button
+                  key={i}
+                  className={`pagination-button ${encomPage   === i + 1 ? 'active' : ''}`}
+                  onClick={() => setencomePage(i + 1)}
+                >
+                  {i + 1}
+                </button>
+              ))}
+              {encomPage   < encomTotalPages && (
+                <button className="pagination-button" onClick={() => setencomePage(encomPage   + 1)}>Próxima</button>
+              )}
+            </div>
+          )}    
         </div>
       )}
       <div className="produtos-home">
         Produtos a pronta entrega
-      </div>
-
-      <div className="menu-opcoes">   
-        {["Camisas", "Chuteiras", "Meias"].map((category) => (
-          <button
-            key={category}
-            className={`botao-selecao ${selectedCategory === category ? 'active' : ''}`}
-            onClick={() => handleCategoryClick(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </div>
+      </div>      
       <p style={{ color: '#fff', textAlign: 'center' }}>
         Exibindo {startIndex + 1}–{Math.min(endIndex, filteredProducts.length)} de {filteredProducts.length} produtos
       </p>
@@ -855,21 +996,27 @@ export const Product = () => {
               ) : (
                 <div className="personalizar">
                   <button
-                    style={personalizados[product._id] ? { color: "green" } : {}}
-                    onClick={() => {
-                      // Se já existe personalização, pré-carrega no formulário
-                      if (personalizados[product._id]) {
-                        setNome(personalizados[product._id].nome);
-                        setNumero(personalizados[product._id].numero);
-                      } else {
-                        setNome("");
-                        setNumero("");
-                      }
-                      setPersonalizando(product._id);
-                    }}
-                  >
-                    {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
-                  </button>
+                      disabled={!product.personalizacao?.active}
+                      style={{
+                        ...(product.personalizacao?.active
+                          ? {}
+                          : { backgroundColor: "gray", cursor: "not-allowed"}),
+                        ...(product.personalizacao?.nome ? { color: "green" } : {})
+                      }}
+                      onClick={() => {
+                        if (!product.personalizacao?.active) return; // segurança extra
+                        if (personalizados[product._id]) {
+                          setNome(personalizados[product._id].nome);
+                          setNumero(personalizados[product._id].numero);
+                        } else {
+                          setNome("");
+                          setNumero("");
+                        }
+                        setPersonalizando(product._id);
+                      }}
+                    >
+                      {personalizados[product._id] ? "✅ Personalizado" : "Personalize"}
+                    </button>
                 </div>
               )}             
               

@@ -25,8 +25,12 @@ export const Cart = () => {
     : 0;
 
   const baseTotal = useMemo(() => {
-    return cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    return cart.reduce((sum, item) => {
+      const personalizationCost = item.personalizacao?.nome || item.personalizacao?.numero ? 30 : 0; // +20 se tiver personalização
+      return sum + (item.price + personalizationCost) * item.quantity;
+    }, 0);
   }, [cart]);
+
 
   const cartTotal = useMemo(() => {
     let total = baseTotal;
@@ -273,14 +277,17 @@ export const Cart = () => {
                       <span>{item.name}</span>
                     </td>
                     <td className="item-details">
-                      <div className="price">{formatBRL(item.price)}</div>
+                      <div className="price">
+                        {formatBRL(item.price)}
+                      </div>
                       <div className="size">
                         <p>Tamanho: <strong>{item.size}</strong></p>
                         {item.personalizacao?.nome && (
-                          <p style={{fontSize: "13px"}}>Personalizado:<br/> 
+                          <p style={{fontSize: "13px"}}>Personalização:<br/> 
                             <strong style={{color: "#ffcc00e0"}}>
                               {item.personalizacao.nome} {" "}
-                              {item.personalizacao.numero}
+                              {item.personalizacao.numero}<br/>
+                              +{formatBRL(item.personalizacao?.nome ? 30 : 0)}
                             </strong>
                           </p>
                         )}

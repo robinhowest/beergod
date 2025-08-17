@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { boolean } = require('yup');
 
 const ProductSchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -14,6 +15,7 @@ const ProductSchema = new mongoose.Schema({
     meias: {type: Boolean, default: false}
   },
   personalizacao: {
+    active: {type: Boolean, default: true},
     nome: {type: String, default:""},
     numero: {type: Number, default: null}
   },

@@ -20,6 +20,8 @@ export function CadastrarProduct() {
   const [promotion, setPromotion] = useState('');
   const [promotionEnabled, setPromotionEnabled] = useState(false);
   const [launch, setLaunch] = useState(false);
+  const [personalizacao, setPersonalizacao] = useState({
+    active: true});
   const [toOrder, setToOrder] = useState(false);
   const [bannerFiles, setBannerFiles] = useState([]);
   const [bannerUrls, setBannerUrls] = useState([]);
@@ -66,6 +68,8 @@ export function CadastrarProduct() {
     setPromotion(product.promotion || '');
     setPromotionEnabled(!!product.promotion);
     setLaunch(!!product.launch);
+    setPersonalizacao({
+      active: product.personalizacao?.active || false});
     setCategory({
       camisas: product.category?.camisas || false,
       chuteiras: product.category?.chuteiras || false,
@@ -272,11 +276,12 @@ export function CadastrarProduct() {
       price: parseFloat(price),
       promotion: promotionEnabled && promotion ? parseFloat(promotion) : null,
       launch,
+      personalizacao,
       toOrder,
       description,
       images: allImages,
       stock,
-      category,
+      category
     };
 
     try {
@@ -487,6 +492,22 @@ export function CadastrarProduct() {
               </label>
             </div>
 
+             <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={personalizacao?.active ?? false}
+                  onChange={(e) => 
+                    setPersonalizacao({
+                      ...personalizacao,
+                      active: e.target.checked
+                    })
+                  }
+                />
+                ativar personalização
+              </label>
+            </div> 
+
             <div style={{ marginBottom: '1rem' }}>
               <label>
                 <input
@@ -496,7 +517,7 @@ export function CadastrarProduct() {
                 />
                 sob-encomenda
               </label>
-            </div>
+            </div>            
 
             <div style={{ marginBottom: '1rem' }}>
               <label>
@@ -607,7 +628,7 @@ export function CadastrarProduct() {
                     ))}
                   </ul>
                 </div>
-                <p><strong>Status:</strong> {product.active ? 'Ativo' : 'Inativo'}</p>
+                <p><strong>Status:</strong> {product.active ? 'Ativo' : 'Inativo'}</p>                
                 <div>
                   <button onClick={() => handleEdit(product)} disabled={uploading}>Editar</button>
                   <button onClick={() => toggleStatus(product._id, product.active)} disabled={uploading}>
