@@ -544,7 +544,7 @@ export const Product = (product) => {
                         ...(product.personalizacao?.active
                           ? {}
                           : { backgroundColor: "gray", cursor: "not-allowed"}),
-                        ...(product.personalizacao?.nome ? { color: "green" } : {})
+                        ...(personalizados[product._id]?.nome ? { color: "green" } : {})
                       }}
                       onClick={() => {
                         if (!product.personalizacao?.active) return; // segurança extra
