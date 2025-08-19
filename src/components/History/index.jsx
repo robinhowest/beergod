@@ -51,8 +51,11 @@ export const History = () => {
       <div className="order-details">
         <h2 className="history-section-title">Itens Comprados:</h2>
         <div className="items-grid">
-          {purchasedItems.map((item) => (
-            <div key={`${item.productId}-${item.size}`} className="item-card">
+          {purchasedItems.map((item, index) => (
+            <div
+              key={`${item.productId || 'temp'}-${item.size || 'nosize'}-${item.personalizacao?.nome || 'nopersonal'}-${item.personalizacao?.numero || '0'}-${index}`}
+              className="item-card"
+            >
               <img
                 src={item?.images?.[0] || item?.image || '/default.jpg'}
                 alt={item.name}
@@ -63,7 +66,8 @@ export const History = () => {
                 <p><strong>Tamanho:</strong> {item.size}</p>
                 <p><strong>Quantidade:</strong> {item.quantity}</p>
                 <p><strong>Personalização:</strong> 
-                   {item.personalizacao.nome}{" "}{item.personalizacao.numero}
+                  {item.personalizacao.nome}{" "}{item.personalizacao.numero}<br/>
+                                +{(item.personalizacao?.nome ? "R$30,00" : 0)}
                 </p>
                 <p><strong>Preço Unitário:</strong> {formatCurrency(item.price)}</p>
               </div>

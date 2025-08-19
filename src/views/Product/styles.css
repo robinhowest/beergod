@@ -61,7 +61,7 @@
     justify-content: center; /* Centraliza verticalmente */
     text-align: center; /* Alinha o texto ao centro */
     position: fixed; /* Permite posicionar o elemento no centro */
-    top: 11%; /* Move para o centro vertical */
+    top: 12%; /* Move para o centro vertical */
     left: 50%; /* Move para o centro horizontal */
     transform: translate(-50%, -50%); /* Ajusta a posição para centralizar */
 }
@@ -541,6 +541,31 @@
   border-radius: 12px;
   box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
   margin: 30px;
+}
+
+.order-label {
+  margin-top: 8px;
+  text-align: center;
+  font-weight: bold;
+  color: #d00;
+  display: inline-block;
+}
+
+.order-label::before,
+.order-label::after {
+  content: "";
+  display: block;
+  border-top: 2px solid #d00;
+  margin: 4px 0;
+}
+
+.order-label.in-stock {
+  color: #090; /* verde */
+}
+
+.order-label.in-stock::before,
+.order-label.in-stock::after {
+  border-color: #090;
 }
   
   @keyframes fadeIn {

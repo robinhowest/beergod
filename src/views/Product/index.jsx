@@ -52,6 +52,30 @@ export const Product = (product) => {
       console.error("Erro ao salvar personalização:", err);
     }
   };
+
+  const promoRef = useRef(null);
+  const launchRef = useRef(null);
+  const encomRef = useRef(null);
+  const prontaRef = useRef(null);
+  // quando mudar de página em promoções → scrolla
+  useEffect(() => {
+    if (promoRef.current) promoRef.current.scrollIntoView({ behavior: "smooth" });
+  }, [promoPage]);
+
+  // lançamentos
+  useEffect(() => {
+    if (launchRef.current) launchRef.current.scrollIntoView({ behavior: "smooth" });
+  }, [launchPage]);
+
+  // sob encomenda
+  useEffect(() => {
+    if (encomRef.current) encomRef.current.scrollIntoView({ behavior: "smooth" });
+  }, [encomPage]);
+
+  // pronta entrega
+  useEffect(() => {
+    if (prontaRef.current) prontaRef.current.scrollIntoView({ behavior: "smooth" });
+  }, [currentPage]);
   
   useEffect(() => {
     const fetchBanners = async () => {
@@ -137,6 +161,7 @@ export const Product = (product) => {
 
   const handleCategoryClick = (category) => {
     setSelectedCategory(category);
+    setCurrentPage(1); // sempre volta pra página 1
   };
 
   const handleAddToCart = (product) => {
@@ -182,8 +207,12 @@ export const Product = (product) => {
   
       setCart((prevCart) => {
         const existingIndex = prevCart.findIndex(
-          (item) => item._id === product._id && item.size === selectedSize
+          (item) =>
+            item._id === product._id &&
+            item.size === selectedSize &&
+            JSON.stringify(item.personalizacao) === JSON.stringify(personalizacao)
         );
+
   
         if (existingIndex !== -1) {
           const updatedQuantity = prevCart[existingIndex].quantity + 1;
@@ -257,7 +286,7 @@ export const Product = (product) => {
 
     fetchProducts();
   }, []);
-
+/*
   useEffect(() => {
     const timeout = setTimeout(() => {       
       const adjustedScroll = document.body.scrollHeight / 2 - 2000; // ajuste de -100px
@@ -268,7 +297,7 @@ export const Product = (product) => {
     }, 100);
     return () => clearTimeout(timeout);
   }, [currentPage]);
-
+*/
   const normalize = (str = "") =>
     str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -446,7 +475,7 @@ export const Product = (product) => {
       </div>
 
       {promotionalProducts.length > 0 && (
-        <div>
+        <div  ref={promoRef}>
           <h2 className="promocoes">Promoções</h2>
           <p style={{ color: '#fff', textAlign: 'center' }}>
             Exibindo {promoStart + 1}–{Math.min(promoEnd, promotionalProducts.length)} de {promotionalProducts.length} produtos
@@ -462,6 +491,11 @@ export const Product = (product) => {
                   style={{ cursor: 'pointer' }}
                   loading="lazy" 
                 />
+                <div
+                  className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
+                >
+                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
                   <p>{product.description}</p>                  
@@ -617,7 +651,7 @@ export const Product = (product) => {
       )}
 
       {newProducts.length > 0 && (
-        <div>
+        <div ref={launchRef}>
           <h2 className="lancamentos">Lançamentos</h2>
           <p style={{ color: '#fff', textAlign: 'center' }}>
             Exibindo {launchStart + 1}–{Math.min(launchEnd, newProducts.length)} de {newProducts.length} produtos
@@ -633,6 +667,11 @@ export const Product = (product) => {
                   style={{ cursor: 'pointer' }}
                   loading="lazy" 
                 />
+                <div
+                  className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
+                >
+                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
                   <p>{product.description}</p>                  
@@ -763,7 +802,7 @@ export const Product = (product) => {
       )}
       
       {newEncom.length > 0 && (
-        <div>          
+        <div ref={encomRef}>          
           <h2 className="sob-encomenda">Sob-Encomenda</h2>
           <strong style={{display: "flex", color:"yellow", textAlign: "center", margin: "20px"}}>
             Atenção! Produtos sob encomenda têm um prazo de envio mais longo, normalmente entre 7 a 30 dias úteis após a confirmação do envio. Em casos excepcionais, o prazo máximo pode chegar a 90 dias úteis. É importante notar que não serão efetuadas trocas ou devoluções de camisas personalizadas, de acordo com o CDC
@@ -782,6 +821,11 @@ export const Product = (product) => {
                   style={{ cursor: 'pointer' }}
                   loading="lazy" 
                 />
+                <div
+                  className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
+                >
+                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
                   <p>{product.description}</p>                  
@@ -910,7 +954,7 @@ export const Product = (product) => {
           )}    
         </div>
       )}
-      <div className="produtos-home">
+      <div className="produtos-home" ref={prontaRef}>
         Produtos a pronta entrega
       </div>      
       <p style={{ color: '#fff', textAlign: 'center' }}>
@@ -928,6 +972,11 @@ export const Product = (product) => {
                 style={{ cursor: 'pointer' }}
                 loading="lazy" 
               />
+              <div
+                  className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
+                >
+                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                </div>
               <div className="product-info-pri">
                 <h2>{product.name}</h2>
                 <p>{product.description}</p>                  

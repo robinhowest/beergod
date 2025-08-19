@@ -137,9 +137,9 @@ export const Cart = () => {
     }
   };
 
-  const handleDec = (_id, size) => {
+  const handleDec = (itemToUpdate) => {
     const updatedCart = cart.map((item) => {
-      if (item._id === _id && item.size === size) {
+      if (isSameCartItem(item, itemToUpdate)) {
         return { ...item, quantity: Math.max(1, item.quantity - 1) };
       }
       return item;
@@ -148,13 +148,13 @@ export const Cart = () => {
     localStorage.setItem('cart', JSON.stringify(updatedCart));
   };
 
-  const handleAdd = async (_id, size) => {
+  const handleAdd = async (itemToUpdate) => {
     try {
-      const res = await fetch(`${API_URL}/product/${_id}/stock?size=${size}`);
+      const res = await fetch(`${API_URL}/product/${itemToUpdate._id}/stock?size=${itemToUpdate.size}`);
       const stockItem = await res.json();
 
       const updatedCart = cart.map(item => {
-        if (item._id === _id && item.size === size) {
+        if (isSameCartItem(item, itemToUpdate)) {
           const newQty = item.quantity + 1;
           if (newQty <= stockItem.stock) {
             return { ...item, quantity: newQty };
@@ -173,8 +173,17 @@ export const Cart = () => {
     }
   };
 
-  const handleRemove = (_id, size) => {
-    const updatedCart = cart.filter(item => !(item._id === _id && item.size === size));
+  const isSameCartItem = (a, b) => {
+    return (
+      a._id === b._id &&
+      a.size === b.size &&
+      (a.personalizacao?.nome || "") === (b.personalizacao?.nome || "") &&
+      (a.personalizacao?.numero || "") === (b.personalizacao?.numero || "")
+    );
+  };
+
+  const handleRemove = (itemToRemove) => {
+    const updatedCart = cart.filter(item => !isSameCartItem(item, itemToRemove));
     setCart(updatedCart);
     localStorage.setItem('cart', JSON.stringify(updatedCart));
   };
@@ -282,26 +291,26 @@ export const Cart = () => {
                       </div>
                       <div className="size">
                         <p>Tamanho: <strong>{item.size}</strong></p>
-                        {item.personalizacao?.nome && (
-                          <p style={{fontSize: "13px"}}>Personalização:<br/> 
-                            <strong style={{color: "#ffcc00e0"}}>
-                              {item.personalizacao.nome} {" "}
-                              {item.personalizacao.numero}<br/>
-                              +{formatBRL(item.personalizacao?.nome ? 30 : 0)}
-                            </strong>
-                          </p>
-                        )}
+                          {item.personalizacao?.nome && (
+                            <p style={{fontSize: "13px"}}>Personalização:<br/> 
+                              <strong style={{color: "#ffcc00e0"}}>
+                                {item.personalizacao.nome} {" "}
+                                {item.personalizacao.numero}<br/>
+                                +{formatBRL(item.personalizacao?.nome ? 30 : 0)}
+                              </strong>
+                            </p>
+                          )}
                       </div>
                     </td>                 
                     <td>
                       <div className="qty">
-                        <button onClick={() => handleDec(item._id, item.size)} aria-label="Diminuir quantidade">-</button>
+                        <button onClick={() => handleDec(item)} aria-label="Diminuir quantidade">-</button>
                         <span>{item.quantity}</span>
-                        <button onClick={() => handleAdd(item._id, item.size)} aria-label="Aumentar quantidade">+</button>
+                        <button onClick={() => handleAdd(item)} aria-label="Aumentar quantidade">+</button>
                       </div>
                     </td>
                     <td>
-                      <button className="remove" onClick={() => handleRemove(item._id, item.size)} aria-label="Remover item">
+                      <button className="remove" onClick={() => handleRemove(item)} aria-label="Remover item">
                         <BiTrash />
                       </button>
                     </td>
