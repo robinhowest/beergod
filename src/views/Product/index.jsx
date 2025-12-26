@@ -478,7 +478,7 @@ export const Product = (product) => {
   );
 
   const baseSelecao = products.filter(
-    p => p.active && p.category?.selecao
+    p => p.active && p.selection
   );
 
   const baseChuteiras = products.filter(
@@ -898,11 +898,11 @@ export const Product = (product) => {
         </div>
       )}
 
-      {/*Lançamentos*/}
+      {/*Selecoes*/}
 
       {activeTab === "selecao" && selectionProducts.length > 0 && (
         <div ref={selectionRef}>
-          <h2 className="Selecoes">Seleções</h2>
+          <h2 className="selecoes">Seleções</h2>
           
           <p style={{ color: '#fff', textAlign: 'center' }}>
             Foram  encontrados {""} {selectionProducts.length} produtos
