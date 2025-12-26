@@ -53,15 +53,15 @@ tbody tr {
 .titledefalt {
   text-align: center;
   font-size: 2rem;
-  color: #ffcc00e0;height: 140px;
+  color: #ffcc00e0;height: 60px;
   border-radius: 20px;
   justify-content: center;
   display: flex;
   align-items: center;
-  background: rgb(28, 28, 28);
+  background: linear-gradient(90deg,#171717,#121212);  
   border-radius: 12px;
   box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
-  margin-top: 80px;
+  margin-top: 105px;
 }
 
 .content {

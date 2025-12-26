@@ -20,6 +20,7 @@ export function CadastrarProduct() {
   const [promotion, setPromotion] = useState('');
   const [promotionEnabled, setPromotionEnabled] = useState(false);
   const [launch, setLaunch] = useState(false);
+  const [selection, setSelection] = useState(false);
   const [personalizacao, setPersonalizacao] = useState({
     active: true});
   const [toOrder, setToOrder] = useState(false);
@@ -68,6 +69,7 @@ export function CadastrarProduct() {
     setPromotion(product.promotion || '');
     setPromotionEnabled(!!product.promotion);
     setLaunch(!!product.launch);
+    setSelection(!!product.selection);
     setPersonalizacao({
       active: product.personalizacao?.active || false});
     setCategory({
@@ -276,6 +278,7 @@ export function CadastrarProduct() {
       price: parseFloat(price),
       promotion: promotionEnabled && promotion ? parseFloat(promotion) : null,
       launch,
+      selection,
       personalizacao,
       toOrder,
       description,
@@ -489,6 +492,17 @@ export function CadastrarProduct() {
                   onChange={(e) => setLaunch(e.target.checked)}
                 />
                 Marcar como Lançamento
+              </label>
+            </div>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={selection}
+                  onChange={(e) => setSelection(e.target.checked)}
+                />
+                Marcar como seleção
               </label>
             </div>
 

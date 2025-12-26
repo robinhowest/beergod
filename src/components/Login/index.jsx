@@ -204,7 +204,7 @@ useEffect(() => {
             />
           </div>
           <button type="submit" className="button-login">
-            Enviar recuperação
+            Enviar
           </button>
         </Form>
       )}

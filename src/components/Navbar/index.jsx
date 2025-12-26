@@ -102,9 +102,6 @@ export const Navbar =() => {
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
             /> 
-            <button className="search-lupa" title="Buscar Produto">
-              <i><BiSearch/></i>
-            </button>
           </div>
         )}       
         <div className="header-links">

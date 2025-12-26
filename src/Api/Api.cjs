@@ -176,6 +176,15 @@ app.get('/products/new', async (req, res) => {
   }
 });
 
+app.get('/products/selection', async (req, res) => {
+  try {
+    const selectionProducts = await Product.find({ selection: true, active: true });
+    res.json(selectionProducts);
+  } catch (err) {
+    res.status(500).json({ msg: 'Erro ao buscar produtos de Seleção' });
+  }
+});
+
 app.get('/products/encom', async (req, res) => {
   try {
     const newEncom = await Product.find({ toOrder: true, active: true });

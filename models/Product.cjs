@@ -21,6 +21,7 @@ const ProductSchema = new mongoose.Schema({
   },
   toOrder: {type: Boolean, default: false},
   launch: {type: Boolean, default: false},
+  selection: {type: Boolean, default: false},
   description: {type: String},
   image: {type: String},
   images: { type: [String], default: [] },

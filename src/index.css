@@ -14,7 +14,8 @@ a {
 body {
     margin-top: 0px;
     margin-left: 0px;   
-    background-color: #292727; 
+    background: rgb(18 18 18 / var(--tw-bg-opacity, 1));
+ 
 }
 
 
