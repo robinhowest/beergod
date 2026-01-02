@@ -660,11 +660,14 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
+                    <span style={{color:"yellow"}}>+R$30,00</span>
+
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
                       <button onClick={handleCancelar}>Cancelar</button>
-                    </div>
+                    </div>                    
                   </div>
+                  
                 ) : (
                   <div className="personalizar">
                     <button
@@ -847,6 +850,8 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
+                    <span style={{color:"yellow"}}>+R$30,00</span>
+
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
                       <button onClick={handleCancelar}>Cancelar</button>
@@ -1017,6 +1022,8 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
+                    <span style={{color:"yellow"}}>+R$30,00</span>
+
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
                       <button onClick={handleCancelar}>Cancelar</button>
@@ -1186,6 +1193,8 @@ export const Product = (product) => {
                       onChange={(e) => setNumero(e.target.value)}
                       style={{ display: "block", marginBottom: "10px" }}
                     />
+
+                    <span style={{color:"yellow"}}>+R$30,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -1360,6 +1369,8 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
+                    <span style={{color:"yellow"}}>+R$30,00</span>
+
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
                       <button onClick={handleCancelar}>Cancelar</button>
@@ -1510,6 +1521,8 @@ export const Product = (product) => {
                     onChange={(e) => setNumero(e.target.value)}
                     style={{ display: "block", marginBottom: "10px" }}
                   />
+
+                  <span style={{color:"yellow"}}>+R$30,00</span>
 
                   <div className="botao-personalizar">
                     <button onClick={handleConfirmar}>Confirmar</button>

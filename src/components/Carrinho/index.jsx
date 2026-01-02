@@ -217,9 +217,7 @@ export const Cart = () => {
                 O prazo de entrega é em média <strong>30 dias</strong>.
               </p>
             </div>
-          )}
-
-          
+          )}          
 
           <div style={{ marginTop: '20px' }}>
             <CalcularFrete setFreteSelecionado={setFreteSelecionado} cart={cart} />
@@ -299,10 +297,25 @@ export const Cart = () => {
                 cart.map(item => (
                   <tr key={`item-${item._id}-${item.size}`} className="cart-item">
                     <td className="product-info">
-                      <img src={item?.images?.[0] || item?.image || '/default.jpg'}  />
-                      <span>{item.name}</span>
+                      <img src={item?.images?.[0] || item?.image || '/default.jpg'} />
+
+                      <div className="product-name">
+                        <span>{item.name}</span>                        
+                      </div>
                     </td>
                     <td className="item-details">
+                      {item.toOrder ? (
+                        <small className="delivery-tag encomenda">
+                          Sob encomenda · prazo médio 30 dias
+                        </small>
+                      ) : (
+                        <small className="delivery-tag pronta">
+                          Pronta entrega •{" "}
+                          {freteSelecionado?.PrazoEntrega
+                            ? `Envio em até ${freteSelecionado.PrazoEntrega} dias`
+                            : "Calcule o frete para ver o prazo"}
+                        </small>
+                      )}
                       <div className="price">
                         {formatBRL(item.price)}
                       </div>

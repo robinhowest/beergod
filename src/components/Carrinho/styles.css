@@ -50,6 +50,33 @@ tbody tr {
   text-align: center;
 }
 
+.product-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.delivery-tag {
+  font-size: 12px;
+  font-weight: 600;
+  width: fit-content;
+  padding: 4px 8px;
+  border-radius: 6px;
+}
+
+/* Pronta entrega */
+.delivery-tag.pronta {
+  background: rgba(0, 200, 0, 0.15);
+  color: #00c853;
+}
+
+/* Sob encomenda */
+.delivery-tag.encomenda {
+  background: rgba(255, 193, 7, 0.18);
+  color: #ffc107;
+}
+
+
 .titledefalt {
   font-family: 'Times New Roman', Times, serif;
   text-align: center;

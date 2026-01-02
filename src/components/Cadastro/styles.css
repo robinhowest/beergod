@@ -139,7 +139,7 @@ h1 {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 100vh;
+  height: 93vh;
   background-color: rgba(0, 0, 0, 0.5); /* semi-transparente */
   display: flex;
   justify-content: center;
@@ -147,16 +147,10 @@ h1 {
   z-index: 1000; /* bem acima de tudo */
 }
 
-/* Área branca do formulário 
-.cadastro-popup-content {
- 
-  border-radius: 10px;
-  max-width: 500px;
-  max-height: 97vh;
-  overflow-y: auto;
-  position: relative;
-}
-*/
+.form-row {
+    display: flex;
+    gap: 10px;
+  }
 
 .popup-error {
   position: fixed;
@@ -179,11 +173,4 @@ h1 {
   10% { opacity: 1; transform: translate(-50%, -50%); }
   90% { opacity: 1; transform: translate(-50%, -50%); }
   100% { opacity: 0; transform: translate(-50%, -60%); }
-}
-
-@media (min-width: 480px) { 
-  .form-row {
-    display: flex;
-    gap: 10px;
-  }
 }

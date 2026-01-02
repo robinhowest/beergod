@@ -9,6 +9,7 @@ import { Cadastro } from '../Cadastro';
 
 export default function CalcularFrete({ setFreteSelecionado, cart }) {
   const [cepDestino, setCepDestino] = useState('');
+  const todosSobEncomenda = cart.length > 0 && cart.every(item => item.toOrder === true);
   const [fretes, setFretes] = useState([]);
   const [loading, setLoading] = useState(false);
   const Navigate = useNavigate();
@@ -60,6 +61,24 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
     }, 100);
     return;
   }
+
+   // 🔥 REGRA: TODOS OS PRODUTOS SOB ENCOMENDA
+if (todosSobEncomenda) {
+  const freteEncomenda = {
+    name: "Produção + Envio (Sob Encomenda)",
+    price: 0, // ou valor fixo se quiser
+    delivery_time: 30,
+  };
+
+  setFretes([freteEncomenda]);
+  setLoading(false);
+
+  setTimeout(() => {
+    toast.info("📦 Todos os produtos são sob encomenda. Prazo médio: 30 dias.");
+  }, 100);
+
+  return; // 🛑 MUITO IMPORTANTE: não continua o cálculo
+}
   
   if (!/^\d{8}$/.test(cepDestino)) {
     setTimeout(() => {
@@ -267,7 +286,14 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
               ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
               : 'Valor indisponível'}
             </p>
-            <p>Prazo: {frete.delivery_time} dias úteis</p>
+            <p>
+              Prazo: {frete.delivery_time} dias
+              {todosSobEncomenda && (
+                <span style={{ color: "#ffc107", marginLeft: 6 }}>
+                  (produção + envio)
+                </span>
+              )}
+            </p>
           </div>
         </div>
       );
