@@ -139,7 +139,7 @@ h1 {
   top: 0;
   left: 0;
   width: 100vw;
-  height: 93vh;
+  height: 100vh;
   background-color: rgba(0, 0, 0, 0.5); /* semi-transparente */
   display: flex;
   justify-content: center;

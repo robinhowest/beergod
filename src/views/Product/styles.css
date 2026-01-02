@@ -506,9 +506,19 @@
 
 .personalizar-form input {
   padding: 5px;
-  border: 1px solid #ccc;
-  border-radius: 20px;
+  border: none;
+  border-radius: 8px;
   width: 150px;
+  color: white;
+  background: #2b2b2b;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 16px;
+}
+
+.personalizar-form input:focus {
+    border-color: #2b92ff; /* Muda a cor da borda */
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5); /* Adiciona uma sombra suave */
+    outline: none;
 }
 
 .personalizar-form button{

@@ -12,6 +12,7 @@
 
   export const Navbar =() => {
     const [showLoginPopup, setShowLoginPopup] = useState(false);
+    const [shouldRenderLogin, setShouldRenderLogin] = useState(false);
     const [showCadastroPopup, setShowCadastroPopup] = useState(false);
     const [successMessage, setSuccessMessage] = useState("");
     
@@ -23,6 +24,27 @@
     const totalItemsInCart = cart.reduce((total, item) => total + item.quantity, 0);
 
     const [ searchTerm ] = useState('');
+
+    const openLogin = () => {
+      setShouldRenderLogin(true);
+      requestAnimationFrame(() => {
+        setShowLoginPopup(true);
+      });
+    };
+
+    const closeLogin = () => {
+      setShowLoginPopup(false);
+    };
+
+    useEffect(() => {
+      if (!showLoginPopup && shouldRenderLogin) {
+        const timer = setTimeout(() => {
+          setShouldRenderLogin(false);
+        }, 300); // MESMO tempo do CSS
+
+        return () => clearTimeout(timer);
+      }
+    }, [showLoginPopup, shouldRenderLogin]);
 
     const handleLogout = (expired = false) => {
       localStorage.removeItem("user");
@@ -85,7 +107,7 @@
       if (userName) {
         navigate("/perfil");
       } else {
-        setShowLoginPopup(true);
+        openLogin();
       }
     };  
 
@@ -113,7 +135,7 @@
             {!userName ? ( 
               <>
                 <Link onClick={() => setShowCadastroPopup(true)}>Quero me cadastrar</Link>
-                <Link onClick={() => setShowLoginPopup(true)}>Login</Link>
+                <Link onClick={openLogin}>Login</Link>
               </>
             ) : (
               <div className="user-menu">
@@ -145,35 +167,32 @@
           </div>
         </Header>
 
-        {showLoginPopup && (
-          <div className="modal-overlay show">
+        {shouldRenderLogin && (
+          <div className={`modal-overlay ${showLoginPopup ? 'show' : ''}`}>
             <div className="modal-login">
-              <Login 
-                    onClose={() => {
-                    setShowLoginPopup(false);
-                    setSuccessMessage(""); // 🔹 limpa sempre que fecha o login
-                  }} 
-                  successMessage={successMessage}
-                  onSwitchToCadastro={() => {
-                    setShowLoginPopup(false);
-                    setShowCadastroPopup(true);
-                    setSuccessMessage(""); // 🔹 limpa ao trocar para cadastro
-                  }}
-                />
+              <Login
+                onClose={closeLogin}
+                successMessage={successMessage}
+                onSwitchToCadastro={() => {
+                  closeLogin();
+                  setTimeout(() => setShowCadastroPopup(true), 300);
+                }}
+              />
             </div>
-          </div>  
+          </div>
         )}
 
-      {showCadastroPopup && (
-        <Cadastro 
-          onClose={() => setShowCadastroPopup(false)}
-          onSuccess={() => {
-            setShowCadastroPopup(false);
-            setShowLoginPopup(true);
-            setSuccessMessage("Cadastro realizado com sucesso!");
-          }}
-        />
-      )}
+        {showCadastroPopup && (
+          <Cadastro 
+            onClose={() => setShowCadastroPopup(false)}
+            onSuccess={() => {
+              setShowCadastroPopup(false);
+              setShowLoginPopup(true);
+              setSuccessMessage("Cadastro realizado com sucesso!");
+            }}
+          />
+        )}
+
         <div className="mobile-footer">
           <button onClick={() => navigate("/")}>
             <BiHome size={24} />
