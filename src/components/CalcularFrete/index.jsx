@@ -161,7 +161,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
 
   return (
     <div className="frete-container">
-      <h2>Calcular Frete</h2>
+      <h2>Frete</h2>
       <input
         type="text"
         placeholder={cepDestino ? '' : "Necessario Login para calcular frete"}
@@ -171,7 +171,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
         maxLength={8}
         disabled
       />
-
+{/*
       <button
         onClick={calcularFrete}
         className="frete-button"
@@ -179,7 +179,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
       >
         {loading ? 'Calculando...' : 'Calcular Frete'}
       </button>
-      
+*/}      
       <div style={{ marginTop: '20px' }}>
       <button
         className="frete-button"

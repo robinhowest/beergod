@@ -205,7 +205,9 @@ import { Login } from "../Login";
             validationSchema={validationSchema}
           >
             <Form className="register-form">
-            <h1>Cadastro</h1>            
+              <div className="avatar">
+                <img src="/profile.svg" width={110} height={110}/> 
+              </div>
               {/* Primeiros campos lado a lado */}
               <div className="form-row">
                 <div className="register-form-group">
@@ -241,7 +243,7 @@ import { Login } from "../Login";
                     type="text"
                     name="phone"
                     className="form-field short-field"
-                    placeholder="Telefone para contato"
+                    placeholder="Celular"
                   />
                   <ErrorMessage
                     component="span"
@@ -274,7 +276,7 @@ import { Login } from "../Login";
                     type="text"
                     name="houseNumber"
                     className="form-field short-field"
-                    placeholder="Nº da Casa"
+                    placeholder="Nº Casa"
                   />
                   <ErrorMessage
                     component="span"

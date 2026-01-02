@@ -6,6 +6,7 @@ import 'swiper/css/pagination';
 import { toast } from "react-toastify";
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination } from 'swiper/modules';  
+import {  } from 'react-icons/bi';
 
 export const Product = (product) => {
   const { setCart, searchQuery } = useContext(AppContext);
@@ -766,7 +767,22 @@ export const Product = (product) => {
                 <div
                   className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
                 >
-                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                  {product.toOrder ? (
+                    <div className="to-order-content">
+                      <span className="to-order-text">Sob Encomenda</span>
+
+                      <div className="to-order-deadline">
+                        <img
+                          src="/truck3.svg"   // pode trocar pelo caminho da sua imagem
+                          alt="Prazo de entrega"
+                          className="to-order-icon"
+                        />
+                        <span style={{color:"#00ff00"}}>30 dias</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <span>Pronta Entrega</span>
+                  )}
                 </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
@@ -921,7 +937,22 @@ export const Product = (product) => {
                 <div
                   className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
                 >
-                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                  {product.toOrder ? (
+                    <div className="to-order-content">
+                      <span className="to-order-text">Sob Encomenda</span>
+
+                      <div className="to-order-deadline">
+                        <img
+                          src="/truck3.svg"   // pode trocar pelo caminho da sua imagem
+                          alt="Prazo de entrega"
+                          className="to-order-icon"
+                        />
+                        <span style={{color:"#00ff00"}}>30 dias</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <span>Pronta Entrega</span>
+                  )}
                 </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
@@ -1076,7 +1107,22 @@ export const Product = (product) => {
                 <div
                   className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
                 >
-                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                  {product.toOrder ? (
+                    <div className="to-order-content">
+                      <span className="to-order-text">Sob Encomenda</span>
+
+                      <div className="to-order-deadline">
+                        <img
+                          src="/truck3.svg"   // pode trocar pelo caminho da sua imagem
+                          alt="Prazo de entrega"
+                          className="to-order-icon"
+                        />
+                        <span style={{color:"#00ff00"}}>30 dias</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <span>Pronta Entrega</span>
+                  )}
                 </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>
@@ -1234,7 +1280,22 @@ export const Product = (product) => {
                 <div
                   className={`order-label ${product.toOrder ? "to-order" : "in-stock"}`}
                 >
-                  {product.toOrder ? "Sob Encomenda" : "Pronta Entrega"}
+                  {product.toOrder ? (
+                    <div className="to-order-content">
+                      <span className="to-order-text">Sob Encomenda</span>
+
+                      <div className="to-order-deadline">
+                        <img
+                          src="/truck3.svg"   // pode trocar pelo caminho da sua imagem
+                          alt="Prazo de entrega"
+                          className="to-order-icon"
+                        />
+                        <span style={{color:"#00ff00"}}>30 dias</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <span>Pronta Entrega</span>
+                  )}
                 </div>
                 <div className="product-info-pri">
                   <h2>{product.name}</h2>

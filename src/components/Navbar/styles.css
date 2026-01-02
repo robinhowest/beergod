@@ -5,6 +5,48 @@
     padding: 2rem 2rem;    
 }
 
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.show {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* Modal */
+.modal-login {
+  border-radius: 12px;
+  width: 400px;
+  transform: translateY(30px) scale(0.95);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.modal-cadastro {
+  background: #111;
+  padding: 30px;
+  border-radius: 12px;
+  width: 400px;
+  transform: translateY(30px) scale(0.95);
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.modal-overlay.show .modal-login {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+
 a:hover {
     text-decoration: none;
   }
@@ -313,10 +355,6 @@ button {
         width: 185px;
         height: 3.2vh;
         margin-right: 17px;
-    }
-
-    button {
-        height: 8%;
     }
 
     .wraperActive {

@@ -51,6 +51,7 @@ tbody tr {
 }
 
 .titledefalt {
+  font-family: 'Times New Roman', Times, serif;
   text-align: center;
   font-size: 2rem;
   color: #ffcc00e0;height: 60px;
@@ -200,6 +201,16 @@ tbody h2 {
   width: 50px;
   height: 50px;
   margin-bottom: 0.5rem;
+}
+
+.to-order-warning {
+  background: #2a1c00;
+  border: 1px solid #ffcc00;
+  color: #ffcc00;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  font-size: 14px;
 }
 
 .promo-item h3 { 

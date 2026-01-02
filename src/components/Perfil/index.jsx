@@ -139,7 +139,9 @@
     return (
       <div>        
         <div className="perfil-container">
-          <h1>Perfil</h1>
+          <div className="avatar">
+            <img src="/profile.svg" width={110} height={110}/> 
+          </div>
           <div className="perfil-form">
             <label>Nome:</label>
             <input

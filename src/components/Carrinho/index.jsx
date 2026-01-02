@@ -31,7 +31,6 @@ export const Cart = () => {
     }, 0);
   }, [cart]);
 
-
   const cartTotal = useMemo(() => {
     let total = baseTotal;
     if (paymentMethod === 'pix') {
@@ -188,30 +187,39 @@ export const Cart = () => {
     localStorage.setItem('cart', JSON.stringify(updatedCart));
   };
 
-  useEffect(() => {
-    const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
-    if (storedCart.length > 0) {
-      setCart(storedCart);
-    }
-  }, []);
-
-  useEffect(() => {
-    localStorage.setItem('cart', JSON.stringify(cart));
+  const hasToOrderProducts = useMemo(() => {
+    return cart.some(item => item.toOrder === true);
   }, [cart]);
+  
+  useEffect(() => {
+    const hasToOrder = cart.some(item => item.toOrder === true);
+    const alreadyWarned = sessionStorage.getItem("toOrderWarned");
+
+    if (hasToOrderProducts ) {
+      toast.info(
+        "⚠️ Existem produtos sob encomenda no carrinho. Prazo médio: 30 dias.",
+        { autoClose: 6000 }
+      );
+      sessionStorage.setItem("toOrderWarned", "true");
+    }
+  }, [hasToOrderProducts]); 
 
   return (
     <div>
       <h1 className="titledefalt">Carrinho</h1>
       <div className="content">
         <aside>
-          <Sumary
-            total={cartTotal + freteValor}
-            onCheckout={handleCheckout}
-            cart={cart}
-            freteSelecionado={freteSelecionado}
-            userId={userId}
-            installments={installments}
-          />
+          {hasToOrderProducts && (
+            <div className="to-order-warning">
+              <p>
+                ⚠️ Existem produtos no carrinho que são <strong>sob encomenda</strong>.
+                <br />
+                O prazo de entrega é em média <strong>30 dias</strong>.
+              </p>
+            </div>
+          )}
+
+          
 
           <div style={{ marginTop: '20px' }}>
             <CalcularFrete setFreteSelecionado={setFreteSelecionado} cart={cart} />
@@ -268,13 +276,22 @@ export const Cart = () => {
               </div>
             )}
           </div>
+
+          <Sumary
+            total={cartTotal + freteValor}
+            onCheckout={handleCheckout}
+            cart={cart}
+            freteSelecionado={freteSelecionado}
+            userId={userId}
+            installments={installments}
+          />
         </aside>
 
         <section>
           <table>
             <thead>
               <tr>
-                <th>Produto</th>
+                <th style={{fontFamily: "Times New Roman, Times, serif"}}>Produtos</th>
               </tr>
             </thead>
             <tbody>

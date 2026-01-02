@@ -36,43 +36,88 @@ export const Pedidos = () => {
   }
 
   return (
-    <div>
-      <h1 className="titledefalt">Meus Pedidos</h1>
-      <div className="pedidos-container">
-        {pedidos.map((pedido) => (
-          <div key={pedido._id} className="pedido-card">
-            <h3>Pedido #{pedido._id.slice(-6).toUpperCase()}</h3>
-            <p><strong>Data:</strong> {new Date(pedido.createdAt).toLocaleString('pt-BR')}</p>
-            <p><strong>Status:</strong> {pedido.status}</p>
-            <p><strong>Frete:</strong> {pedido.freteValor} ({pedido.freteTipo || 'Tipo de frete não informado'})</p>
-            <p><strong>Pagamento:</strong> {pedido.tipoPagamento}</p>
-            {pedido.tipoPagamento?.toLowerCase() === 'card' && pedido.parcelas && (
-              <p><strong>Parcelado em:</strong> {pedido.parcelas}x</p>
-            )}
+    <div className="dark-page">
+      <h1 className="dark-title">Meus Pedidos</h1>
 
-            <p><strong>Valor Total:</strong> {pedido.total.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</p>
+      <div className="dark-list">
+        <div className="pedidos-container">
+          {pedidos.map((pedido) => (
+            <div key={pedido._id} className="dark-card">
 
-            {pedido.trackingCode ? (
-              <p><strong>Código de Rastreio:</strong> {pedido.trackingCode}</p>
-            ) : (
-              <p><strong>Código de Rastreio:</strong> Não disponível</p>
-            )}
+              <div className="dark-top">
+                <span className="order-id">
+                  Pedido: {pedido._id.slice(-6).toUpperCase()}
+                </span>
+                <span className={`dark-status ${pedido.status?.toLowerCase()}`}>
+                  {pedido.status}
+                </span>
+              </div>
+              
+              <div className="dark-main">
+                <div>
+                  <span className="label">Data</span>
+                  <span>{new Date(pedido.createdAt).toLocaleDateString('pt-BR')}</span>
+                </div>
 
-            <div className="produtos">
-              <h4>Produtos:</h4>
-              <ul>
-                {pedido.products.map((produto, index) => (
-                  <li key={index}>
-                    <img src={produto.image} alt={produto.name} />
-                    {produto.name} - Quantidade: {produto.quantity} - Tamanho: {produto.size}
-                    <br/>   Personalização: {produto.personalizacao.nome}{" "}{produto.personalizacao.numero}
-                  </li>
-                ))}
-              </ul>
+                <div>
+                  <span className="label">Pagamento</span>
+                  <span>{pedido.tipoPagamento}</span>
+                </div>
+
+                {pedido.tipoPagamento?.toLowerCase() === 'card' && pedido.parcelas && (
+                  <p><strong>Parcelado em:</strong> {pedido.parcelas}x</p>
+                )}
+
+                <div>
+                  <span className="label">Frete</span>
+                  <span>
+                    {pedido.freteValor} ({pedido.freteTipo || 'Tipo de frete não informado'})
+                  </span>
+                </div>
+
+                <div>
+                  <span className="label">Total</span>
+                  <span className="price">
+                    {pedido.total.toLocaleString('pt-BR', {
+                      style: 'currency',
+                      currency: 'BRL',
+                    })}
+                  </span>
+                </div>
+              </div>
+
+              <div className="tracking-box">
+                <span className="tracking-label">Rastreio</span>
+
+                {pedido.trackingCode ? (
+                  <span className="tracking-code">{pedido.trackingCode}</span>
+                ) : (
+                  <span className="tracking-empty">Não disponível</span>
+                )}
+              </div>
+
+              <div className="dark-products">
+                <div className="dark-products-scroll">
+                  {pedido.products.map((p, i) => (
+                    <div key={i} className="dark-product">
+                      <img src={p.image} alt={p.name} />
+                      <div>
+                        <strong>{p.name}</strong>
+                        <span>{p.quantity}x · {p.size}</span>
+                        {p.personalizacao && (
+                          <span className="custom">
+                            {p.personalizacao.nome} {p.personalizacao.numero}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>              
             </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      </div>  
     </div>
   );
 };

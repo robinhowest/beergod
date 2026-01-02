@@ -21,26 +21,26 @@ export function Login({ onClose, onSwitchToCadastro,successMessage }) {
   const [loginSuccessMessage, setLoginSuccessMessage] = useState("");
 
   async function handleForgotPassword(values) {
-  try {
-    const response = await fetch(`${API_URL}/auth/forgot-password`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: values.email }),
-    });
+    try {
+      const response = await fetch(`${API_URL}/auth/forgot-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: values.email }),
+      });
 
-    const result = await response.json();
+      const result = await response.json();
 
-    if (!response.ok) {
-      setForgotPasswordError(result.msg || "Erro ao enviar e-mail de recuperação.");
-      setTimeout(() => setForgotPasswordError(""), 3000);
-      return;
-    }
+      if (!response.ok) {
+        setForgotPasswordError(result.msg || "Erro ao enviar e-mail de recuperação.");
+        setTimeout(() => setForgotPasswordError(""), 3000);
+        return;
+      }
 
-    setForgotPasswordSuccess("E-mail de recuperação enviado! Verifique sua caixa de entrada.");
-    setTimeout(() => {
-      setShowForgotPassword(false);
-      setForgotPasswordSuccess("");
-    }, 3000);
+      setForgotPasswordSuccess("E-mail de recuperação enviado! Verifique sua caixa de entrada.");
+      setTimeout(() => {
+        setShowForgotPassword(false);
+        setForgotPasswordSuccess("");
+      }, 3000);
     } catch (error) {
       console.error(error);
       setForgotPasswordError("Erro ao tentar enviar o e-mail.");
@@ -133,17 +133,28 @@ export function Login({ onClose, onSwitchToCadastro,successMessage }) {
       alert("Erro ao tentar fazer login. Tente novamente.");
     }
   }
-useEffect(() => {
-  if (successMessage) {
-    setLoginSuccessMessage(successMessage);
-    setTimeout(() => setLoginSuccessMessage(""), 3000);
-  }
-}, [successMessage]);
 
+  useEffect(() => {
+    if (successMessage) {
+      setLoginSuccessMessage(successMessage);
+      setTimeout(() => setLoginSuccessMessage(""), 3000);
+    }
+  }, [successMessage]);
+
+  const handleClose = () => {
+    setShowForgotPassword(false);
+    setForgotPasswordError("");
+    setForgotPasswordSuccess("");
+    setLoginErrorMessage("");
+    setLoginSuccessMessage("");
+    onClose && onClose();
+  };
+  
   useEffect(() => {
     function handleClickOutside(event) {
       if (loginRef.current && !loginRef.current.contains(event.target)) {
-        onClose && onClose(); // Se tiver a função onClose, fecha
+        setShowForgotPassword(false);
+        handleClose(); // Se tiver a função onClose, fecha
       }
     }
     document.addEventListener("mousedown", handleClickOutside);
@@ -154,7 +165,10 @@ useEffect(() => {
 
   return (
     <div className="login-popup"> 
-      <div ref={loginRef}>
+      <div ref={loginRef} className="login-card">
+      <div className="avatar">
+        <img src="/profile.svg" width={110} height={110}/> 
+      </div>
       {loginSuccessMessage && (
         <div className="popup-success">
           {loginSuccessMessage}
@@ -168,54 +182,14 @@ useEffect(() => {
       )}
 
       <div className="container-login">
-        <h1>Login</h1>
         <Formik
           initialValues={{ email: "", password: "" }} // Corrigido
           onSubmit={handleClickLogin}
           validationSchema={validationSchema}
         >
-          {showForgotPassword ? (
-  <div className="forgot-password-container">
-    <h2>Recuperar Senha</h2>
-
-    {forgotPasswordSuccess && <div className="popup-success">{forgotPasswordSuccess}</div>}
-    {forgotPasswordError && <div className="popup-error">{forgotPasswordError}</div>}
-
-    <Formik
-      initialValues={{ email: "" }}
-      onSubmit={handleForgotPassword}
-      validationSchema={yup.object({
-        email: yup.string().email("Email inválido").required("Campo obrigatório"),
-      })}
-    >
-      {() => (
-        <Form className="forgot-password-form">
-          <div className="form-group">
-            <Field
-              name="email"
-              type="email"
-              placeholder="Digite seu e-mail"
-              className="form-field"
-            />
-            <ErrorMessage
-              component="span"
-              name="email"
-              className="form-error"
-            />
-          </div>
-          <button type="submit" className="button-login">
-            Enviar
-          </button>
-        </Form>
-      )}
-    </Formik>
-
-    <button onClick={() => setShowForgotPassword(false)} className="back-to-login">
-      Voltar ao login
-    </button>
-  </div>
-) : (           
-            <Form className="login-form">
+          <div className={`login-inner ${showForgotPassword ? "forgot" : "login"}`}>
+            <div className="login-view">
+              <Form className="login-form">
               <div className="login-form-group">
                 <Field
                   name="email"
@@ -248,17 +222,57 @@ useEffect(() => {
                   component="span"
                   name="password"
                   className="form-error"
-                />
+                />                
+              </div>
+              <div className="forgot-password">
+                <Link onClick={handleCadastroClick} style={{ color: '#a0a7b3' }}>Cadastre-se</Link>
+                <Link onClick={() => setShowForgotPassword(true)} style={{ color: '#a0a7b3' }}>Esqueceu a senha?</Link>
               </div>
               <button className="button-login" type="submit">Login</button>
             </Form>
-          )}
+            </div>
+
+            <div className="forgot-view">
+              <div className="forgot-password-container">
+                {forgotPasswordSuccess && <div className="popup-success">{forgotPasswordSuccess}</div>}
+                {forgotPasswordError && <div className="popup-error">{forgotPasswordError}</div>}
+
+                <Formik
+                  initialValues={{ email: "" }}
+                  onSubmit={handleForgotPassword}
+                  validationSchema={yup.object({
+                    email: yup.string().email("Email inválido").required("Campo obrigatório"),
+                  })}
+                >
+                  {() => (
+                    <Form className="forgot-password-form">
+                      <div className="form-group" style={{marginTop: "90px"}}>
+                        <Field
+                          name="email"
+                          type="email"
+                          placeholder="Digite seu e-mail"
+                          className="form-field"
+                        />
+                        <ErrorMessage
+                          component="span"
+                          name="email"
+                          className="form-error"
+                        />
+                      </div>
+                      <button type="submit" className="button-login" style={{marginTop: "40px"}}>
+                        Enviar
+                      </button>
+                    </Form>
+                  )}
+                </Formik>
+
+                <button onClick={() => setShowForgotPassword(false)} className="back-to-login">
+                  Voltar ao login
+                </button>
+              </div>
+            </div>
+          </div>          
         </Formik>
-        <div className="forgot-password">
-          <Link onClick={() => setShowForgotPassword(true)} style={{ color: '#ffcc00e0' }}>Esqueci minha senha</Link>
-        </div>
-        <span>Não tem cadastro? </span>
-        <Link onClick={handleCadastroClick} style={{ color: '#ffcc00e0' }}>Quero me cadastrar</Link>
       </div>
       {showCadastroPopup && (
         <Cadastro onClose={() => {

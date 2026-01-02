@@ -534,6 +534,7 @@
 }
 
 .promocoes, .lancamentos, .selecoes, .chuteiras,  .produtos-home, .sob-encomenda{
+  font-family: 'Times New Roman', Times, serif;
   text-align: center;
   font-size: 2rem;
   color: #ffcc00e0;
@@ -544,6 +545,41 @@
   background: linear-gradient(90deg,#171717,#121212);
   box-shadow: rgba(0, 0, 0, 0.5) 0px 4px 12px;
   margin:30px 0;
+  height: 85px;
+}
+
+.order-label {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.to-order-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-around;
+}
+
+.to-order-deadline {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: #ffd966;
+}
+
+.to-order-text {
+  color: red;
+}
+
+.to-order-icon {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 0 !important;
 }
 
 .order-label {

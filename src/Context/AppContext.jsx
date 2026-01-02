@@ -4,8 +4,11 @@ export const AppContext = createContext();
 
 export const AppProvider = ({children}) => {
     const [cart, setCart] = useState(() => {
-      const savedCart = localStorage.getItem("cart");
-      return savedCart ? JSON.parse(savedCart) : [];
+      const savedCart = JSON.parse(localStorage.getItem("cart")) || [];
+      return savedCart.map(item => ({
+        ...item,
+        toOrder: item.toOrder === true
+      }));
     });
     const [searchQuery, setSearchQuery] = useState("");
     const [products, setProducts] = useState([]);
