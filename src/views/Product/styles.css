@@ -419,8 +419,10 @@
   .menu-opcoes button{
     font-size: 15PX;
     border-radius: 5px;
-    color: #ffcc00e0;
     margin: 15px auto;
+    padding: 20px;
+    align-items: center;
+    display: flex;
   }
 
   .botao-selecao {
@@ -432,8 +434,10 @@
 }
 
 .botao-selecao.active {
-  background: linear-gradient(90deg,#ffd807,#655102);
-  color: black;
+  background: #50390e;
+  border: 1px solid #d5864f;
+  border-radius: 11px;
+  color: #fdba74;
 }
 
 .banners-home {

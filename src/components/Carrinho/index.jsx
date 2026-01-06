@@ -313,7 +313,7 @@ export const Cart = () => {
                           Pronta entrega •{" "}
                           {freteSelecionado?.PrazoEntrega
                             ? `Envio em até ${freteSelecionado.PrazoEntrega} dias`
-                            : "Calcule o frete para ver o prazo"}
+                            : "Calcule o frete para ver o prazo"}{""}
                         </small>
                       )}
                       <div className="price">

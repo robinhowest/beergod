@@ -134,7 +134,7 @@
           <div className="header-links">
             {!userName ? ( 
               <>
-                <Link onClick={() => setShowCadastroPopup(true)}>Quero me cadastrar</Link>
+                <Link onClick={() => setShowCadastroPopup(true)}>Cadastre-se</Link>
                 <Link onClick={openLogin}>Login</Link>
               </>
             ) : (

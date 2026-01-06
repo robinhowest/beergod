@@ -284,6 +284,15 @@ section, aside {
   min-width: 300px;
 }
 
+.item-details {
+    flex: 1;    
+    display: grid;
+    width: 110px;
+    gap: 1.5rem;
+    color: #fff;
+    text-align: center;
+  }
+
 
 /* Responsividade extra */
 @media (max-width: 600px) {
@@ -317,13 +326,7 @@ section, aside {
     width: 100%;
     margin: 0;
   }
-  td.item-details {
-    flex: 1;    
-    display: grid;
-    width: 110px;
-    gap: 1.5rem;
-    color: #fff;
-  }
+  
   td.item-remove {
   display: flex;
   align-items: center;

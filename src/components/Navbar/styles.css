@@ -149,13 +149,15 @@ button {
 
 .header-links {
     display: flex;
-    gap: 50px;
+    gap: 30px;
 }
 .header-links a{
-    background: white;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent; 
-    display: inline-block;
+  display: flex;
+  border-radius: 5px;
+  padding: 11px;
+  background: #151515;
+  box-shadow: rgba(0, 0, 0, 1) 14px 14px 11px;
+  white-space: nowrap;
 }
 
 .dropdown-menu {
