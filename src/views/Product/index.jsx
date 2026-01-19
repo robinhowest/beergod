@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import "./styles.css";
 import { AppContext } from "../../Context/AppContext";
 import 'swiper/css';
@@ -24,7 +24,6 @@ export const Product = (product) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 20;
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedCategory, setSelectedCategory] = useState();
   const [banners, setBanners] = useState([]);
   const [personalizando, setPersonalizando] = useState(null);
   const [personalizados, setPersonalizados] = useState({});
@@ -157,10 +156,12 @@ export const Product = (product) => {
     setActiveImageIndex(0);
     setShowModal(true);
   };
-
+  
+  /*
   const sizes = [
     "P", "M", "G", "GG", "1GG", "2GG", "3GG", "4GG", "36", "37", "38", "39", "40", "41", "42", "43"
   ];
+  */
 
   const handleSizeClick = (product, size) => {
     if (product.stock?.[size] > 0) {
@@ -175,11 +176,13 @@ export const Product = (product) => {
     if (!product.stock) return true;
     return Object.values(product.stock).every((quantity) => quantity === 0);
   };
-
+  
+  /*
   const handleCategoryClick = (category) => {
     setSelectedCategory(category);
     setCurrentPage(1); // sempre volta pra página 1
   };
+  */
 
   const handleAddToCart = (product) => {
     // Verifica se o tamanho foi selecionado
@@ -380,37 +383,55 @@ export const Product = (product) => {
       //estado para pronta entrega
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
-    const paginatedProducts = filteredProducts.slice(startIndex, endIndex);
+    const orderedProducts = [...filteredProducts].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedProducts = orderedProducts.slice(startIndex, endIndex);
     const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);  
     
       // promoções
     const promoStart = (promoPage - 1) * itemsPerPage;
     const promoEnd = promoStart + itemsPerPage;
-    const paginatedPromo = promotionalProducts.slice(promoStart, promoEnd);
+    const orderedPromo = [...promotionalProducts].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedPromo = orderedPromo.slice(promoStart, promoEnd);
     const promoTotalPages = Math.ceil(promotionalProducts.length / itemsPerPage);
 
     // lançamentos
     const launchStart = (launchPage - 1) * itemsPerPage;
     const launchEnd = launchStart + itemsPerPage;
-    const paginatedLaunch = newProducts.slice(launchStart, launchEnd);
+    const orderedLaunch = [...newProducts].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedLaunch = orderedLaunch.slice(launchStart, launchEnd);
     const launchTotalPages = Math.ceil(newProducts.length / itemsPerPage);
 
     // selecoes
     const selectionStart = (selectionPage - 1) * itemsPerPage;
     const selectionEnd = selectionStart + itemsPerPage;
-    const paginatedSelection = selectionProducts.slice(launchStart, launchEnd);
+    const orderedSelection = [...selectionProducts].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedSelection = orderedSelection.slice(selectionStart, selectionEnd);
     const selectionTotalPages = Math.ceil(selectionProducts.length / itemsPerPage);
 
     // sob encomenda
     const encomStart = (encomPage - 1) * itemsPerPage;
     const encomEnd = encomStart + itemsPerPage;
-    const paginatedEncom = newEncom.slice(encomStart, encomEnd);
+    const orderedEncom = [...newEncom].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedEncom = orderedEncom.slice(encomStart, encomEnd);
     const encomTotalPages = Math.ceil(newEncom.length / itemsPerPage);
     
     // chuteiras
     const bootStart = (bootPage - 1) * itemsPerPage;
     const bootEnd = bootStart + itemsPerPage;
-    const paginatedBoot = newBoot.slice(bootStart, bootEnd);
+    const orderedBoot = [...newBoot].sort(
+      (a, b) => new Date(b.createdAt) - new Date(a.createdAt)
+    );
+    const paginatedBoot = orderedBoot.slice(bootStart, bootEnd);
     const bootTotalPages = Math.ceil(newBoot.length / itemsPerPage);
 
     if (error) return (
@@ -540,7 +561,7 @@ export const Product = (product) => {
           
         />
       ) : (
-        <p>Nenhum banner disponível.</p>
+        <></>
           )}
       </div>
 
@@ -572,7 +593,7 @@ export const Product = (product) => {
       {activeTab === "promo" && promotionalProducts.length > 0 && (
         <div  ref={promoRef}>
           <h2 className="promocoes">Promoções</h2>
-          <p style={{ color: '#fff', textAlign: 'center' }}>
+          <p style={{ textAlign: 'center' }}>
             Foram  encontrados {""} {promotionalProducts.length} produtos
           </p>
           <div className="container">
@@ -753,7 +774,7 @@ export const Product = (product) => {
       {activeTab === "launch" && newProducts.length > 0 && (
         <div ref={launchRef}>
           <h2 className="lancamentos">Lançamentos</h2>
-          <p style={{ color: '#fff', textAlign: 'center' }}>
+          <p style={{ textAlign: 'center' }}>
             Foram  encontrados {""} {newProducts.length} produtos
           </p>
           <div className="container">
@@ -925,7 +946,7 @@ export const Product = (product) => {
         <div ref={selectionRef}>
           <h2 className="selecoes">Seleções</h2>
           
-          <p style={{ color: '#fff', textAlign: 'center' }}>
+          <p style={{ textAlign: 'center' }}>
             Foram  encontrados {""} {selectionProducts.length} produtos
           </p>
           <div className="container">
@@ -1093,11 +1114,11 @@ export const Product = (product) => {
       {activeTab === "chuteiras" && newBoot.length > 0 && (
         <div ref={bootRef}>
           <h2 className="chuteiras">Chuteiras</h2>
-          <p style={{ color: '#fff', textAlign: 'center' }}>
+          <p style={{ textAlign: 'center' }}>
             Foram  encontrados {""} {newBoot.length} produtos
           </p>
           <div className="container">
-            {products.filter(product =>
+            {paginatedBoot.filter(product =>
           product.active &&
           product.category?.chuteiras &&
           matchesSearch(product)
@@ -1267,10 +1288,10 @@ export const Product = (product) => {
       {activeTab === "encom" && newEncom.length > 0 && (
         <div ref={encomRef}>          
           <h2 className="sob-encomenda">Sob-Encomenda</h2>
-          <strong style={{display: "flex", color:"yellow", textAlign: "center", margin: "20px"}}>
+          <strong style={{display: "flex", textAlign: "center", margin: "20px"}}>
             Atenção! Produtos sob encomenda têm um prazo de envio mais longo, normalmente entre 7 a 30 dias úteis após a confirmação do envio. Em casos excepcionais, o prazo máximo pode chegar a 90 dias úteis. É importante notar que não serão efetuadas trocas ou devoluções de camisas personalizadas, de acordo com o CDC
           </strong>
-          <p style={{ color: '#fff', textAlign: 'center' }}>
+          <p style={{ textAlign: 'center' }}>
             Foram  encontrados {""}
               {/*{encomStart + 1}–{Math.min(encomEnd, newEncom.length)}*/} 
               {newEncom.length} produtos
@@ -1442,7 +1463,7 @@ export const Product = (product) => {
       {activeTab === "pronta" &&  filteredProducts.length > 0 && (
       <div ref={prontaRef}>
         <h2 className="produtos-home">Produtos a pronta entrega</h2>            
-      <p style={{ color: '#fff', textAlign: 'center' }}>
+      <p style={{ textAlign: 'center' }}>
         Foram  encontrados {""} {filteredProducts.length} produtos
       </p>
       <div className="container">
