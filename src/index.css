@@ -14,8 +14,12 @@ a {
 body {
     margin-top: 0px;
     margin-left: 0px;   
-    background: rgb(18 18 18 / var(--tw-bg-opacity, 1));
- 
+    background-image: url('../World-Cup.png'); 
+    background-repeat: no-repeat; 
+    background-size: cover; 
+    height: 100vh;
+    background-position: center;
+    background-attachment: fixed;
 }
 
 
@@ -25,4 +29,4 @@ body {
 
 
 
-
+ 
