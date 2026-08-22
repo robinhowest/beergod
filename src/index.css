@@ -14,7 +14,7 @@ a {
 body {
     margin-top: 0px;
     margin-left: 0px;   
-    background-image: url('../World-Cup.png'); 
+    background: linear-gradient(to right, #000, #141313, #000); 
     background-repeat: no-repeat; 
     background-size: cover; 
     height: 100vh;
