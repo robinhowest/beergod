@@ -593,8 +593,8 @@ export const Product = (product) => {
       {activeTab === "promo" && promotionalProducts.length > 0 && (
         <div  ref={promoRef}>
           <h2 className="promocoes">Promoções</h2>
-          <p style={{ textAlign: 'center' }}>
-            Foram  encontrados {""} {promotionalProducts.length} produtos
+          <p style={{ textAlign: 'center', color: "#ffcc00e0" }}>
+            Foram encontrados {""} {promotionalProducts.length} produtos
           </p>
           <div className="container">
             {paginatedPromo.map(product => (
@@ -774,8 +774,8 @@ export const Product = (product) => {
       {activeTab === "launch" && newProducts.length > 0 && (
         <div ref={launchRef}>
           <h2 className="lancamentos">Lançamentos</h2>
-          <p style={{ textAlign: 'center' }}>
-            Foram  encontrados {""} {newProducts.length} produtos
+          <p style={{ textAlign: 'center' , color: "#ffcc00e0" }}>
+            Foram encontrados {""} {newProducts.length} produtos
           </p>
           <div className="container">
             {paginatedLaunch.map(product => (
@@ -946,8 +946,8 @@ export const Product = (product) => {
         <div ref={selectionRef}>
           <h2 className="selecoes">Seleções</h2>
           
-          <p style={{ textAlign: 'center' }}>
-            Foram  encontrados {""} {selectionProducts.length} produtos
+          <p style={{ textAlign: 'center', color: "#ffcc00e0" }}>
+            Foram encontrados {""} {selectionProducts.length} produtos
           </p>
           <div className="container">
             {paginatedSelection.map(product => (
@@ -1114,8 +1114,8 @@ export const Product = (product) => {
       {activeTab === "chuteiras" && newBoot.length > 0 && (
         <div ref={bootRef}>
           <h2 className="chuteiras">Chuteiras</h2>
-          <p style={{ textAlign: 'center' }}>
-            Foram  encontrados {""} {newBoot.length} produtos
+          <p style={{ textAlign: 'center', color: "#ffcc00e0" }}>
+            Foram encontrados {""} {newBoot.length} produtos
           </p>
           <div className="container">
             {paginatedBoot.filter(product =>
@@ -1288,11 +1288,11 @@ export const Product = (product) => {
       {activeTab === "encom" && newEncom.length > 0 && (
         <div ref={encomRef}>          
           <h2 className="sob-encomenda">Sob-Encomenda</h2>
-          <strong style={{display: "flex", textAlign: "center", margin: "20px"}}>
+          <strong style={{display: "flex", color: "white", textAlign: "center", margin: "20px"}}>
             Atenção! Produtos sob encomenda têm um prazo de envio mais longo, normalmente entre 7 a 30 dias úteis após a confirmação do envio. Em casos excepcionais, o prazo máximo pode chegar a 90 dias úteis. É importante notar que não serão efetuadas trocas ou devoluções de camisas personalizadas, de acordo com o CDC
           </strong>
-          <p style={{ textAlign: 'center' }}>
-            Foram  encontrados {""}
+          <p style={{ textAlign: 'center', color: "#ffcc00e0" }}>
+            Foram encontrados {""}
               {/*{encomStart + 1}–{Math.min(encomEnd, newEncom.length)}*/} 
               {newEncom.length} produtos
           </p>          
@@ -1463,8 +1463,8 @@ export const Product = (product) => {
       {activeTab === "pronta" &&  filteredProducts.length > 0 && (
       <div ref={prontaRef}>
         <h2 className="produtos-home">Produtos a pronta entrega</h2>            
-      <p style={{ textAlign: 'center' }}>
-        Foram  encontrados {""} {filteredProducts.length} produtos
+      <p style={{ textAlign: 'center', color: "#ffcc00e0" }}>
+        Foram encontrados {""} {filteredProducts.length} produtos
       </p>
       <div className="container">
         {paginatedProducts.length > 0 ? (
