@@ -665,6 +665,7 @@ export const Product = (product) => {
                     }).format(product.promotion * 0.9)} no Pix
                   </p>
                   */}
+                  
                 </div>  
                 {personalizando === product._id ? (
                   <div className="personalizar-form">
