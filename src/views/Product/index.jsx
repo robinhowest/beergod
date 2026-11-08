@@ -651,6 +651,7 @@ export const Product = (product) => {
                   <h2 style={{ color: 'green' }} >
                     <strong>R$ {(product.promotion).toFixed(2)}</strong>
                   </h2>
+                  {/*
                   <p className="installments">
                     Em até 12x de {new Intl.NumberFormat('pt-BR', {
                       style: 'currency',
@@ -663,6 +664,7 @@ export const Product = (product) => {
                       currency: 'BRL'
                     }).format(product.promotion * 0.9)} no Pix
                   </p>
+                  */}
                 </div>  
                 {personalizando === product._id ? (
                   <div className="personalizar-form">
