@@ -153,7 +153,7 @@ app.post('/calcular-frete', (req, res) => {
     }
 
     const cepOrigemPronta = process.env.CEP_ORIGEM_PRONTA_ENTREGA || '49300000';
-    const cepOrigemEncomenda = process.env.CEP_ORIGEM_ENCOMENDA || '01001000';
+    const cepOrigemEncomenda = process.env.CEP_ORIGEM_ENCOMENDA || '13054971';
     const diasProducao = Number(process.env.DIAS_ADICIONAIS_ENCOMENDA) || 15;
 
     const cartList = Array.isArray(cart) && cart.length > 0 ? cart : (Array.isArray(items) ? items : []);
