@@ -105,53 +105,139 @@ app.delete('/banners', checkToken, checkAdmin, async (req, res) => {
   }
 });
 
-// Rota de Cálculo de Frete
+// Função auxiliar para tarifação baseada em CEP de origem e destino
+function calcularTarifaPorTrecho(cepOrigem, cepDestino) {
+  const orig = String(cepOrigem || '49300000').replace(/\D/g, '');
+  const dest = String(cepDestino || '').replace(/\D/g, '');
+  const origFirst = orig.charAt(0);
+  const destFirst = dest.charAt(0);
+
+  // Se a origem for Sergipe / Nordeste (iniciando com 4)
+  if (origFirst === '4') {
+    if (['4'].includes(destFirst)) {
+      return { pacPrice: 21.9, pacDays: 4, sedexPrice: 36.5, sedexDays: 2 };
+    } else if (['0', '1', '2', '3'].includes(destFirst)) {
+      return { pacPrice: 27.9, pacDays: 6, sedexPrice: 48.0, sedexDays: 3 };
+    } else if (['5', '6', '7'].includes(destFirst)) {
+      return { pacPrice: 33.9, pacDays: 8, sedexPrice: 58.0, sedexDays: 4 };
+    } else {
+      return { pacPrice: 35.9, pacDays: 9, sedexPrice: 64.0, sedexDays: 4 };
+    }
+  }
+
+  // Se a origem for São Paulo / Sudeste (iniciando com 0, 1, 2 ou 3)
+  if (['0', '1', '2', '3'].includes(origFirst)) {
+    if (['0', '1', '2', '3'].includes(destFirst)) {
+      return { pacPrice: 20.9, pacDays: 3, sedexPrice: 31.5, sedexDays: 1 };
+    } else if (['8', '9'].includes(destFirst)) {
+      return { pacPrice: 25.9, pacDays: 5, sedexPrice: 41.0, sedexDays: 2 };
+    } else if (['4', '5'].includes(destFirst)) {
+      return { pacPrice: 29.9, pacDays: 7, sedexPrice: 51.0, sedexDays: 3 };
+    } else {
+      return { pacPrice: 36.9, pacDays: 9, sedexPrice: 66.0, sedexDays: 4 };
+    }
+  }
+
+  // Padrão interestadual
+  return { pacPrice: 29.9, pacDays: 7, sedexPrice: 52.0, sedexDays: 3 };
+}
+
+// Rota de Cálculo de Frete (com suporte a Multi-Origem: Pronta Entrega + Sob Encomenda)
 app.post('/calcular-frete', (req, res) => {
   try {
-    const { to } = req.body || {};
+    const { to, cart = [], items = [] } = req.body || {};
     const postalCode = String(to?.postal_code || '').replace(/\D/g, '');
 
     if (!postalCode || postalCode.length !== 8) {
       return res.status(400).json({ msg: 'CEP de destino inválido' });
     }
 
-    // Tabela referencial por macrorregião (baseada no 1º dígito do CEP)
-    const firstDigit = postalCode.charAt(0);
-    let pacPrice = 28.5;
-    let pacDays = 7;
-    let sedexPrice = 49.9;
-    let sedexDays = 3;
+    const cepOrigemPronta = process.env.CEP_ORIGEM_PRONTA_ENTREGA || '49300000';
+    const cepOrigemEncomenda = process.env.CEP_ORIGEM_ENCOMENDA || '01001000';
+    const diasProducao = Number(process.env.DIAS_ADICIONAIS_ENCOMENDA) || 15;
 
-    if (['4'].includes(firstDigit)) {
-      // SE / BA
-      pacPrice = 21.9;
-      pacDays = 4;
-      sedexPrice = 36.5;
-      sedexDays = 2;
-    } else if (['0', '1', '2', '3'].includes(firstDigit)) {
-      // SP / RJ / ES / MG
-      pacPrice = 27.9;
-      pacDays = 6;
-      sedexPrice = 48.0;
-      sedexDays = 3;
-    } else if (['5', '6', '7'].includes(firstDigit)) {
-      // Nordeste / Norte / Centro-Oeste
-      pacPrice = 33.9;
-      pacDays = 8;
-      sedexPrice = 58.0;
-      sedexDays = 4;
-    } else if (['8', '9'].includes(firstDigit)) {
-      // Sul (PR, SC, RS)
-      pacPrice = 35.9;
-      pacDays = 9;
-      sedexPrice = 64.0;
-      sedexDays = 4;
+    const cartList = Array.isArray(cart) && cart.length > 0 ? cart : (Array.isArray(items) ? items : []);
+    const hasProntaEntrega = cartList.length === 0 || cartList.some((i) => !i.toOrder);
+    const hasSobEncomenda = cartList.some((i) => i.toOrder === true);
+
+    const fretePronta = calcularTarifaPorTrecho(cepOrigemPronta, postalCode);
+    const freteEncomenda = calcularTarifaPorTrecho(cepOrigemEncomenda, postalCode);
+
+    if (hasProntaEntrega && hasSobEncomenda) {
+      // 📦 CARRINHO MISTO (Split de Remessa: 2 pacotes independentes)
+      const pacTotal = Math.round((fretePronta.pacPrice + freteEncomenda.pacPrice) * 100) / 100;
+      const sedexTotal = Math.round((fretePronta.sedexPrice + freteEncomenda.sedexPrice) * 100) / 100;
+      const pacPrazoEncomenda = freteEncomenda.pacDays + diasProducao;
+      const sedexPrazoEncomenda = freteEncomenda.sedexDays + diasProducao;
+
+      return res.status(200).json([
+        {
+          name: 'PAC - Envio em 2 Remessas',
+          price: pacTotal,
+          delivery_time: `${fretePronta.pacDays} e ${pacPrazoEncomenda}`,
+          prazoDetalhado: `Remessa 1 (Pronta Entrega): ${fretePronta.pacDays} dias úteis | Remessa 2 (Sob Encomenda): ${pacPrazoEncomenda} dias úteis`,
+          isSplit: true,
+          remessas: [
+            { tipo: 'Pronta Entrega', origem: 'Estoque Próprio', price: fretePronta.pacPrice, prazo: fretePronta.pacDays },
+            { tipo: 'Sob Encomenda', origem: 'Fornecedor Parceiro', price: freteEncomenda.pacPrice, prazo: pacPrazoEncomenda },
+          ],
+        },
+        {
+          name: 'SEDEX - Envio em 2 Remessas',
+          price: sedexTotal,
+          delivery_time: `${fretePronta.sedexDays} e ${sedexPrazoEncomenda}`,
+          prazoDetalhado: `Remessa 1 (Pronta Entrega): ${fretePronta.sedexDays} dias úteis | Remessa 2 (Sob Encomenda): ${sedexPrazoEncomenda} dias úteis`,
+          isSplit: true,
+          remessas: [
+            { tipo: 'Pronta Entrega', origem: 'Estoque Próprio', price: fretePronta.sedexPrice, prazo: fretePronta.sedexDays },
+            { tipo: 'Sob Encomenda', origem: 'Fornecedor Parceiro', price: freteEncomenda.sedexPrice, prazo: sedexPrazoEncomenda },
+          ],
+        },
+      ]);
+    } else if (hasSobEncomenda) {
+      // 📦 APENAS SOB ENCOMENDA
+      const pacPrazo = freteEncomenda.pacDays + diasProducao;
+      const sedexPrazo = freteEncomenda.sedexDays + diasProducao;
+
+      return res.status(200).json([
+        {
+          name: 'PAC - Correios (Sob Encomenda)',
+          price: freteEncomenda.pacPrice,
+          delivery_time: pacPrazo,
+          prazoDetalhado: `${pacPrazo} dias úteis (${diasProducao} dias de produção + ${freteEncomenda.pacDays} dias de envio)`,
+          isSplit: false,
+          tipoOrigem: 'Sob Encomenda',
+        },
+        {
+          name: 'SEDEX - Correios (Sob Encomenda)',
+          price: freteEncomenda.sedexPrice,
+          delivery_time: sedexPrazo,
+          prazoDetalhado: `${sedexPrazo} dias úteis (${diasProducao} dias de produção + ${freteEncomenda.sedexDays} dias de envio)`,
+          isSplit: false,
+          tipoOrigem: 'Sob Encomenda',
+        },
+      ]);
+    } else {
+      // 📦 APENAS PRONTA ENTREGA
+      return res.status(200).json([
+        {
+          name: 'PAC - Correios (Pronta Entrega)',
+          price: fretePronta.pacPrice,
+          delivery_time: fretePronta.pacDays,
+          prazoDetalhado: `${fretePronta.pacDays} dias úteis`,
+          isSplit: false,
+          tipoOrigem: 'Pronta Entrega',
+        },
+        {
+          name: 'SEDEX - Correios (Pronta Entrega)',
+          price: fretePronta.sedexPrice,
+          delivery_time: fretePronta.sedexDays,
+          prazoDetalhado: `${fretePronta.sedexDays} dias úteis`,
+          isSplit: false,
+          tipoOrigem: 'Pronta Entrega',
+        },
+      ]);
     }
-
-    res.status(200).json([
-      { name: 'PAC - Correios', price: pacPrice, delivery_time: pacDays },
-      { name: 'SEDEX - Correios', price: sedexPrice, delivery_time: sedexDays },
-    ]);
   } catch (error) {
     console.error('Erro no cálculo de frete:', error);
     res.status(500).json({ msg: 'Erro ao calcular frete' });

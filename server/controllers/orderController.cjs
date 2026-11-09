@@ -104,6 +104,7 @@ const createOrder = async (req, res) => {
         price: unitPrice,
         image: item.image || product.image || (product.images && product.images[0]) || '',
         isWholesale: orderType === 'wholesale',
+        toOrder: Boolean(product.toOrder),
         personalizacao: {
           nome: item.personalizacao?.nome ? String(item.personalizacao.nome).trim() : '',
           numero: item.personalizacao?.numero ? String(item.personalizacao.numero).trim() : '',
@@ -160,16 +161,32 @@ const createOrder = async (req, res) => {
       // Notificação assíncrona para Telegram (não bloqueia a resposta)
       setImmediate(async () => {
         try {
+          const hasPronta = validatedItems.some(i => !i.toOrder);
+          const hasEncomenda = validatedItems.some(i => i.toOrder);
+          let logisticaDesc = 'Pronta Entrega';
+          if (hasPronta && hasEncomenda) {
+            logisticaDesc = 'Remessa Dupla (Pronta Entrega + Sob Encomenda)';
+          } else if (hasEncomenda) {
+            logisticaDesc = 'Sob Encomenda (Fornecedor Parceiro)';
+          }
+
           const safeName = `${user.firstName || ''} ${user.lastName || ''}`.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
           const safePhone = String(user.phone || 'Não informado').replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
+          const safeLogistica = logisticaDesc.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
+          const safeFreteTipo = String(freteTipo || 'Padrão').replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
           const itemsSummary = validatedItems
-            .map(p => `- ${p.name.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&')} (${p.size}) x${p.quantity}`)
+            .map(p => {
+              const tagOrigem = p.toOrder ? 'Sob Encomenda' : 'Pronta Entrega';
+              return `- ${p.name.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&')} (${p.size}) [${tagOrigem}] x${p.quantity}`;
+            })
             .join('\n');
 
           const message =
             `📦 *Novo Pedido (${orderType === 'wholesale' ? 'ATACADO' : 'VAREJO'})!*\n` +
             `Cliente: ${safeName}\n` +
             `Telefone: ${safePhone}\n` +
+            `Logística: ${safeLogistica}\n` +
+            `Frete: R$ ${finalFreteValor.toFixed(2)} (${safeFreteTipo})\n` +
             `Total: R$ ${totalComFrete.toFixed(2)}\n` +
             `Forma de Pagamento: ${tipoPagamento} ${parcelas}\n` +
             `Produtos:\n${itemsSummary}`;

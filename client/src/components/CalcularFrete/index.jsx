@@ -9,11 +9,13 @@ import { Cadastro } from '../Cadastro';
 
 export default function CalcularFrete({ setFreteSelecionado, cart }) {
   const [cepDestino, setCepDestino] = useState('');
-  const todosSobEncomenda = cart.length > 0 && cart.every(item => item.toOrder === true);
+  const hasPronta = cart.length > 0 && cart.some(item => !item.toOrder);
+  const hasEncomenda = cart.length > 0 && cart.some(item => item.toOrder === true);
+  const isMisto = hasPronta && hasEncomenda;
+
   const [fretes, setFretes] = useState([]);
   const [loading, setLoading] = useState(false);
   const Navigate = useNavigate();
-//  const user = JSON.parse(localStorage.getItem('user'));
   const [freteSelecionadoIndex, setFreteSelecionadoIndex] = useState(null);
   const [showLoginPopup, setShowLoginPopup] = useState(false);
   const [showCadastroPopup, setShowCadastroPopup] = useState(false);
@@ -23,12 +25,11 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
   });
 
   useEffect(() => {
-    const userData = localStorage.getItem('user'); // <-- Pega o user do localStorage
+    const userData = localStorage.getItem('user');
     if (userData) {
       const user = JSON.parse(userData);
       if (user.postalCode) {
-        setCepDestino(user.postalCode.toString().padStart(8, '0')); 
-        // .toString().padStart(8, '0') garante que fique com 8 dígitos
+        setCepDestino(user.postalCode.toString().padStart(8, '0'));
       }
     }
   }, []);
@@ -40,128 +41,99 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
     setFreteSelecionado(null);
     setFreteSelecionadoIndex(null);
   }, [cart, cepDestino]);
-  
 
   const calcularPeso = () => {
     return cart.reduce((total, item) => {
-      const pesoPorItem = item.weight || 0.3; // Peso padrão de 0.3kg se não tiver definido
+      const pesoPorItem = item.weight || 0.3;
       return total + (pesoPorItem * (item.quantity || 1));
     }, 0);
   };
-  
+
   const calcularFrete = async () => {
-  if (!cart || cart.length === 0) {
-    setTimeout(() => {
-      toast.error('Seu carrinho está vazio. Adicione produtos antes de calcular o frete.');
-    }, 100);
-    return;
-  }
-
-   // 🔥 REGRA: TODOS OS PRODUTOS SOB ENCOMENDA
-if (todosSobEncomenda) {
-  const freteEncomenda = {
-    name: "Produção + Envio (Sob Encomenda)",
-    price: 0, // ou valor fixo se quiser
-    delivery_time: 30,
-  };
-
-  setFretes([freteEncomenda]);
-  setLoading(false);
-
-  setTimeout(() => {
-    toast.info("📦 Todos os produtos são sob encomenda. Prazo médio: 30 dias.");
-  }, 100);
-
-  return; // 🛑 MUITO IMPORTANTE: não continua o cálculo
-}
-  
-  if (!/^\d{8}$/.test(cepDestino)) {
-    setTimeout(() => {
-      toast.error('Por favor, insira um CEP válido (8 números).');
-    }, 100);
-    return;
-  }
-
-  const cartSnapshot = JSON.stringify(cart);
-  setLoading(true);
-  
-  try {
-    const cepOrigem = '49300-000';
-    const comprimento = '20';
-    const altura = '15';
-    const largura = '15';
-    const peso = calcularPeso();
-    
-    const cepFormatado = cepDestino.replace(/\D/g, '');
-
-    // Calcula opções de frete via API
-    const response = await fetch(`${API_URL}/calcular-frete`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        from: { postal_code: cepOrigem.replace(/\D/g, '') },
-        to: { postal_code: cepDestino.replace(/\D/g, '') },
-        package: {
-          height: Number(altura),
-          width: Number(largura),
-          length: Number(comprimento),
-          weight: Number(peso),
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error('Erro ao calcular frete');
-    }
-
-    const data = await response.json();
-
-    if (cartSnapshot !== JSON.stringify(cart)) {
+    if (!cart || cart.length === 0) {
       setTimeout(() => {
-        toast.error('Carrinho alterado durante o cálculo. Recalcule o frete.');
+        toast.error('Seu carrinho está vazio. Adicione produtos antes de calcular o frete.');
       }, 100);
       return;
     }
 
-    const pac = data.find(f => f.name.includes('PAC'));
-    const sedex = data.find(f => f.name.includes('SEDEX'));
-    const opcoesFrete = [pac, sedex].filter(Boolean);
+    if (!/^\d{8}$/.test(cepDestino)) {
+      setTimeout(() => {
+        toast.error('Por favor, insira um CEP válido (8 números).');
+      }, 100);
+      return;
+    }
 
-    setFretes(opcoesFrete);
-    setTimeout(() => {
-      toast.success('Fretes calculados com sucesso!');
-    }, 100);
+    const cartSnapshot = JSON.stringify(cart);
+    setLoading(true);
 
-  } catch (error) {
-    console.error('Erro ao calcular frete:', error);
-    setTimeout(() => {
-      toast.error('Erro ao calcular o frete. Tente novamente.');
-    }, 100);
-  } finally {
-    setLoading(false);
-  }
-};
-  
-  const selecionarFrete = (frete) => {  
-    if (frete && frete.name && (frete.price != null) && frete.delivery_time !== undefined)
-      {
+    try {
+      const response = await fetch(`${API_URL}/calcular-frete`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          to: { postal_code: cepDestino.replace(/\D/g, '') },
+          cart: cart.map(item => ({
+            _id: item._id,
+            toOrder: Boolean(item.toOrder),
+            quantity: item.quantity || 1,
+          })),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Erro ao calcular frete');
+      }
+
+      const data = await response.json();
+
+      if (cartSnapshot !== JSON.stringify(cart)) {
+        setTimeout(() => {
+          toast.error('Carrinho alterado durante o cálculo. Recalcule o frete.');
+        }, 100);
+        return;
+      }
+
+      const pac = data.find(f => f.name.includes('PAC'));
+      const sedex = data.find(f => f.name.includes('SEDEX'));
+      const opcoesFrete = [pac, sedex].filter(Boolean);
+
+      setFretes(opcoesFrete);
+      setTimeout(() => {
+        toast.success(isMisto ? 'Fretes calculados para 2 remessas!' : 'Fretes calculados com sucesso!');
+      }, 100);
+
+    } catch (error) {
+      console.error('Erro ao calcular frete:', error);
+      setTimeout(() => {
+        toast.error('Erro ao calcular o frete. Tente novamente.');
+      }, 100);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selecionarFrete = (frete) => {
+    if (frete && frete.name && frete.price != null && frete.delivery_time !== undefined) {
       const freteAdaptado = {
         tipo: frete.name,
         price: frete.price,
         PrazoEntrega: frete.delivery_time,
+        prazoDetalhado: frete.prazoDetalhado || `${frete.delivery_time} dias`,
+        isSplit: Boolean(frete.isSplit),
+        remessas: frete.remessas || null,
       };
-  
+
       setFreteSelecionado(freteAdaptado);
       setTimeout(() => {
         toast.success(`Frete ${freteAdaptado.tipo} selecionado!`);
       }, 100);
-      
     } else {
       console.error('Tentou selecionar um frete inválido:', frete);
       setTimeout(() => {
-      toast.error('Erro ao selecionar frete. Tente novamente.');
-    }, 100);
-    }    
+        toast.error('Erro ao selecionar frete. Tente novamente.');
+      }, 100);
+    }
   };
   
 
@@ -234,57 +206,73 @@ if (todosSobEncomenda) {
           <strong> - </strong> {userState?.state || '-'}</p>
       </div>
     </div>
-      <div className="mt-6">
-        {fretes.map((frete, index) => {
-          const valorDisponivel = frete.price !== undefined && frete.price !== null;
-          const isSelectable = valorDisponivel && !loading; // 🔥 Adicionado: só pode clicar se loading = false
-          return (
-            <div key={index} className="frete-card" onClick={() => {
-              if (isSelectable) { // Só permite clicar se o valor estiver disponível
-                selecionarFrete(frete);
-                setFreteSelecionadoIndex(index);
-              }
-            }}  style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              cursor: isSelectable ? 'pointer' : 'not-allowed', // 🔥 Altera o cursor
-              opacity: isSelectable ? 1 : 0.6, // 🔥 Deixa visualmente desativado
-              marginBottom: '10px' 
-            }}
-          >
-            {/* Bolinha */}
-          <div style={{
-            width: '20px',
-            height: '20px',
-            borderRadius: '50%',
-            border: '2px solid #333',
-            marginRight: '10px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: freteSelecionadoIndex === index ? '#cfddd3' : 'transparent'
-          }}>
-          </div>
 
-          {/* Texto do frete */}
+      {isMisto && (
+        <div className="frete-split-banner">
+          <span className="split-icon">📦</span>
           <div>
-            <h3>{frete.name}</h3>
-            <p>Valor: {valorDisponivel
-              ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
-              : 'Valor indisponível'}
-            </p>
-            <p>
-              Prazo: {frete.delivery_time} dias
-              {todosSobEncomenda && (
-                <span style={{ color: "#ffc107", marginLeft: 6 }}>
-                  (produção + envio)
-                </span>
-              )}
-            </p>
+            <strong>Envio em 2 Remessas Separadas</strong>
+            <p>Seu pedido contém itens de pronta entrega e sob encomenda. Os valores e prazos abaixo cobrem ambos os despachos.</p>
           </div>
         </div>
-      );
-    })}
+      )}
+
+      <div className="frete-options-list">
+        {fretes.map((frete, index) => {
+          const valorDisponivel = frete.price !== undefined && frete.price !== null;
+          const isSelectable = valorDisponivel && !loading;
+          const isSelected = freteSelecionadoIndex === index;
+
+          return (
+            <div
+              key={index}
+              className={`frete-card ${isSelected ? 'selected' : ''}`}
+              onClick={() => {
+                if (isSelectable) {
+                  selecionarFrete(frete);
+                  setFreteSelecionadoIndex(index);
+                }
+              }}
+              style={{
+                cursor: isSelectable ? 'pointer' : 'not-allowed',
+                opacity: isSelectable ? 1 : 0.6,
+              }}
+            >
+              {/* Indicador de Seleção */}
+              <div className={`frete-radio-circle ${isSelected ? 'active' : ''}`} />
+
+              {/* Informações da Opção de Frete */}
+              <div className="frete-info-body">
+                <div className="frete-header-row">
+                  <h3 className="frete-title">{frete.name}</h3>
+                  <span className="frete-price">
+                    {valorDisponivel
+                      ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
+                      : 'Indisponível'}
+                  </span>
+                </div>
+
+                <p className="frete-prazo">
+                  {frete.prazoDetalhado || `Prazo: ${frete.delivery_time} dias`}
+                </p>
+
+                {/* Detalhamento das Remessas quando Misto */}
+                {frete.isSplit && frete.remessas && (
+                  <div className="frete-remessas-container">
+                    {frete.remessas.map((rem, rIdx) => (
+                      <div key={rIdx} className="remessa-chip">
+                        <span className="remessa-badge">{rem.tipo}</span>
+                        <span className="remessa-desc">
+                          R$ {rem.price.toFixed(2).replace('.', ',')} · ~{rem.prazo} dias
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
