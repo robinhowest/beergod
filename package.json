@@ -4,6 +4,7 @@
   "private": true,
   "description": "BeerGod E-Commerce - Frontend & API Monorepo",
   "scripts": {
+    "postinstall": "npm --prefix server install",
     "build": "npm --prefix client install && npm --prefix client run build",
     "dev": "npm --prefix client run dev",
     "start": "npm --prefix server start",
@@ -13,4 +14,3 @@
     "server:start": "npm --prefix server start"
   }
 }
-

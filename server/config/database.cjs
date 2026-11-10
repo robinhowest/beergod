@@ -2,10 +2,16 @@ const mongoose = require('mongoose');
 
 const connectDB = async () => {
   try {
-    const uri = process.env.MONGO_URI;
+    const dbUser = process.env.DB_USER;
+    const dbPass = process.env.DB_PASS;
+    const uri =
+      process.env.MONGO_URI ||
+      (dbUser && dbPass
+        ? `mongodb+srv://${dbUser}:${dbPass}@cluster0.fdtwo.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`
+        : null);
 
     if (!uri) {
-      throw new Error('MONGO_URI não encontrada no arquivo .env');
+      throw new Error('MONGO_URI (ou DB_USER/DB_PASS) não encontrada nas variáveis de ambiente');
     }
 
     await mongoose.connect(uri, {
