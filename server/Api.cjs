@@ -15,8 +15,18 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middlewares
-app.use(cors());
+app.use(cors({
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+}));
 app.use(express.json({ limit: '10mb' }));
+
+// Health Check / Rota Raiz
+app.get('/', (req, res) => {
+  res.status(200).json({ status: 'online', name: 'BeerGod API', timestamp: new Date().toISOString() });
+});
 
 // Conexão com MongoDB
 connectDB();
