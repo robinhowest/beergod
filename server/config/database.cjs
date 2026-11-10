@@ -21,7 +21,8 @@ const connectDB = async () => {
     console.log('📦 Conectado ao MongoDB com sucesso!');
   } catch (error) {
     console.error('❌ Erro ao conectar ao MongoDB:', error.message);
-    process.exit(1);
+    console.error('🔄 Tentando reconectar ao MongoDB em 15 segundos... (Verifique o IP Whitelist no MongoDB Atlas -> Network Access -> 0.0.0.0/0)');
+    setTimeout(connectDB, 15000);
   }
 };
 
