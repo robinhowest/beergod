@@ -651,21 +651,6 @@ export const Product = (product) => {
                   <h2 style={{ color: 'green' }} >
                     <strong>R$ {(product.promotion).toFixed(2)}</strong>
                   </h2>
-                  {/*
-                  <p className="installments">
-                    Em até 12x de {new Intl.NumberFormat('pt-BR', {
-                      style: 'currency',
-                      currency: 'BRL'
-                    }).format(product.promotion / 12)}
-                  </p>
-                  <p className="pix-discount">
-                    ou {new Intl.NumberFormat('pt-BR', {
-                      style: 'currency',
-                      currency: 'BRL'
-                    }).format(product.promotion * 0.9)} no Pix
-                  </p>
-                  */}
-                  
                 </div>  
                 {personalizando === product._id ? (
                   <div className="personalizar-form">
@@ -684,7 +669,7 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
-                    <span style={{color:"yellow"}}>+R$30,00</span>
+                    <span style={{color:"yellow"}}>+R$40,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -874,7 +859,7 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
-                    <span style={{color:"yellow"}}>+R$30,00</span>
+                    <span style={{color:"yellow"}}>+R$40,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -1046,7 +1031,7 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
-                    <span style={{color:"yellow"}}>+R$30,00</span>
+                    <span style={{color:"yellow"}}>+R$40,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -1218,7 +1203,7 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
-                    <span style={{color:"yellow"}}>+R$30,00</span>
+                    <span style={{color:"yellow"}}>+R$40,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -1393,7 +1378,7 @@ export const Product = (product) => {
                       style={{ display: "block", marginBottom: "10px" }}
                     />
 
-                    <span style={{color:"yellow"}}>+R$30,00</span>
+                    <span style={{color:"yellow"}}>+R$40,00</span>
 
                     <div className="botao-personalizar">
                       <button onClick={handleConfirmar}>Confirmar</button>
@@ -1546,7 +1531,7 @@ export const Product = (product) => {
                     style={{ display: "block", marginBottom: "10px" }}
                   />
 
-                  <span style={{color:"yellow"}}>+R$30,00</span>
+                  <span style={{color:"yellow"}}>+R$40,00</span>
 
                   <div className="botao-personalizar">
                     <button onClick={handleConfirmar}>Confirmar</button>

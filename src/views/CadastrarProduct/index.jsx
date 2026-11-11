@@ -6,6 +6,7 @@ import { Carousel } from '../../components/Carousel/Carousel';
 
 
 export function CadastrarProduct() {
+  const [searchProduct, setSearchProduct] = useState('');
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
@@ -364,6 +365,11 @@ export function CadastrarProduct() {
     setImageFiles(prev => prev.filter((_, i) => i !== index));
   };
 
+  const filteredProducts = products.filter((product) =>
+    product.name
+      ?.toLowerCase()
+      .includes(searchProduct.toLowerCase().trim())
+  );
 
   return (
         <div className="container-cadastrar">
@@ -617,8 +623,18 @@ export function CadastrarProduct() {
       )}
 
       {activeTab === 'cadastrados' && (
-        <div className="product-list">
-          {products.map(product => (
+        <div>
+          <div className="search-product">
+            <input
+              type="text"
+              placeholder="🔍 Pesquisar produto pelo nome..."
+              value={searchProduct}
+              onChange={(e) => setSearchProduct(e.target.value)}
+            />
+          </div>
+
+          <div className="product-list">
+          {filteredProducts.map(product => (
             <div className="product-card" key={product._id}>
               <div className="carousel-container">
                 {product.images?.length > 0  
@@ -653,6 +669,10 @@ export function CadastrarProduct() {
               </div>
             </div>
           ))}
+          {filteredProducts.length === 0 && (
+            <p>Nenhum produto encontrado.</p>
+          )}
+        </div>  
         </div>
       )}
 
