@@ -295,19 +295,6 @@ export const Cart = () => {
     return cart.some(item => item.toOrder === true);
   }, [cart]);
 
-  useEffect(() => {
-    const alreadyWarned = sessionStorage.getItem("toOrderWarned");
-
-    if (hasToOrderProducts && !alreadyWarned) {
-      toast.info(
-        "⚠️ Existem produtos sob encomenda no carrinho. Prazo médio: 30 dias.",
-        { autoClose: 6000 }
-      );
-
-      sessionStorage.setItem("toOrderWarned", "true");
-    }
-  }, [hasToOrderProducts]);
-
   return (
     <div>
       <h1 className="titledefalt">Carrinho</h1>
@@ -318,11 +305,10 @@ export const Cart = () => {
           {hasToOrderProducts && (
             <div className="to-order-warning">
               <p>
-                ⚠️ Existem produtos no carrinho que são
-                <strong> sob encomenda</strong>.
+                📦 Este pedido inclui itens do estoque de
+                <strong> Campinas/SP</strong>.
                 <br />
-                O prazo de entrega é em média
-                <strong> 30 dias</strong>.
+                O valor e o prazo real de envio são calculados abaixo para o seu CEP.
               </p>
             </div>
           )}
@@ -476,13 +462,16 @@ export const Cart = () => {
 
                       {item.toOrder ? (
                         <small className="delivery-tag encomenda">
-                          Sob encomenda · prazo médio 30 dias
+                          Estoque Campinas/SP ·{" "}
+                          {freteSelecionado?.PrazoEntrega
+                            ? `Envio em ${freteSelecionado.PrazoEntrega} dias úteis`
+                            : "Calcule o frete para ver o prazo"}
                         </small>
                       ) : (
                         <small className="delivery-tag pronta">
-                          Pronta entrega •{" "}
+                          Pronta entrega (Tobias Barreto/SE) ·{" "}
                           {freteSelecionado?.PrazoEntrega
-                            ? `Envio em até ${freteSelecionado.PrazoEntrega} dias`
+                            ? `Envio em até ${freteSelecionado.PrazoEntrega} dias úteis`
                             : "Calcule o frete para ver o prazo"}
                         </small>
                       )}

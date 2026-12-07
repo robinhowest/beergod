@@ -142,23 +142,15 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
       <h2>Frete</h2>
       <input
         type="text"
-        placeholder={cepDestino ? '' : "Necessario Login para calcular frete"}
+        placeholder="Digite seu CEP (ex: 49300000)"
         value={cepDestino}
         onChange={(e) => setCepDestino(e.target.value.replace(/\D/g, ''))}
         className="frete-input"
         maxLength={8}
-        disabled
+        aria-label="CEP de destino"
       />
-{/*
-      <button
-        onClick={calcularFrete}
-        className="frete-button"
-        disabled={loading || cepDestino.length !== 8}
-      >
-        {loading ? 'Calculando...' : 'Calcular Frete'}
-      </button>
-*/}      
-      <div style={{ marginTop: '20px' }}>
+
+      <div style={{ marginTop: '12px' }}>
       <button
         className="frete-button"
         onClick={() => {
@@ -169,7 +161,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
           }
         }}
       >
-        Alterar Endereço
+        {userState ? 'Alterar Endereço' : 'Fazer Login / Usar Meu Endereço'}
       </button>
       {showLoginPopup && (
         <Login
@@ -212,7 +204,7 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
           <span className="split-icon">📦</span>
           <div>
             <strong>Envio em 2 Remessas Separadas</strong>
-            <p>Seu pedido contém itens de pronta entrega e sob encomenda. Os valores e prazos abaixo cobrem ambos os despachos.</p>
+            <p>Seu pedido contém itens de Tobias Barreto/SE (Pronta Entrega) e de Campinas/SP. Os valores e prazos abaixo cobrem ambos os envios.</p>
           </div>
         </div>
       )}
