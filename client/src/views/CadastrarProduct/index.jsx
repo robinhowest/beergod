@@ -514,7 +514,7 @@ export function CadastrarProduct() {
           onClick={() => setActiveTab('ruby')}
         >
           <FiRefreshCw size={16} />
-          <span>Estoque Ruby Brasil ({rubyProductsCount})</span>
+          <span>Estoque CD Campinas ({rubyProductsCount})</span>
         </button>
         <button
           type="button"
@@ -858,7 +858,7 @@ export function CadastrarProduct() {
                 className={`source-filter-pill ${sourceFilter === 'ruby_brasil' ? 'active' : ''}`}
                 onClick={() => setSourceFilter('ruby_brasil')}
               >
-                Ruby Brasil ({rubyProductsCount})
+                CD Campinas ({rubyProductsCount})
               </button>
             </div>
           </div>
@@ -892,7 +892,7 @@ export function CadastrarProduct() {
                         <h3>{product.name}</h3>
                         <div className="product-origin-badges">
                           <span className={`origin-pill ${isRuby ? 'origin-ruby' : 'origin-local'}`}>
-                            {isRuby ? 'Ruby Brasil · Campinas/SP' : 'Estoque Local'}
+                            {isRuby ? 'CD Campinas/SP' : 'Estoque Local'}
                           </span>
                           {product.shirtType && (
                             <span className="origin-pill origin-meta">{product.shirtType}</span>
@@ -928,7 +928,7 @@ export function CadastrarProduct() {
                       )}
                       {isRuby && product.costPrice > 0 && (
                         <span className="ruby-cost-note">
-                          Custo Ruby: R$ {Number(product.costPrice).toFixed(2)}
+                          Custo CD: R$ {Number(product.costPrice).toFixed(2)}
                         </span>
                       )}
                     </div>

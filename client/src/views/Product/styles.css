@@ -862,3 +862,23 @@
   border-color: var(--border-strong);
   color: var(--text-primary);
 }
+
+.product-card-link {
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.product-card-link:hover .product-thumbnail {
+  transform: scale(1.03);
+}
+
+.product-title-link {
+  display: block;
+  color: inherit;
+  transition: color 0.15s ease;
+}
+
+.product-title-link:hover h2 {
+  color: var(--accent);
+}

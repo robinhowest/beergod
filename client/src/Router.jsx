@@ -1,6 +1,7 @@
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { Product } from "./views/Product";
+import { ProductDetail } from "./views/ProductDetail";
 import { Cadastro } from "./components/Cadastro";
 import { Login } from "./components/Login";
 import { DefaltLayout } from "./layout/DefaltLayout";
@@ -23,6 +24,7 @@ export function Router() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/carrinho" element={<Cart />} />
       <Route path="/produto" element={<Product />} />
+      <Route path="/produto/:id" element={<ProductDetail />} />
 
       {/* Rotas protegidas para usuários autenticados */}
       <Route

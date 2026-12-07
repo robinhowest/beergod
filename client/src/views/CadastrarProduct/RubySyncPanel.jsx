@@ -110,7 +110,7 @@ export function RubySyncPanel({ onSyncComplete }) {
         body: JSON.stringify(buildPayload()),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.msg || 'Erro ao consultar catálogo da Ruby Brasil');
+      if (!res.ok) throw new Error(data.msg || 'Erro ao consultar catálogo do CD Campinas');
       setPreviewData(data);
     } catch (err) {
       setErrorMsg(err.message);
@@ -146,7 +146,7 @@ export function RubySyncPanel({ onSyncComplete }) {
 
   const handleClearMirror = async () => {
     const confirmed = window.confirm(
-      'Remover todos os produtos espelhados da Ruby Brasil?\n\nOs produtos locais do BeerGod NÃO serão afetados.'
+      'Remover todos os produtos espelhados do CD Campinas/SP?\n\nOs produtos locais do BeerGod NÃO serão afetados.'
     );
     if (!confirmed) return;
 
@@ -174,9 +174,9 @@ export function RubySyncPanel({ onSyncComplete }) {
     <div className="admin-panel-card ruby-sync-panel">
       <div className="panel-card-header">
         <div>
-          <h2>Espelhamento de Estoque · Ruby Brasil</h2>
+          <h2>Sincronização de Estoque · CD Campinas/SP</h2>
           <p className="ruby-sync-subtitle">
-            Sincroniza o catálogo de atacado da Ruby Brasil (Campinas/SP · CEP 13054-971) para a vitrine varejo da BeerGod como Sob Encomenda, sem alterar o estoque local.
+            Espelha automaticamente o estoque do Centro de Distribuição em Campinas/SP (CEP 13054-971) para a vitrine da BeerGod, sem alterar o estoque local de Tobias Barreto/SE.
           </p>
         </div>
       </div>
@@ -200,7 +200,7 @@ export function RubySyncPanel({ onSyncComplete }) {
             <FiDatabase size={16} color="var(--accent)" />
           </div>
           <div>
-            <span className="ruby-kpi-label">Espelhados Ruby Brasil</span>
+            <span className="ruby-kpi-label">Espelhados CD Campinas</span>
             <strong className="ruby-kpi-value">
               {loadingStatus ? '...' : status?.totalRuby ?? 0}
             </strong>
@@ -256,8 +256,8 @@ export function RubySyncPanel({ onSyncComplete }) {
         <div className="form-group">
           <label>Regra de Margem (Varejo BeerGod)</label>
           <select value={markupType} onChange={(e) => setMarkupType(e.target.value)}>
-            <option value="fixed">Valor Fixo sobre custo Ruby (+ R$)</option>
-            <option value="percent">Percentual sobre custo Ruby (+ %)</option>
+            <option value="fixed">Valor Fixo sobre custo base (+ R$)</option>
+            <option value="percent">Percentual sobre custo base (+ %)</option>
           </select>
         </div>
 
@@ -275,7 +275,7 @@ export function RubySyncPanel({ onSyncComplete }) {
 
       {/* Tipos de Camisa */}
       <div className="ruby-types-section">
-        <label className="section-subtitle">Versões da Ruby Brasil para espelhar</label>
+        <label className="section-subtitle">Versões para espelhar do CD Campinas</label>
         <div className="category-chips-row">
           {SHIRT_TYPES.map((type) => {
             const active = selectedTypes.includes(type.key);
@@ -341,7 +341,7 @@ export function RubySyncPanel({ onSyncComplete }) {
           disabled={busyAction !== null}
         >
           <FiEye size={15} />
-          <span>{busyAction === 'preview' ? 'Consultando Ruby Brasil...' : 'Pré-visualizar Catálogo'}</span>
+          <span>{busyAction === 'preview' ? 'Consultando CD Campinas...' : 'Pré-visualizar Catálogo'}</span>
         </button>
 
         <button
@@ -362,7 +362,7 @@ export function RubySyncPanel({ onSyncComplete }) {
             disabled={busyAction !== null}
           >
             <FiTrash2 size={14} />
-            <span>{busyAction === 'clear' ? 'Removendo...' : 'Limpar Espelho Ruby'}</span>
+            <span>{busyAction === 'clear' ? 'Removendo...' : 'Limpar Espelho CD'}</span>
           </button>
         )}
       </div>
@@ -386,7 +386,7 @@ export function RubySyncPanel({ onSyncComplete }) {
                 <tr>
                   <th>Produto</th>
                   <th>Versão / Liga</th>
-                  <th>Custo Ruby</th>
+                  <th>Custo Base</th>
                   <th>Venda BeerGod</th>
                   <th>Tamanhos em Estoque</th>
                 </tr>
