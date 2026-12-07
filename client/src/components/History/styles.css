@@ -1,135 +1,124 @@
+/* =========================================================================
+   BEERGOD - HISTÓRICO / CONFIRMAÇÃO DE PEDIDO
+   ========================================================================= */
 .history-container {
-  max-width: 1000px;
-  margin: auto;
-  padding: 2rem;
-  background: #121212;
-  border-radius: 12px;
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
-  margin-top: 80px;
+  max-width: 960px;
+  margin: 100px auto 80px;
+  padding: 28px 24px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
 }
 
 .history-title {
-  text-align: center;
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  color: #e0e0e0;
+  text-align: left;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 12px;
+  color: var(--text-primary);
 }
 
 .history-sub {
-  margin: 0.5rem 0;
-  font-size: 1rem;
-  color: #aaa;
+  margin: 6px 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.history-sub strong {
+  color: var(--text-primary);
 }
 
 .history-section-title {
-  margin-top: 2rem;
-  font-size: 1.5rem;
-  border-bottom: 2px solid #2c2c2c;
-  padding-bottom: 0.5rem;
-  color: #e0e0e0;
+  margin-top: 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 10px;
+  color: var(--text-primary);
 }
 
 .items-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
 }
 
 .item-card {
-  flex: 1 1 250px;
-  background: #1e1e1e;
+  background-color: var(--bg-canvas);
   border-radius: 10px;
   overflow: hidden;
   display: flex;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid #2c2c2c;
-  transition: transform 0.3s ease;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  transition: border-color 0.16s ease;
 }
 
 .item-card:hover {
-  transform: scale(1.03);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  border-color: var(--border-medium);
 }
 
 .item-image {
-  width: 100px;
-  height: 100px;
+  width: 82px;
+  height: 82px;
   object-fit: cover;
   border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  flex-shrink: 0;
 }
 
 .item-info h3 {
-  margin: 0;
-  font-size: 1.1rem;
-  color: #e0e0e0;
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
 }
 
 .history-container h2 {
-  color: #aaa;
+  color: var(--text-secondary);
   text-align: center;
+  font-size: 1.05rem;
 }
+
 .item-info p {
-  margin: 0.2rem 0;
-  color: #aaa;
+  margin: 3px 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
 }
 
 .history-total {
-  margin-top: 2rem;
-  font-size: 1.3rem;
-  font-weight: bold;
-  color: #aaa;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--emerald);
+  font-variant-numeric: tabular-nums;
 }
 
 .history-empty {
   text-align: center;
-  font-size: 1.5rem;
-  color: #ff4c4c;
-  font-weight: bold;
-}
-
-.history-sub strong {
-  color: #ffff;
+  font-size: 1.05rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  padding: 40px 0;
 }
 
 .history-container button {
-  background-color: #2196f3;
-  color: #fff;
+  margin-top: 18px;
+  background-color: var(--accent);
+  color: #080a0f;
   border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 800;
   cursor: pointer;
-  font-size: 1rem;
-  margin-top: 1rem;
-  transition: background-color 0.3s;
+  transition: background-color 0.16s var(--ease-tactile);
 }
 
 .history-container button:hover {
-  background-color: #1976d2;
-}
-
-@media (max-width: 768px) {
-  .items-grid {
-    flex-direction: column;
-  }
-
-  .item-card {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .item-image {
-    width: 80px;
-    height: 80px;
-  }
-
-  .history-total {
-    text-align: center;
-  }
-
-  .history-container button {
-    width: 100%;
-  }
+  background-color: var(--accent-hover);
 }

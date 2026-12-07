@@ -296,7 +296,7 @@ export const Cart = () => {
   }, [cart]);
 
   return (
-    <div>
+    <div className="cart-page">
       <h1 className="titledefalt">Carrinho</h1>
 
       <div className="content">
@@ -428,11 +428,7 @@ export const Cart = () => {
           <table>
             <thead>
               <tr>
-                <th style={{
-                  fontFamily: "Times New Roman, Times, serif"
-                }}>
-                  Produtos
-                </th>
+                <th>Produtos no Carrinho</th>
               </tr>
             </thead>
 
@@ -497,7 +493,7 @@ export const Cart = () => {
                             Personalização:
                             <br />
 
-                            <strong style={{ color: "#ffcc00e0" }}>
+                            <strong style={{ color: "var(--accent)" }}>
                               {item.personalizacao.nome}{" "}
                               {item.personalizacao.numero}
                               <br />

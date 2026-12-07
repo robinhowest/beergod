@@ -5,7 +5,7 @@
 /* Layout Principal do Catálogo */
 .catalog-wrapper {
   padding-top: 84px;
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -16,11 +16,11 @@
   justify-content: center;
   flex-wrap: wrap;
   gap: 1.5rem;
-  padding: 8px 16px;
-  margin: 0 1rem 12px;
-  background-color: rgba(18, 18, 21, 0.5);
+  padding: 9px 18px;
+  margin: 0 1rem 16px;
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  border-radius: 9999px;
+  border-radius: 10px;
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
@@ -103,13 +103,20 @@
 /* Seletor de Categorias / Abas */
 .menu-opcoes-wrapper {
   position: sticky;
-  top: 70px;
+  top: 68px;
   z-index: 40;
-  background-color: rgba(9, 9, 11, 0.85);
+  background-color: rgba(8, 10, 15, 0.9);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-subtle);
-  padding: 12px 1rem;
+  padding: 10px 1rem;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 768px) {
+  .menu-opcoes-wrapper {
+    top: 60px;
+  }
 }
 
 .menu-opcoes {
@@ -662,8 +669,7 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 16px;
-  margin: 0 auto 20px;
-  max-width: 1280px;
+  margin: 0 1rem 20px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
   border-radius: 12px;
@@ -788,8 +794,9 @@
    BARRA DE PESQUISA NA PÁGINA INICIAL
    ========================================================================= */
 .home-search-section {
-  max-width: 1280px;
-  margin: 0 auto 16px;
+  max-width: 1200px;
+  margin: 0 auto 14px;
+  padding: 0 1rem;
 }
 
 .home-search-box {
