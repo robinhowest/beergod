@@ -2,6 +2,9 @@ const mongoose = require('mongoose');
 const Product = require('../models/Product.cjs');
 const rubySyncService = require('../services/rubySyncService.cjs');
 
+// Campos internos de integração que nunca devem vazar para a vitrine pública
+const PUBLIC_EXCLUDE_FIELDS = '-source -externalId -externalSlug -externalUrl -costPrice -lastSyncedAt';
+
 // Listar todos os produtos (com filtro opcional para atacado, origem, liga, tipo e admin)
 const getAllProducts = async (req, res) => {
   try {
@@ -32,7 +35,12 @@ const getAllProducts = async (req, res) => {
       query.shirtType = String(shirtType).toUpperCase();
     }
 
-    const products = await Product.find(query).sort({ createdAt: -1 });
+    let dbQuery = Product.find(query).sort({ createdAt: -1 });
+    if (all !== 'true') {
+      dbQuery = dbQuery.select(PUBLIC_EXCLUDE_FIELDS);
+    }
+
+    const products = await dbQuery;
     res.status(200).json(products);
   } catch (err) {
     console.error('Erro ao buscar produtos:', err);
@@ -49,15 +57,15 @@ const getProductById = async (req, res) => {
   }
 
   try {
-    const product = await Product.findById(id).lean();
+    const product = await Product.findById(id).select(PUBLIC_EXCLUDE_FIELDS).lean();
 
     if (!product) {
       return res.status(404).json({ msg: 'Produto não encontrado' });
     }
 
-    const fullImages = product.images?.includes(product.image)
-      ? product.images
-      : [product.image, ...(product.images || [])];
+    const fullImages = Array.from(
+      new Set([product.image, ...(product.images || [])].filter(Boolean))
+    );
 
     res.status(200).json({
       ...product,
@@ -75,7 +83,9 @@ const getPromotionalProducts = async (req, res) => {
     const promotionalProducts = await Product.find({
       promotion: { $ne: null, $gt: 0 },
       active: true,
-    }).sort({ createdAt: -1 });
+    })
+      .select(PUBLIC_EXCLUDE_FIELDS)
+      .sort({ createdAt: -1 });
     res.status(200).json(promotionalProducts);
   } catch (err) {
     console.error('Erro ao buscar promoções:', err);
@@ -86,7 +96,9 @@ const getPromotionalProducts = async (req, res) => {
 // Produtos de lançamento
 const getNewProducts = async (req, res) => {
   try {
-    const newProducts = await Product.find({ launch: true, active: true }).sort({ createdAt: -1 });
+    const newProducts = await Product.find({ launch: true, active: true })
+      .select(PUBLIC_EXCLUDE_FIELDS)
+      .sort({ createdAt: -1 });
     res.status(200).json(newProducts);
   } catch (err) {
     console.error('Erro ao buscar lançamentos:', err);
@@ -97,7 +109,9 @@ const getNewProducts = async (req, res) => {
 // Produtos de seleção
 const getSelectionProducts = async (req, res) => {
   try {
-    const selectionProducts = await Product.find({ selection: true, active: true }).sort({ createdAt: -1 });
+    const selectionProducts = await Product.find({ selection: true, active: true })
+      .select(PUBLIC_EXCLUDE_FIELDS)
+      .sort({ createdAt: -1 });
     res.status(200).json(selectionProducts);
   } catch (err) {
     console.error('Erro ao buscar seleção:', err);
@@ -108,7 +122,9 @@ const getSelectionProducts = async (req, res) => {
 // Produtos sob encomenda
 const getCustomOrderProducts = async (req, res) => {
   try {
-    const customProducts = await Product.find({ toOrder: true, active: true }).sort({ createdAt: -1 });
+    const customProducts = await Product.find({ toOrder: true, active: true })
+      .select(PUBLIC_EXCLUDE_FIELDS)
+      .sort({ createdAt: -1 });
     res.status(200).json(customProducts);
   } catch (err) {
     console.error('Erro ao buscar encomendas:', err);

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', {
@@ -9,7 +10,7 @@ const formatCurrency = (value) =>
 const KIDS_SIZES = ['16', '18', '20', '22', '24', '26', '28'];
 const BOOT_SIZES = ['36', '37', '38', '39', '40', '41', '42', '43'];
 const DEFAULT_SHIRT_SIZES = ['P', 'M', 'G', 'GG', '1GG', '2GG', '3GG', '4GG'];
-const RUBY_SHIRT_SIZES = ['P', 'M', 'G', 'GG', 'XG', '3GG', '4GG'];
+const EXTENDED_SHIRT_SIZES = ['P', 'M', 'G', 'GG', 'XG', '3GG', '4GG'];
 
 function resolveProductSizes(product) {
   if (product.category?.chuteiras || product.category === 'chuteiras') {
@@ -22,8 +23,8 @@ function resolveProductSizes(product) {
   if (hasKidsStock) {
     return KIDS_SIZES;
   }
-  if (product.source === 'ruby_brasil' || stockKeys.includes('XG')) {
-    return RUBY_SHIRT_SIZES;
+  if (stockKeys.includes('XG')) {
+    return EXTENDED_SHIRT_SIZES;
   }
   return DEFAULT_SHIRT_SIZES;
 }
@@ -76,14 +77,18 @@ export const ProductCard = ({
 
   return (
     <article className="container-div">
-      <img
-        src={product?.images?.[0] || product?.image || '/default.jpg'}
-        alt={product.name}
-        onClick={() => onImageClick && onImageClick(product)}
-        className="product-thumbnail"
-        style={{ cursor: 'pointer' }}
-        loading="lazy"
-      />
+      <Link
+        to={`/produto/${product._id}`}
+        className="product-card-link"
+        aria-label={`Ver detalhes de ${product.name}`}
+      >
+        <img
+          src={product?.images?.[0] || product?.image || '/default.jpg'}
+          alt={product.name}
+          className="product-thumbnail"
+          loading="lazy"
+        />
+      </Link>
 
       <span className={`order-label ${product.toOrder ? 'to-order' : 'in-stock'}`}>
         {product.isPreSale
@@ -97,7 +102,9 @@ export const ProductCard = ({
         {metaParts.length > 0 && (
           <span className="product-meta-line">{metaParts.join(' · ')}</span>
         )}
-        <h2>{product.name}</h2>
+        <Link to={`/produto/${product._id}`} className="product-title-link">
+          <h2>{product.name}</h2>
+        </Link>
         <p>{product.description}</p>
       </div>
 

@@ -113,8 +113,8 @@ function buildDescription(rubyProd) {
   if (rubyProd.league) parts.push(rubyProd.league.trim());
   if (rubyProd.season) parts.push(`Temporada ${rubyProd.season}`);
   return parts.length > 0
-    ? `${parts.join(' · ')} — Padrão Tailandês 1:1 (Estoque Ruby Brasil)`
-    : 'Camisa padrão Tailandês 1:1 (Estoque Ruby Brasil)';
+    ? `${parts.join(' · ')} — Camisa padrão Tailandês 1:1 com tecido respirável e acabamento oficial.`
+    : 'Camisa confeccionada em tecido de alta tecnologia respirável, acabamento impecável, escudos em alta definição e padrão Tailandês 1:1.';
 }
 
 function mapRubyProductToBeerGod(rubyProd, options = {}) {
