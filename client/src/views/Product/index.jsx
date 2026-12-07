@@ -7,13 +7,13 @@ import { toast } from 'react-toastify';
 import { Swiper, SwiperSlide } from 'swiper/react';
 import { Pagination as SwiperPagination, Autoplay } from 'swiper/modules';
 import 'swiper/css/autoplay';
-import { FiTruck, FiPercent, FiCreditCard, FiSliders, FiX } from 'react-icons/fi';
+import { FiTruck, FiPercent, FiCreditCard, FiSliders, FiX, FiSearch } from 'react-icons/fi';
 import { API_URL } from '../../Api/config';
 import { ProductCard } from './ProductCard';
 import { Pagination } from './Pagination';
 
 export const Product = () => {
-  const { setCart, searchQuery } = useContext(AppContext);
+  const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -191,7 +191,12 @@ export const Product = () => {
     chuteiras: { title: 'Chuteiras Profissionais', list: bootProducts },
   };
 
-  const currentTabData = tabDataMap[activeTab] || tabDataMap.pronta;
+  const isSearching = Boolean(searchQuery && searchQuery.trim().length > 0);
+  const allSearchMatches = products.filter((p) => p.active && matchesSearch(p));
+
+  const currentTabData = isSearching
+    ? { title: `Resultados para "${searchQuery.trim()}"`, list: allSearchMatches }
+    : tabDataMap[activeTab] || tabDataMap.pronta;
   const activeList = sortProductsList(currentTabData.list.filter(matchesQuickFilters));
   const totalPages = Math.ceil(activeList.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -410,6 +415,35 @@ export const Product = () => {
           </Swiper>
         </section>
       )}
+
+      {/* Barra de Pesquisa na Página Inicial (Busca global em todo o catálogo) */}
+      <section className="home-search-section" aria-label="Pesquisar produtos">
+        <div className="home-search-box">
+          <FiSearch size={18} className="home-search-icon" aria-hidden="true" />
+          <input
+            type="search"
+            className="home-search-input"
+            placeholder="Buscar camisa por nome, time, seleção ou liga (ex: Flamengo, Brasil, Retrô)..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape') setSearchQuery('');
+            }}
+            aria-label="Pesquisar produtos por nome"
+          />
+          {isSearching && (
+            <button
+              type="button"
+              className="home-search-clear"
+              onClick={() => setSearchQuery('')}
+              aria-label="Limpar pesquisa"
+              title="Limpar pesquisa"
+            >
+              <FiX size={16} />
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Seletor de Categorias / Abas com Glassmorphism */}
       <nav className="menu-opcoes-wrapper" id="catalogo">
