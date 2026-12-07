@@ -127,18 +127,6 @@
     return (
       <nav className="nav">
         <Header>
-          {location.pathname === '/' && (
-            <div className="search-div">
-              <input 
-                className="search" 
-                type="text" 
-                placeholder="Pesquisar"  
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && setSearchQuery(e.target.value)}
-              /> 
-            </div>
-          )}       
           <div className="header-links">
             {!userName ? ( 
               <>

@@ -1,29 +1,39 @@
 :root {
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
 
-  /* Paleta Oficial BeerGod (Navy Profundo, Laranja Vibrante e Branco Nítido) */
+  /* Identidade BeerGod: Dark Obsidian/Navy sóbrio (fiel ao original) + Laranja oficial */
   --brand-navy: #09122c;
   --brand-navy-elevated: #111d44;
-  --bg-canvas: #06080e;          /* Midnight com temperatura navy sutil */
-  --bg-surface: #0c101c;         /* Painéis e superfícies */
-  --bg-surface-hover: #131a2c;   /* Hover em superfícies */
-  --bg-elevated: #1a233c;        /* Inputs e elementos sobrepostos */
+  --bg-canvas: #080a0f;
+  --bg-surface: #10131c;
+  --bg-surface-hover: #161b28;
+  --bg-elevated: #1b2233;
 
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 107, 0, 0.35);
+  --border-medium: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 107, 0, 0.42);
   --border-navy: rgba(22, 36, 86, 0.6);
 
-  --text-primary: #f8fafc;       /* Branco nítido */
-  --text-secondary: #94a3b8;     /* Slate equilibrado */
-  --text-muted: #64748b;         /* Slate intermediário */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  /* Cor de Destaque Primária (Laranja Oficial do Logo) */
-  --accent: #ff6b00;             /* Laranja vivo */
-  --accent-hover: #e55e00;       /* Laranja focado */
+  /* Cor de Destaque Primária (Laranja Oficial BeerGod) */
+  --accent: #ff6b00;
+  --accent-hover: #e55e00;
   --accent-subtle: rgba(255, 107, 0, 0.14);
 
+  /* Estados Semânticos */
   --emerald: #10b981;
   --emerald-subtle: rgba(16, 185, 129, 0.12);
+  --danger: #f43f5e;
+  --danger-subtle: rgba(244, 63, 94, 0.12);
+
+  /* Ritmo & Movimento */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease-tactile: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 *, *::before, *::after {
@@ -62,7 +72,12 @@ button {
   background: none;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 ::selection {
   background-color: var(--accent);
-  color: #06080e;
+  color: #080a0f;
 }

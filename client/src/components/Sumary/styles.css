@@ -1,64 +1,83 @@
-.box header {
-  color: #ffcc00e0;
+/* =========================================================================
+   BEERGOD - RESUMO DA COMPRA (Escopado em .cart-page)
+   ========================================================================= */
+.cart-page .box {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  overflow: hidden;
+  color: var(--text-primary);
 }
 
-aside {
-    margin-left: 30px;
-    margin-right: 30px;
-   
-    .box {
-      margin-bottom: 15px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      margin-top: 20px;
-      background: #292727;
-      color: #222;
-  
-      header {
-        padding: 15px 20px;
-        font-size: 18px;
-        border-bottom: 1px solid #ccc;
-      }
-      .info {
-        padding: 20px;
-        font-size: 16px; 
-       
-       
-      }
-      footer {
-        padding: 15px 20px;        
-        font-size: 18px;
-        display: flex;
-        justify-content: space-between;
-      }
-    }
+.cart-page .box header {
+  padding: 14px 18px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-subtle);
+  background-color: rgba(255, 255, 255, 0.02);
 }
 
-.info div {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-    color: #555;  
-        &:last-child {
-        margin: 0;
-        } 
+.cart-page .box .info {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
 }
 
- .buttonSumary {
+.cart-page .box .info div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+.cart-page .box .info div span:last-child {
+  color: var(--text-primary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cart-page .box footer {
+  padding: 16px 18px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  background-color: rgba(255, 255, 255, 0.015);
+}
+
+.cart-page .box footer span:last-child {
+  color: var(--emerald);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttonSumary {
   width: 100%;
-  padding: 14px;
+  height: 48px;
+  padding: 0 20px;
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #000, #3fd021);
-  color: #fff;
-  font-size: 16px;
-  font-weight: bold;
+  background-color: var(--accent);
+  color: #080a0f;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  height: 50px
+  transition: background-color 0.18s var(--ease-tactile), transform 0.15s ease;
 }
 
-.buttonSumary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+.buttonSumary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.buttonSumary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
