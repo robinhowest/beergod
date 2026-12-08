@@ -4,6 +4,33 @@ const Product = require('../models/Product.cjs');
 const User = require('../models/User.cjs');
 const { sendTelegramMessage } = require('../services/telegramService.cjs');
 
+const round2 = (val) => Math.round((Number(val) || 0) * 100) / 100;
+
+function getCommissionConfig() {
+  const ratePerDev = Math.max(0, Number(process.env.DEV_COMMISSION_RATE ?? 0.1) || 0.1);
+  const dev1Name = process.env.DEV1_NAME || 'Desenvolvedor 1';
+  const dev2Name = process.env.DEV2_NAME || 'Desenvolvedor 2';
+  return { ratePerDev, devCount: 2, dev1Name, dev2Name };
+}
+
+function computeDeveloperCommissions(saleBaseAmount) {
+  const { ratePerDev, devCount, dev1Name, dev2Name } = getCommissionConfig();
+  const base = Math.max(0, Number(saleBaseAmount) || 0);
+  const perDeveloperAmount = round2(base * ratePerDev);
+  const totalCommissionAmount = round2(perDeveloperAmount * devCount);
+
+  return {
+    ratePerDev,
+    developerCount: devCount,
+    perDeveloperAmount,
+    totalCommissionAmount,
+    developers: [
+      { name: dev1Name, rate: ratePerDev, amount: perDeveloperAmount },
+      { name: dev2Name, rate: ratePerDev, amount: perDeveloperAmount },
+    ],
+  };
+}
+
 // Criar novo pedido com validação de preços e estoque no servidor
 const createOrder = async (req, res) => {
   try {
@@ -37,6 +64,11 @@ const createOrder = async (req, res) => {
     const productsToUpdate = [];
     let regularSubtotal = 0;
     let promotionalSubtotal = 0;
+    let estimatedCostTotal = 0;
+    const defaultLocalCostRatio = Math.min(
+      0.95,
+      Math.max(0.05, Number(process.env.DEFAULT_LOCAL_COST_RATIO ?? 0.45) || 0.45)
+    );
 
     for (const item of products) {
       if (!item.productId || !mongoose.Types.ObjectId.isValid(item.productId)) {
@@ -101,6 +133,12 @@ const createOrder = async (req, res) => {
         regularSubtotal += itemSubtotal;
       }
 
+      const itemUnitCost =
+        product.costPrice !== undefined && product.costPrice !== null && Number(product.costPrice) > 0
+          ? Number(product.costPrice)
+          : round2(unitPrice * defaultLocalCostRatio);
+      estimatedCostTotal += itemUnitCost * quantity;
+
       validatedItems.push({
         productId: product._id,
         name: product.name,
@@ -108,6 +146,7 @@ const createOrder = async (req, res) => {
         quantity,
         unitPrice,
         price: unitPrice,
+        costPrice: itemUnitCost,
         image: item.image || product.image || (product.images && product.images[0]) || '',
         isWholesale: orderType === 'wholesale',
         toOrder: Boolean(product.toOrder),
@@ -127,14 +166,18 @@ const createOrder = async (req, res) => {
     }
 
     // 2. Cálculo do total seguro (desconto PIX de 10% apenas nos itens não promocionais)
-    const serverTotal =
+    const serverTotal = round2(
       tipoPagamento === 'pix'
         ? regularSubtotal * 0.9 + promotionalSubtotal
-        : regularSubtotal + promotionalSubtotal;
+        : regularSubtotal + promotionalSubtotal
+    );
+
+    // Comissão dos Desenvolvedores (10% para cada um dos 2 devs = 20% sobre a venda dos produtos)
+    const developerCommissions = computeDeveloperCommissions(serverTotal);
 
     // Frete
     const finalFreteValor = Math.max(0, Number(freteValor) || 0);
-    const totalComFrete = Math.round((serverTotal + finalFreteValor) * 100) / 100;
+    const totalComFrete = round2(serverTotal + finalFreteValor);
 
     // 3. Atualizar estoque com rollback de segurança em caso de falha
     const modifiedProducts = [];
@@ -154,6 +197,8 @@ const createOrder = async (req, res) => {
       const newOrder = new Order({
         userId,
         products: validatedItems,
+        itemsSubtotal: serverTotal,
+        costTotal: round2(estimatedCostTotal),
         total: totalComFrete,
         freteValor: finalFreteValor,
         freteTipo,
@@ -161,6 +206,7 @@ const createOrder = async (req, res) => {
         parcelas,
         orderType,
         status: 'Processamento',
+        developerCommissions,
       });
 
       const savedOrder = await newOrder.save();
@@ -298,10 +344,329 @@ const updateTrackingCode = async (req, res) => {
   }
 };
 
+// Métricas, Análise Financeira, Faturamento, Lucro e Comissões dos Desenvolvedores (Admin)
+const getAdminAnalytics = async (req, res) => {
+  try {
+    const period = String(req.query.period || '30d');
+    const defaultCostRatio = Math.min(
+      0.95,
+      Math.max(0.05, Number(req.query.defaultCostRatio ?? process.env.DEFAULT_LOCAL_COST_RATIO ?? 0.45) || 0.45)
+    );
+
+    const now = new Date();
+    let startDate = null;
+
+    if (period === 'today') {
+      startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    } else if (period === '7d') {
+      startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    } else if (period === '30d') {
+      startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    } else if (period === 'month') {
+      startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    }
+
+    const orderFilter = startDate ? { createdAt: { $gte: startDate } } : {};
+
+    const [orders, allProducts] = await Promise.all([
+      Order.find(orderFilter)
+        .populate('userId', 'firstName lastName email')
+        .sort({ createdAt: -1 })
+        .lean(),
+      Product.find().lean(),
+    ]);
+
+    const productCostLookup = new Map();
+    let totalActiveProducts = 0;
+    let totalUnitsInStock = 0;
+    let lowStockCount = 0;
+    let outOfStockCount = 0;
+    const lowStockItems = [];
+
+    for (const prod of allProducts) {
+      productCostLookup.set(String(prod._id), {
+        costPrice: prod.costPrice !== null && prod.costPrice !== undefined ? Number(prod.costPrice) : null,
+        source: prod.source || 'local',
+        toOrder: Boolean(prod.toOrder),
+      });
+
+      if (prod.active !== false) {
+        totalActiveProducts += 1;
+        const units = Object.values(prod.stock || {}).reduce(
+          (acc, q) => acc + Math.max(0, Number(q) || 0),
+          0
+        );
+        totalUnitsInStock += units;
+        if (units === 0) {
+          outOfStockCount += 1;
+          if (lowStockItems.length < 10) {
+            lowStockItems.push({
+              _id: prod._id,
+              name: prod.name,
+              units: 0,
+              origin: prod.toOrder ? 'CD Campinas/SP' : 'Estoque Local',
+            });
+          }
+        } else if (units <= 3) {
+          lowStockCount += 1;
+          if (lowStockItems.length < 10) {
+            lowStockItems.push({
+              _id: prod._id,
+              name: prod.name,
+              units,
+              origin: prod.toOrder ? 'CD Campinas/SP' : 'Estoque Local',
+            });
+          }
+        }
+      }
+    }
+
+    const { ratePerDev, devCount, dev1Name, dev2Name } = getCommissionConfig();
+
+    let validOrders = 0;
+    let cancelledOrders = 0;
+    let grossRevenue = 0;
+    let productsRevenue = 0;
+    let shippingRevenue = 0;
+    let estimatedCost = 0;
+    let totalDev1Commission = 0;
+    let totalDev2Commission = 0;
+    let totalItemsSold = 0;
+
+    const statusBreakdown = {};
+    const paymentBreakdown = {
+      pix: { count: 0, revenue: 0 },
+      card: { count: 0, revenue: 0 },
+      outros: { count: 0, revenue: 0 },
+    };
+    const originBreakdown = {
+      local: { label: 'Estoque Local (Tobias Barreto/SE)', units: 0, revenue: 0 },
+      campinas: { label: 'CD Campinas/SP', units: 0, revenue: 0 },
+    };
+    const dailyMap = new Map();
+    const productStatsMap = new Map();
+    const recentOrdersWithCommission = [];
+
+    for (const order of orders) {
+      const statusKey = order.status || 'Processamento';
+      if (!statusBreakdown[statusKey]) {
+        statusBreakdown[statusKey] = { count: 0, revenue: 0 };
+      }
+      statusBreakdown[statusKey].count += 1;
+      statusBreakdown[statusKey].revenue = round2(
+        statusBreakdown[statusKey].revenue + (Number(order.total) || 0)
+      );
+
+      if (statusKey === 'Cancelado') {
+        cancelledOrders += 1;
+        continue;
+      }
+
+      validOrders += 1;
+      const orderTotal = Number(order.total) || 0;
+      const orderShipping = Math.max(0, Number(order.freteValor) || 0);
+      const orderItemsSubtotal =
+        order.itemsSubtotal !== null && order.itemsSubtotal !== undefined && Number(order.itemsSubtotal) > 0
+          ? Number(order.itemsSubtotal)
+          : Math.max(0, round2(orderTotal - orderShipping));
+
+      grossRevenue += orderTotal;
+      productsRevenue += orderItemsSubtotal;
+      shippingRevenue += orderShipping;
+
+      // Pagamento
+      const payType = String(order.tipoPagamento || '').toLowerCase();
+      if (payType.includes('pix')) {
+        paymentBreakdown.pix.count += 1;
+        paymentBreakdown.pix.revenue = round2(paymentBreakdown.pix.revenue + orderTotal);
+      } else if (payType.includes('card') || payType.includes('cart')) {
+        paymentBreakdown.card.count += 1;
+        paymentBreakdown.card.revenue = round2(paymentBreakdown.card.revenue + orderTotal);
+      } else {
+        paymentBreakdown.outros.count += 1;
+        paymentBreakdown.outros.revenue = round2(paymentBreakdown.outros.revenue + orderTotal);
+      }
+
+      // Custo dos produtos + ranking + origem
+      let orderCost = 0;
+      const hasSavedCost =
+        order.costTotal !== null && order.costTotal !== undefined && Number(order.costTotal) > 0;
+
+      for (const item of order.products || []) {
+        const qty = Math.max(1, Number(item.quantity) || 1);
+        const unitSell = Number(item.unitPrice ?? item.price) || 0;
+        const itemRevenue = unitSell * qty;
+        totalItemsSold += qty;
+
+        const lookup = productCostLookup.get(String(item.productId));
+        const unitCost =
+          item.costPrice !== null && item.costPrice !== undefined && Number(item.costPrice) > 0
+            ? Number(item.costPrice)
+            : lookup?.costPrice !== null && lookup?.costPrice !== undefined && lookup.costPrice > 0
+            ? lookup.costPrice
+            : round2(unitSell * defaultCostRatio);
+
+        orderCost += unitCost * qty;
+
+        const isCampinas = Boolean(item.toOrder || lookup?.toOrder || item.source === 'ruby_brasil');
+        if (isCampinas) {
+          originBreakdown.campinas.units += qty;
+          originBreakdown.campinas.revenue = round2(originBreakdown.campinas.revenue + itemRevenue);
+        } else {
+          originBreakdown.local.units += qty;
+          originBreakdown.local.revenue = round2(originBreakdown.local.revenue + itemRevenue);
+        }
+
+        const pKey = String(item.productId || item.name);
+        const prev = productStatsMap.get(pKey) || {
+          name: item.name || 'Produto',
+          image: item.image || '',
+          units: 0,
+          revenue: 0,
+          origin: isCampinas ? 'CD Campinas/SP' : 'Estoque Local',
+        };
+        prev.units += qty;
+        prev.revenue = round2(prev.revenue + itemRevenue);
+        productStatsMap.set(pKey, prev);
+      }
+
+      if (hasSavedCost) {
+        orderCost = Number(order.costTotal);
+      }
+      orderCost = round2(orderCost);
+      estimatedCost += orderCost;
+
+      // Comissões dos 2 Desenvolvedores (10% cada = 20% total sobre a venda de produtos)
+      const comm =
+        order.developerCommissions && Number(order.developerCommissions.totalCommissionAmount) > 0
+          ? {
+              perDev: Number(order.developerCommissions.perDeveloperAmount) || round2(orderItemsSubtotal * ratePerDev),
+              total: Number(order.developerCommissions.totalCommissionAmount) || round2(orderItemsSubtotal * ratePerDev * devCount),
+            }
+          : {
+              perDev: round2(orderItemsSubtotal * ratePerDev),
+              total: round2(round2(orderItemsSubtotal * ratePerDev) * devCount),
+            };
+
+      totalDev1Commission += comm.perDev;
+      totalDev2Commission += comm.perDev;
+
+      const orderGrossProfit = round2(orderItemsSubtotal - orderCost);
+      const orderNetProfit = round2(orderGrossProfit - comm.total);
+
+      // Série diária
+      const created = new Date(order.createdAt || Date.now());
+      const dateKey = created.toISOString().slice(0, 10);
+      const dayEntry = dailyMap.get(dateKey) || {
+        date: dateKey,
+        label: `${String(created.getDate()).padStart(2, '0')}/${String(created.getMonth() + 1).padStart(2, '0')}`,
+        revenue: 0,
+        netProfit: 0,
+        devCommission: 0,
+        orders: 0,
+      };
+      dayEntry.revenue = round2(dayEntry.revenue + orderItemsSubtotal);
+      dayEntry.netProfit = round2(dayEntry.netProfit + orderNetProfit);
+      dayEntry.devCommission = round2(dayEntry.devCommission + comm.total);
+      dayEntry.orders += 1;
+      dailyMap.set(dateKey, dayEntry);
+
+      if (recentOrdersWithCommission.length < 25) {
+        const customerName = order.userId
+          ? `${order.userId.firstName || ''} ${order.userId.lastName || ''}`.trim() || order.userId.email
+          : 'Cliente';
+        recentOrdersWithCommission.push({
+          _id: order._id,
+          createdAt: order.createdAt,
+          customer: customerName,
+          status: statusKey,
+          payment: order.tipoPagamento || '-',
+          freteTipo: order.freteTipo || '-',
+          itemsSubtotal: round2(orderItemsSubtotal),
+          freteValor: round2(orderShipping),
+          total: round2(orderTotal),
+          costTotal: orderCost,
+          dev1Commission: comm.perDev,
+          dev2Commission: comm.perDev,
+          totalDevCommission: comm.total,
+          netProfit: orderNetProfit,
+        });
+      }
+    }
+
+    grossRevenue = round2(grossRevenue);
+    productsRevenue = round2(productsRevenue);
+    shippingRevenue = round2(shippingRevenue);
+    estimatedCost = round2(estimatedCost);
+    totalDev1Commission = round2(totalDev1Commission);
+    totalDev2Commission = round2(totalDev2Commission);
+    const totalDevCommission = round2(totalDev1Commission + totalDev2Commission);
+    const grossProfit = round2(productsRevenue - estimatedCost);
+    const netProfitAfterCommissions = round2(grossProfit - totalDevCommission);
+    const averageTicket = validOrders > 0 ? round2(grossRevenue / validOrders) : 0;
+    const netMarginPercent =
+      productsRevenue > 0 ? round2((netProfitAfterCommissions / productsRevenue) * 100) : 0;
+
+    const dailySeries = Array.from(dailyMap.values()).sort((a, b) =>
+      a.date.localeCompare(b.date)
+    );
+
+    const topProducts = Array.from(productStatsMap.values())
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 8);
+
+    res.status(200).json({
+      period,
+      defaultCostRatio,
+      summary: {
+        totalOrders: orders.length,
+        validOrders,
+        cancelledOrders,
+        totalItemsSold,
+        grossRevenue,
+        productsRevenue,
+        shippingRevenue,
+        averageTicket,
+        estimatedCost,
+        grossProfit,
+        devCommissionRatePerDev: ratePerDev,
+        devCount,
+        dev1Commission: totalDev1Commission,
+        dev2Commission: totalDev2Commission,
+        totalDevCommission,
+        netProfitAfterCommissions,
+        netMarginPercent,
+      },
+      developers: [
+        { name: dev1Name, rate: ratePerDev, amount: totalDev1Commission },
+        { name: dev2Name, rate: ratePerDev, amount: totalDev2Commission },
+      ],
+      statusBreakdown,
+      paymentBreakdown,
+      originBreakdown,
+      dailySeries,
+      topProducts,
+      stockHealth: {
+        totalActiveProducts,
+        totalUnitsInStock,
+        lowStockCount,
+        outOfStockCount,
+        lowStockItems,
+      },
+      recentOrdersWithCommission,
+    });
+  } catch (err) {
+    console.error('Erro ao gerar métricas administrativas:', err);
+    res.status(500).json({ msg: 'Erro ao calcular métricas e faturamento' });
+  }
+};
+
 module.exports = {
   createOrder,
   getAllOrders,
   getMyOrders,
   updateOrderStatus,
   updateTrackingCode,
+  getAdminAnalytics,
+  computeDeveloperCommissions,
 };

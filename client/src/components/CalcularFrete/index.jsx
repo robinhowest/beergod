@@ -94,13 +94,11 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
         return;
       }
 
-      const pac = data.find(f => f.name.includes('PAC'));
-      const sedex = data.find(f => f.name.includes('SEDEX'));
-      const opcoesFrete = [pac, sedex].filter(Boolean);
+      const opcoesFrete = Array.isArray(data) ? data.filter(Boolean) : [];
 
       setFretes(opcoesFrete);
       setTimeout(() => {
-        toast.success(isMisto ? 'Fretes calculados para 2 remessas!' : 'Fretes calculados com sucesso!');
+        toast.success(isMisto ? 'Fretes calculados para 2 remessas!' : 'Opções de entrega calculadas com sucesso!');
       }, 100);
 
     } catch (error) {
@@ -237,9 +235,11 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
               <div className="frete-info-body">
                 <div className="frete-header-row">
                   <h3 className="frete-title">{frete.name}</h3>
-                  <span className="frete-price">
+                  <span className="frete-price" style={Number(frete.price) === 0 ? { color: 'var(--emerald)' } : undefined}>
                     {valorDisponivel
-                      ? `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
+                      ? Number(frete.price) === 0
+                        ? 'Grátis'
+                        : `R$ ${parseFloat(frete.price).toFixed(2).replace('.', ',')}`
                       : 'Indisponível'}
                   </span>
                 </div>
@@ -255,7 +255,9 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
                       <div key={rIdx} className="remessa-chip">
                         <span className="remessa-badge">{rem.tipo}</span>
                         <span className="remessa-desc">
-                          R$ {rem.price.toFixed(2).replace('.', ',')} · ~{rem.prazo} dias
+                          {Number(rem.price) === 0
+                            ? 'Grátis · Retirada na loja'
+                            : `R$ ${rem.price.toFixed(2).replace('.', ',')} · ~${rem.prazo} ${rem.prazo === 1 ? 'dia' : 'dias'}`}
                         </span>
                       </div>
                     ))}

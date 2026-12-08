@@ -1,5 +1,6 @@
 const CEP_TOBIAS_BARRETO = '49300000';
 const CEP_CAMPINAS = '13054971';
+const LOCAL_TOBIAS_DELIVERY_FEE = 5.0;
 const MELHOR_ENVIO_CALC_URL = 'https://www.melhorenvio.com.br/api/v2/me/shipment/calculate';
 
 function formatBusinessDays(days) {
@@ -156,6 +157,113 @@ async function calculateMultiOriginShipping({ toPostalCode, cart = [], customPac
   const destLabel = isDestTobias ? 'Tobias Barreto/SE' : `CEP ${destCep}`;
 
   if (hasLocal && hasCampinas) {
+    if (isDestTobias) {
+      const quoteCampinas = await quoteLeg(cepCampinas, destCep, buildPackageDimensions(campinasItems));
+      const campinasPacDays = quoteCampinas.pacDays + extraDays;
+      const campinasSedexDays = quoteCampinas.sedexDays + extraDays;
+      const pacWithLocal = Math.round((quoteCampinas.pacPrice + LOCAL_TOBIAS_DELIVERY_FEE) * 100) / 100;
+      const sedexWithLocal = Math.round((quoteCampinas.sedexPrice + LOCAL_TOBIAS_DELIVERY_FEE) * 100) / 100;
+
+      return [
+        {
+          name: 'Retirar na Loja (Pronta Entrega) + PAC (CD Campinas/SP)',
+          price: quoteCampinas.pacPrice,
+          delivery_time: `0 a ${campinasPacDays}`,
+          prazoDetalhado: `Pronta Entrega: Retirada na loja (Grátis) · CD Campinas/SP → Tobias Barreto/SE: ${formatBusinessDays(campinasPacDays)}`,
+          isSplit: true,
+          provider: quoteCampinas.provider,
+          remessas: [
+            {
+              tipo: 'Pronta Entrega · Retirar na Loja',
+              origem: 'Tobias Barreto/SE',
+              origemCep: cepTobias,
+              price: 0,
+              prazo: 0,
+            },
+            {
+              tipo: 'Estoque Campinas/SP (PAC)',
+              origem: 'Campinas/SP',
+              origemCep: cepCampinas,
+              price: quoteCampinas.pacPrice,
+              prazo: campinasPacDays,
+            },
+          ],
+        },
+        {
+          name: 'Entrega Local Tobias Barreto (R$ 5,00) + PAC (CD Campinas/SP)',
+          price: pacWithLocal,
+          delivery_time: `1 a ${campinasPacDays}`,
+          prazoDetalhado: `Pronta Entrega: Entrega local (R$ 5,00 · 1 dia útil) · CD Campinas/SP → Tobias Barreto/SE: ${formatBusinessDays(campinasPacDays)}`,
+          isSplit: true,
+          provider: quoteCampinas.provider,
+          remessas: [
+            {
+              tipo: 'Pronta Entrega · Entrega Local',
+              origem: 'Tobias Barreto/SE',
+              origemCep: cepTobias,
+              price: LOCAL_TOBIAS_DELIVERY_FEE,
+              prazo: 1,
+            },
+            {
+              tipo: 'Estoque Campinas/SP (PAC)',
+              origem: 'Campinas/SP',
+              origemCep: cepCampinas,
+              price: quoteCampinas.pacPrice,
+              prazo: campinasPacDays,
+            },
+          ],
+        },
+        {
+          name: 'Retirar na Loja (Pronta Entrega) + SEDEX (CD Campinas/SP)',
+          price: quoteCampinas.sedexPrice,
+          delivery_time: `0 a ${campinasSedexDays}`,
+          prazoDetalhado: `Pronta Entrega: Retirada na loja (Grátis) · CD Campinas/SP → Tobias Barreto/SE: ${formatBusinessDays(campinasSedexDays)}`,
+          isSplit: true,
+          provider: quoteCampinas.provider,
+          remessas: [
+            {
+              tipo: 'Pronta Entrega · Retirar na Loja',
+              origem: 'Tobias Barreto/SE',
+              origemCep: cepTobias,
+              price: 0,
+              prazo: 0,
+            },
+            {
+              tipo: 'Estoque Campinas/SP (SEDEX)',
+              origem: 'Campinas/SP',
+              origemCep: cepCampinas,
+              price: quoteCampinas.sedexPrice,
+              prazo: campinasSedexDays,
+            },
+          ],
+        },
+        {
+          name: 'Entrega Local Tobias Barreto (R$ 5,00) + SEDEX (CD Campinas/SP)',
+          price: sedexWithLocal,
+          delivery_time: `1 a ${campinasSedexDays}`,
+          prazoDetalhado: `Pronta Entrega: Entrega local (R$ 5,00 · 1 dia útil) · CD Campinas/SP → Tobias Barreto/SE: ${formatBusinessDays(campinasSedexDays)}`,
+          isSplit: true,
+          provider: quoteCampinas.provider,
+          remessas: [
+            {
+              tipo: 'Pronta Entrega · Entrega Local',
+              origem: 'Tobias Barreto/SE',
+              origemCep: cepTobias,
+              price: LOCAL_TOBIAS_DELIVERY_FEE,
+              prazo: 1,
+            },
+            {
+              tipo: 'Estoque Campinas/SP (SEDEX)',
+              origem: 'Campinas/SP',
+              origemCep: cepCampinas,
+              price: quoteCampinas.sedexPrice,
+              prazo: campinasSedexDays,
+            },
+          ],
+        },
+      ];
+    }
+
     const [quoteLocal, quoteCampinas] = await Promise.all([
       quoteLeg(cepTobias, destCep, buildPackageDimensions(localItems)),
       quoteLeg(cepCampinas, destCep, buildPackageDimensions(campinasItems)),
@@ -244,6 +352,34 @@ async function calculateMultiOriginShipping({ toPostalCode, cart = [], customPac
         tipoOrigem: 'Estoque Campinas/SP',
         origemCep: cepCampinas,
         provider: quoteCampinas.provider,
+      },
+    ];
+  }
+
+  // Apenas Pronta Entrega dentro de Tobias Barreto/SE: Retirar na Loja (Grátis) ou Taxa Local (R$ 5,00)
+  if (isDestTobias) {
+    return [
+      {
+        name: 'Retirar na Loja (Tobias Barreto/SE)',
+        price: 0,
+        delivery_time: 0,
+        prazoDetalhado: 'Retirada presencial na loja · Grátis (sem taxa)',
+        isSplit: false,
+        isPickup: true,
+        tipoOrigem: 'Pronta Entrega',
+        origemCep: cepTobias,
+        provider: 'local_tobias',
+      },
+      {
+        name: 'Entrega Local - Tobias Barreto/SE',
+        price: LOCAL_TOBIAS_DELIVERY_FEE,
+        delivery_time: 1,
+        prazoDetalhado: 'Entrega na cidade de Tobias Barreto/SE · Taxa fixa R$ 5,00 (até 1 dia útil)',
+        isSplit: false,
+        isLocalDelivery: true,
+        tipoOrigem: 'Pronta Entrega',
+        origemCep: cepTobias,
+        provider: 'local_tobias',
       },
     ];
   }

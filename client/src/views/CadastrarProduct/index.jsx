@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { PedidosConfirmados } from '../PedidosConfirmados';
 import { Carousel } from '../../components/Carousel/Carousel';
 import { RubySyncPanel } from './RubySyncPanel';
+import { AdminAnalyticsPanel } from './AdminAnalyticsPanel';
 import { API_URL } from '../../Api/config';
 import {
   FiPackage,
@@ -19,6 +20,7 @@ import {
   FiCheck,
   FiRefreshCw,
   FiSearch,
+  FiBarChart2,
 } from 'react-icons/fi';
 
 const defaultStock = {
@@ -46,6 +48,7 @@ const shoeSizes = ['36', '37', '38', '39', '40', '41', '42', '43'];
 export function CadastrarProduct() {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [costPrice, setCostPrice] = useState('');
   const [description, setDescription] = useState('');
   const [imageFiles, setImageFiles] = useState([]);
   const [imageUrls, setImageUrls] = useState([]);
@@ -55,7 +58,7 @@ export function CadastrarProduct() {
   const [products, setProducts] = useState([]);
   const [searchProduct, setSearchProduct] = useState('');
   const [sourceFilter, setSourceFilter] = useState('all'); // 'all' | 'local' | 'ruby_brasil'
-  const [activeTab, setActiveTab] = useState('cadastrar');
+  const [activeTab, setActiveTab] = useState('metricas');
   const [activeSubTab, setActiveSubTab] = useState('processamento');
   const [promotion, setPromotion] = useState('');
   const [promotionEnabled, setPromotionEnabled] = useState(false);
@@ -92,6 +95,7 @@ export function CadastrarProduct() {
   const handleEdit = (product) => {
     setName(product.name || '');
     setPrice(product.price ? product.price.toString() : '');
+    setCostPrice(product.costPrice ? product.costPrice.toString() : '');
     setDescription(product.description || '');
     setStock({ ...defaultStock, ...(product.stock || {}) });
     setImageFiles([]);
@@ -122,6 +126,7 @@ export function CadastrarProduct() {
     setEditingProductId(null);
     setName('');
     setPrice('');
+    setCostPrice('');
     setDescription('');
     setImageUrls([]);
     setImageFiles([]);
@@ -346,6 +351,7 @@ export function CadastrarProduct() {
     const product = {
       name,
       price: parseFloat(price),
+      costPrice: costPrice !== '' ? parseFloat(costPrice) : null,
       promotion: promotionEnabled && promotion ? parseFloat(promotion) : null,
       launch,
       selection,
@@ -494,6 +500,14 @@ export function CadastrarProduct() {
       <nav className="admin-tabs" aria-label="Abas de Administração">
         <button
           type="button"
+          className={`admin-tab-btn ${activeTab === 'metricas' ? 'active' : ''}`}
+          onClick={() => setActiveTab('metricas')}
+        >
+          <FiBarChart2 size={16} />
+          <span>Métricas & Lucro</span>
+        </button>
+        <button
+          type="button"
           className={`admin-tab-btn ${activeTab === 'cadastrar' ? 'active' : ''}`}
           onClick={() => setActiveTab('cadastrar')}
         >
@@ -560,6 +574,11 @@ export function CadastrarProduct() {
       )}
 
       {/* =========================================================================
+         ABA 0: MÉTRICAS, FATURAMENTO, LUCRO E COMISSÕES DOS DESENVOLVEDORES
+         ========================================================================= */}
+      {activeTab === 'metricas' && <AdminAnalyticsPanel />}
+
+      {/* =========================================================================
          ABA 1: CADASTRAR / EDITAR PRODUTO
          ========================================================================= */}
       {activeTab === 'cadastrar' && (
@@ -597,6 +616,18 @@ export function CadastrarProduct() {
                   value={price}
                   onChange={(e) => setPrice(e.target.value)}
                   required
+                />
+              </div>
+
+              <div className="form-group">
+                <label>Preço de Custo (R$) — Opcional</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="64.00 (usado no cálculo de lucro)"
+                  value={costPrice}
+                  onChange={(e) => setCostPrice(e.target.value)}
                 />
               </div>
             </div>
