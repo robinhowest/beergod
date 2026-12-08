@@ -7,6 +7,7 @@ const OrderItemSchema = new mongoose.Schema({
   quantity: { type: Number, required: true, min: 1 },
   unitPrice: { type: Number, min: 0 },
   price: { type: Number },
+  costPrice: { type: Number, default: null },
   image: { type: String, default: '' },
   isWholesale: { type: Boolean, default: false },
   toOrder: { type: Boolean, default: false },
@@ -21,6 +22,8 @@ const OrderSchema = new mongoose.Schema(
   {
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     products: [OrderItemSchema],
+    itemsSubtotal: { type: Number, default: null },
+    costTotal: { type: Number, default: null },
     total: { type: Number, required: true, min: 0 },
     freteValor: { type: Number, default: 0, min: 0 },
     freteTipo: { type: String, default: '' },
@@ -31,6 +34,19 @@ const OrderSchema = new mongoose.Schema(
     status: {
       type: String,
       default: 'Processamento',
+    },
+    developerCommissions: {
+      ratePerDev: { type: Number, default: 0.1 },
+      developerCount: { type: Number, default: 2 },
+      perDeveloperAmount: { type: Number, default: 0 },
+      totalCommissionAmount: { type: Number, default: 0 },
+      developers: [
+        {
+          name: { type: String },
+          rate: { type: Number },
+          amount: { type: Number },
+        },
+      ],
     },
   },
   { timestamps: true }

@@ -716,7 +716,9 @@ export function ProductDetail() {
                       <strong>{opt.name}</strong>
                       <span>{opt.prazoDetalhado || `${opt.delivery_time} dias úteis`}</span>
                     </div>
-                    <strong className="pdp-shipping-price">{formatCurrency(opt.price)}</strong>
+                    <strong className="pdp-shipping-price">
+                      {Number(opt.price) === 0 ? 'Grátis' : formatCurrency(opt.price)}
+                    </strong>
                   </div>
                 ))}
               </div>
