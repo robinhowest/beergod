@@ -9,6 +9,8 @@ const UserSchema = new mongoose.Schema(
     phone: { type: String, default: '' },
     address: { type: String, default: '' },
     houseNumber: { type: String, default: '' },
+    neighborhood: { type: String, default: '' },
+    complement: { type: String, default: '' },
     state: { type: String, default: '' },
     city: { type: String, default: '' },
     postalCode: { type: String, default: '' },

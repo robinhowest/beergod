@@ -6,6 +6,7 @@ import { Sumary } from '../Sumary';
 import { BiTrash } from 'react-icons/bi';
 import { useNavigate } from 'react-router-dom';
 import CalcularFrete from '../CalcularFrete';
+import { CustomerCheckoutForm } from './CustomerCheckoutForm';
 import { toast } from 'react-toastify';
 import { API_URL } from '../../Api/config';
 
@@ -33,6 +34,73 @@ export const Cart = () => {
   const { cart, setCart } = useContext(AppContext);
   const navigate = useNavigate();
   const userId = localStorage.getItem('userId');
+
+  const [customerData, setCustomerData] = useState(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      if (raw && raw !== 'undefined') {
+        const u = JSON.parse(raw);
+        return {
+          fullName: `${u.firstName || ''} ${u.lastName || ''}`.trim(),
+          email: u.email || '',
+          phone: u.phone || '',
+          document: u.document || '',
+          postalCode: u.postalCode ? String(u.postalCode).replace(/\D/g, '') : '',
+          address: u.address || '',
+          houseNumber: u.houseNumber || '',
+          neighborhood: u.neighborhood || '',
+          complement: u.complement || '',
+          city: u.city || '',
+          state: (u.state || '').toUpperCase(),
+          notes: '',
+        };
+      }
+    } catch {
+      // ignora erro de parse
+    }
+    return {
+      fullName: '',
+      email: '',
+      phone: '',
+      document: '',
+      postalCode: '',
+      address: '',
+      houseNumber: '',
+      neighborhood: '',
+      complement: '',
+      city: '',
+      state: '',
+      notes: '',
+    };
+  });
+
+  // Carrega dados completos atualizados do perfil autenticado
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    if (!userId || !token) return;
+    fetch(`${API_URL}/user/${userId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((u) => {
+        if (!u) return;
+        setCustomerData((prev) => ({
+          ...prev,
+          fullName: prev.fullName || `${u.firstName || ''} ${u.lastName || ''}`.trim(),
+          email: prev.email || u.email || '',
+          phone: prev.phone || u.phone || '',
+          document: prev.document || u.document || '',
+          postalCode: prev.postalCode || (u.postalCode ? String(u.postalCode).replace(/\D/g, '') : ''),
+          address: prev.address || u.address || '',
+          houseNumber: prev.houseNumber || u.houseNumber || '',
+          neighborhood: prev.neighborhood || u.neighborhood || '',
+          complement: prev.complement || u.complement || '',
+          city: prev.city || u.city || '',
+          state: prev.state || (u.state || '').toUpperCase(),
+        }));
+      })
+      .catch(() => {});
+  }, [userId]);
 
   const freteValor =
     freteSelecionado?.price !== undefined && freteSelecionado?.price !== null
@@ -149,6 +217,39 @@ export const Cart = () => {
       return;
     }
 
+    // Validação dos dados do comprador (padrão de envio / etiqueta)
+    const docDigits = String(customerData.document || '').replace(/\D/g, '');
+    const phoneDigits = String(customerData.phone || '').replace(/\D/g, '');
+    const cepDigits = String(customerData.postalCode || '').replace(/\D/g, '');
+    const isOnlyPickup =
+      freteSelecionado?.tipo && /retirar na loja/i.test(freteSelecionado.tipo) && !freteSelecionado?.isSplit;
+
+    if (!customerData.fullName.trim()) {
+      toast.error("Informe o nome completo do comprador.");
+      return;
+    }
+    if (docDigits.length < 11) {
+      toast.error("Informe um CPF ou CNPJ válido (mínimo 11 dígitos).");
+      return;
+    }
+    if (phoneDigits.length < 10) {
+      toast.error("Informe um WhatsApp / Telefone válido com DDD.");
+      return;
+    }
+    if (!isOnlyPickup) {
+      if (
+        cepDigits.length !== 8 ||
+        !customerData.address.trim() ||
+        !customerData.houseNumber.trim() ||
+        !customerData.neighborhood.trim() ||
+        !customerData.city.trim() ||
+        customerData.state.trim().length < 2
+      ) {
+        toast.error("Preencha o endereço completo de entrega (CEP, rua, número, bairro, cidade e UF).");
+        return;
+      }
+    }
+
     const isValid = await validateStock();
     if (!isValid) return;
 
@@ -172,7 +273,12 @@ export const Cart = () => {
       freteTipo: freteSelecionado?.tipo || freteSelecionado?.type || freteSelecionado?.name || 'Frete Padrão',
       tipoPagamento: paymentMethod,
       userId,
-
+      customerData: {
+        ...customerData,
+        document: docDigits,
+        phone: phoneDigits,
+        postalCode: cepDigits,
+      },
       parcelas: paymentMethod === 'card' ? installments : 1
     };
 
@@ -313,10 +419,22 @@ export const Cart = () => {
             </div>
           )}
 
-          <div style={{ marginTop: '20px' }}>
+          <div style={{ marginTop: '12px' }}>
+            <CustomerCheckoutForm
+              customerData={customerData}
+              setCustomerData={setCustomerData}
+              onCepChange={(cep) =>
+                setCustomerData((prev) => ({ ...prev, postalCode: cep }))
+              }
+            />
+
             <CalcularFrete
               setFreteSelecionado={setFreteSelecionado}
               cart={cart}
+              externalCep={customerData.postalCode}
+              onCepChange={(cep) =>
+                setCustomerData((prev) => ({ ...prev, postalCode: cep }))
+              }
             />
 
             {freteSelecionado && (
