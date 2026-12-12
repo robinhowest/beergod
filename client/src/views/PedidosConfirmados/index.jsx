@@ -78,12 +78,19 @@ function resolveBuyer(order) {
   };
 }
 
-export function PedidosConfirmados({ status }) {
+export function PedidosConfirmados({ status, onOrderStatusUpdated }) {
   const [orders, setOrders] = useState([]);
   const [message, setMessage] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
   const handleStatusChange = async (orderId, newStatus) => {
+    if (
+      newStatus === 'Cancelado' &&
+      !window.confirm('Cancelar este pedido e devolver automaticamente os itens ao estoque?')
+    ) {
+      return;
+    }
+
     const token = localStorage.getItem('token');
     try {
       const response = await fetch(`${API_URL}/orders/${orderId}/status`, {
@@ -95,19 +102,32 @@ export function PedidosConfirmados({ status }) {
         body: JSON.stringify({ status: newStatus }),
       });
 
+      const data = await response.json().catch(() => ({}));
+
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Erro ao atualizar status:', errorText);
-        setMessage('Erro ao atualizar status.');
+        console.error('Erro ao atualizar status:', data);
+        setMessage(data.msg || 'Erro ao atualizar status.');
         return;
       }
 
       setOrders((prev) =>
         prev.map((order) =>
-          order._id === orderId ? { ...order, status: newStatus } : order
+          order._id === orderId
+            ? {
+                ...order,
+                status: newStatus,
+                stockRestored:
+                  data.stockRestored !== undefined ? data.stockRestored : order.stockRestored,
+                stockRestoredAt:
+                  data.stockRestoredAt !== undefined ? data.stockRestoredAt : order.stockRestoredAt,
+              }
+            : order
         )
       );
-      setMessage('Status atualizado com sucesso!');
+      setMessage(data.msg || 'Status atualizado com sucesso!');
+      if (onOrderStatusUpdated) {
+        onOrderStatusUpdated();
+      }
     } catch (error) {
       console.error('Erro ao atualizar status:', error);
       setMessage('Erro ao atualizar status.');
@@ -231,7 +251,12 @@ export function PedidosConfirmados({ status }) {
             return (
               <div key={order._id} className="pedido-card">
                 <div className="pedido-card-top">
-                  <h3>Pedido: #{order._id.slice(-6).toUpperCase()}</h3>
+                  <div className="pedido-title-row">
+                    <h3>Pedido: #{order._id.slice(-6).toUpperCase()}</h3>
+                    {order.stockRestored && (
+                      <span className="stock-restored-badge">Estoque devolvido</span>
+                    )}
+                  </div>
                   <div className="pedido-quick-actions">
                     <button
                       type="button"

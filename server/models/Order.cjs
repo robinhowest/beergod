@@ -35,6 +35,8 @@ const OrderSchema = new mongoose.Schema(
       type: String,
       default: 'Processamento',
     },
+    stockRestored: { type: Boolean, default: false },
+    stockRestoredAt: { type: Date, default: null },
     customerData: {
       fullName: { type: String, default: '' },
       email: { type: String, default: '' },
