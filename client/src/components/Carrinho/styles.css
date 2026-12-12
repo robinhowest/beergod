@@ -391,3 +391,122 @@
     height: 72px;
   }
 }
+
+/* =========================================================================
+   FORMULÁRIO DE DADOS DO COMPRADOR NO CHECKOUT
+   ========================================================================= */
+.checkout-customer-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.checkout-customer-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.checkout-customer-head h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.checkout-customer-head p {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  margin: 2px 0 0;
+  line-height: 1.4;
+}
+
+.checkout-address-divider {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.checkout-address-divider small {
+  margin-left: auto;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.checkout-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.checkout-field-full {
+  grid-column: 1 / -1;
+}
+
+.checkout-field label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.checkout-field input {
+  width: 100%;
+  padding: 9px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.checkout-field input::placeholder {
+  color: var(--text-muted);
+}
+
+.checkout-field input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.2);
+}
+
+.checkout-cep-wrap {
+  position: relative;
+}
+
+.checkout-cep-wrap input {
+  padding-right: 30px;
+}
+
+.checkout-cep-icon {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .checkout-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

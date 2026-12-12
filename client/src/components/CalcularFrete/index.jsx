@@ -7,7 +7,7 @@ import { replace, useNavigate } from 'react-router-dom';
 import { Login } from '../Login';
 import { Cadastro } from '../Cadastro';
 
-export default function CalcularFrete({ setFreteSelecionado, cart }) {
+export default function CalcularFrete({ setFreteSelecionado, cart, externalCep, onCepChange }) {
   const [cepDestino, setCepDestino] = useState('');
   const hasPronta = cart.length > 0 && cart.some(item => !item.toOrder);
   const hasEncomenda = cart.length > 0 && cart.some(item => item.toOrder === true);
@@ -25,11 +25,17 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
   });
 
   useEffect(() => {
+    if (externalCep !== undefined && externalCep !== cepDestino) {
+      setCepDestino(String(externalCep).replace(/\D/g, '').slice(0, 8));
+    }
+  }, [externalCep]);
+
+  useEffect(() => {
     const userData = localStorage.getItem('user');
     if (userData) {
       const user = JSON.parse(userData);
-      if (user.postalCode) {
-        setCepDestino(user.postalCode.toString().padStart(8, '0'));
+      if (user.postalCode && !cepDestino) {
+        setCepDestino(user.postalCode.toString().replace(/\D/g, '').padStart(8, '0'));
       }
     }
   }, []);
@@ -142,7 +148,11 @@ export default function CalcularFrete({ setFreteSelecionado, cart }) {
         type="text"
         placeholder="Digite seu CEP (ex: 49300000)"
         value={cepDestino}
-        onChange={(e) => setCepDestino(e.target.value.replace(/\D/g, ''))}
+        onChange={(e) => {
+          const val = e.target.value.replace(/\D/g, '').slice(0, 8);
+          setCepDestino(val);
+          if (onCepChange) onCepChange(val);
+        }}
         className="frete-input"
         maxLength={8}
         aria-label="CEP de destino"

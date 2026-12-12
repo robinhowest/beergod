@@ -195,3 +195,89 @@
   background-color: var(--accent-hover);
   transform: translateY(-1px);
 }
+
+/* Cabeçalho do Card de Pedido e Ações Rápidas (Etiqueta / WhatsApp) */
+.pedido-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pedido-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pedido-card .pedido-action-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  width: auto;
+  margin-top: 0;
+}
+
+.pedido-card .pedido-action-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background-color: var(--bg-surface-hover);
+}
+
+.pedido-card .pedido-action-wa:hover {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #34d399;
+}
+
+.buyer-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin-bottom: 6px;
+}
+
+.buyer-address-line {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.buyer-notes-line {
+  color: var(--accent) !important;
+  margin-top: 4px !important;
+}
+
+.pedido-financial-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.pedido-financial-row p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.pedido-financial-row p strong {
+  color: var(--text-primary);
+}
+
+@media (max-width: 640px) {
+  .buyer-details-grid {
+    grid-template-columns: 1fr;
+  }
+}

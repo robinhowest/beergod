@@ -98,6 +98,8 @@ const login = async (req, res) => {
         phone: user.phone,
         address: user.address,
         houseNumber: user.houseNumber,
+        neighborhood: user.neighborhood || '',
+        complement: user.complement || '',
         state: user.state,
         city: user.city,
         postalCode: user.postalCode,
@@ -231,7 +233,19 @@ const updateUserProfile = async (req, res) => {
     const user = await User.findById(id);
     if (!user) return res.status(404).json({ msg: 'Usuário não encontrado' });
 
-    const allowedFields = ['firstName', 'lastName', 'phone', 'address', 'houseNumber', 'state', 'city', 'postalCode', 'document'];
+    const allowedFields = [
+      'firstName',
+      'lastName',
+      'phone',
+      'address',
+      'houseNumber',
+      'neighborhood',
+      'complement',
+      'state',
+      'city',
+      'postalCode',
+      'document',
+    ];
     allowedFields.forEach((field) => {
       if (updateFields[field] !== undefined) {
         user[field] = typeof updateFields[field] === 'string' ? updateFields[field].trim() : updateFields[field];

@@ -35,7 +35,9 @@ function computeDeveloperCommissions(saleBaseAmount) {
 const createOrder = async (req, res) => {
   try {
     const userId = req.user.id;
-    const user = await User.findById(userId).select('firstName lastName phone role');
+    const user = await User.findById(userId).select(
+      'firstName lastName email phone address houseNumber neighborhood complement state city postalCode document role'
+    );
     if (!user) return res.status(404).json({ error: 'Usuário não encontrado' });
 
     const {
@@ -45,7 +47,26 @@ const createOrder = async (req, res) => {
       tipoPagamento = '',
       parcelas = '1x',
       orderType = 'retail',
+      customerData: incomingCustomer = {},
     } = req.body;
+
+    // Monta snapshot completo dos dados do comprador (priorizando dados revisados no checkout, com fallback no cadastro do usuário)
+    const cleanStr = (v) => (v !== undefined && v !== null ? String(v).trim() : '');
+    const userFullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+    const resolvedCustomerData = {
+      fullName: cleanStr(incomingCustomer.fullName) || userFullName,
+      email: cleanStr(incomingCustomer.email) || cleanStr(user.email),
+      phone: cleanStr(incomingCustomer.phone) || cleanStr(user.phone),
+      document: cleanStr(incomingCustomer.document) || cleanStr(user.document),
+      postalCode: (cleanStr(incomingCustomer.postalCode) || cleanStr(user.postalCode)).replace(/\D/g, ''),
+      address: cleanStr(incomingCustomer.address) || cleanStr(user.address),
+      houseNumber: cleanStr(incomingCustomer.houseNumber) || cleanStr(user.houseNumber),
+      neighborhood: cleanStr(incomingCustomer.neighborhood) || cleanStr(user.neighborhood),
+      complement: cleanStr(incomingCustomer.complement) || cleanStr(user.complement),
+      city: cleanStr(incomingCustomer.city) || cleanStr(user.city),
+      state: (cleanStr(incomingCustomer.state) || cleanStr(user.state)).toUpperCase(),
+      notes: cleanStr(incomingCustomer.notes),
+    };
 
     if (!Array.isArray(products) || products.length === 0) {
       return res.status(400).json({ msg: 'O carrinho está vazio ou em formato inválido.' });
@@ -193,7 +214,7 @@ const createOrder = async (req, res) => {
         modifiedProducts.push({ product, size, quantity });
       }
 
-      // 4. Salvar pedido
+      // 4. Salvar pedido com snapshot completo do comprador
       const newOrder = new Order({
         userId,
         products: validatedItems,
@@ -206,10 +227,30 @@ const createOrder = async (req, res) => {
         parcelas,
         orderType,
         status: 'Processamento',
+        customerData: resolvedCustomerData,
         developerCommissions,
       });
 
       const savedOrder = await newOrder.save();
+
+      // Atualiza dados de entrega/CPF no perfil do usuário caso estejam preenchidos no checkout
+      try {
+        const userPatch = {};
+        if (resolvedCustomerData.phone) userPatch.phone = resolvedCustomerData.phone;
+        if (resolvedCustomerData.document) userPatch.document = resolvedCustomerData.document;
+        if (resolvedCustomerData.postalCode) userPatch.postalCode = resolvedCustomerData.postalCode;
+        if (resolvedCustomerData.address) userPatch.address = resolvedCustomerData.address;
+        if (resolvedCustomerData.houseNumber) userPatch.houseNumber = resolvedCustomerData.houseNumber;
+        if (resolvedCustomerData.neighborhood) userPatch.neighborhood = resolvedCustomerData.neighborhood;
+        if (resolvedCustomerData.complement) userPatch.complement = resolvedCustomerData.complement;
+        if (resolvedCustomerData.city) userPatch.city = resolvedCustomerData.city;
+        if (resolvedCustomerData.state) userPatch.state = resolvedCustomerData.state;
+        if (Object.keys(userPatch).length > 0) {
+          await User.findByIdAndUpdate(userId, { $set: userPatch });
+        }
+      } catch (profileSyncErr) {
+        console.warn('Aviso ao sincronizar endereço do usuário:', profileSyncErr.message);
+      }
 
       // Notificação assíncrona para Telegram (não bloqueia a resposta)
       setImmediate(async () => {
@@ -223,25 +264,32 @@ const createOrder = async (req, res) => {
             logisticaDesc = 'Sob Encomenda (Fornecedor Parceiro)';
           }
 
-          const safeName = `${user.firstName || ''} ${user.lastName || ''}`.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
-          const safePhone = String(user.phone || 'Não informado').replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
-          const safeLogistica = logisticaDesc.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
-          const safeFreteTipo = String(freteTipo || 'Padrão').replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
+          const esc = (s) => String(s || '').replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&');
+          const safeName = esc(resolvedCustomerData.fullName || 'Cliente');
+          const safePhone = esc(resolvedCustomerData.phone || 'Não informado');
+          const safeDoc = esc(resolvedCustomerData.document || 'Não informado');
+          const safeAddress = esc(
+            `${resolvedCustomerData.address}, ${resolvedCustomerData.houseNumber}${resolvedCustomerData.neighborhood ? ` - ${resolvedCustomerData.neighborhood}` : ''}${resolvedCustomerData.complement ? ` (${resolvedCustomerData.complement})` : ''} - ${resolvedCustomerData.city}/${resolvedCustomerData.state} - CEP: ${resolvedCustomerData.postalCode}`
+          );
+          const safeLogistica = esc(logisticaDesc);
+          const safeFreteTipo = esc(freteTipo || 'Padrão');
           const itemsSummary = validatedItems
             .map(p => {
-              const tagOrigem = p.toOrder ? 'Sob Encomenda' : 'Pronta Entrega';
-              return `- ${p.name.replace(/[_*[\]()~`>#+=|{}.!-]/g, '\\$&')} (${p.size}) [${tagOrigem}] x${p.quantity}`;
+              const tagOrigem = p.toOrder ? 'CD Campinas/SP' : 'Pronta Entrega';
+              return `- ${esc(p.name)} (${esc(p.size)}) [${esc(tagOrigem)}] x${p.quantity}`;
             })
             .join('\n');
 
           const message =
             `📦 *Novo Pedido (${orderType === 'wholesale' ? 'ATACADO' : 'VAREJO'})!*\n` +
             `Cliente: ${safeName}\n` +
+            `CPF: ${safeDoc}\n` +
             `Telefone: ${safePhone}\n` +
+            `Endereço: ${safeAddress}\n` +
             `Logística: ${safeLogistica}\n` +
             `Frete: R$ ${finalFreteValor.toFixed(2)} (${safeFreteTipo})\n` +
             `Total: R$ ${totalComFrete.toFixed(2)}\n` +
-            `Forma de Pagamento: ${tipoPagamento} ${parcelas}\n` +
+            `Forma de Pagamento: ${esc(tipoPagamento)} ${esc(parcelas)}\n` +
             `Produtos:\n${itemsSummary}`;
 
           await sendTelegramMessage(message);
@@ -270,11 +318,14 @@ const createOrder = async (req, res) => {
   }
 };
 
-// Listar todos os pedidos (Admin)
+// Listar todos os pedidos (Admin) — retorna dados completos do comprador (snapshot + perfil)
 const getAllOrders = async (req, res) => {
   try {
     const orders = await Order.find()
-      .populate('userId', 'firstName lastName email phone')
+      .populate(
+        'userId',
+        'firstName lastName email phone address houseNumber neighborhood complement state city postalCode document'
+      )
       .populate('products.productId', 'name price image')
       .sort({ createdAt: -1 });
     res.status(200).json(orders);
