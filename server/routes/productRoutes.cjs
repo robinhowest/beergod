@@ -24,6 +24,7 @@ router.get('/:id/stock', productController.getProductStock);
 router.post('/', checkToken, checkAdmin, productController.createProduct);
 router.put('/:id', checkToken, checkAdmin, productController.updateProduct);
 router.patch('/:id/toggle', checkToken, checkAdmin, productController.toggleProductActive);
+router.put('/:id/toggle', checkToken, checkAdmin, productController.toggleProductActive);
 router.delete('/:id', checkToken, checkAdmin, productController.deleteProduct);
 
 module.exports = router;

@@ -10,6 +10,8 @@ router.get('/my-orders', checkToken, orderController.getMyOrders);
 router.get('/analytics', checkToken, checkAdmin, orderController.getAdminAnalytics);
 router.get('/', checkToken, checkAdmin, orderController.getAllOrders);
 router.patch('/:id/status', checkToken, checkAdmin, orderController.updateOrderStatus);
+router.put('/:id/status', checkToken, checkAdmin, orderController.updateOrderStatus);
 router.patch('/:id/tracking', checkToken, checkAdmin, orderController.updateTrackingCode);
+router.put('/:id/tracking', checkToken, checkAdmin, orderController.updateTrackingCode);
 
 module.exports = router;

@@ -364,11 +364,11 @@ async function restoreOrderStock(orderProducts = []) {
       continue;
     }
 
-    product.stock = { ...(product.stock || {}) };
-    const current = Math.max(0, Number(product.stock[item.size]) || 0);
-    product.stock[item.size] = current + qty;
-    product.markModified('stock');
-    await product.save();
+    const current = Math.max(0, Number(product.stock?.[item.size]) || 0);
+    await Product.updateOne(
+      { _id: product._id },
+      { $set: { [`stock.${item.size}`]: current + qty } }
+    );
 
     restoredUnits += qty;
     restoredItems.push({ productId: product._id, name: product.name, size: item.size, quantity: qty });
@@ -409,13 +409,12 @@ async function deductOrderStock(orderProducts = []) {
   let deductedUnits = 0;
   try {
     for (const entry of toDeduct) {
-      entry.product.stock = { ...(entry.product.stock || {}) };
-      entry.product.stock[entry.size] = Math.max(
-        0,
-        (Number(entry.product.stock[entry.size]) || 0) - entry.qty
+      const nextVal = Math.max(0, (Number(entry.product.stock?.[entry.size]) || 0) - entry.qty);
+      await Product.updateOne(
+        { _id: entry.product._id },
+        { $set: { [`stock.${entry.size}`]: nextVal } }
       );
-      entry.product.markModified('stock');
-      await entry.product.save();
+      entry.prevVal = Number(entry.product.stock?.[entry.size]) || 0;
       deducted.push(entry);
       deductedUnits += entry.qty;
     }
@@ -423,10 +422,10 @@ async function deductOrderStock(orderProducts = []) {
   } catch (err) {
     for (const rollback of deducted) {
       try {
-        rollback.product.stock[rollback.size] =
-          (Number(rollback.product.stock[rollback.size]) || 0) + rollback.qty;
-        rollback.product.markModified('stock');
-        await rollback.product.save();
+        await Product.updateOne(
+          { _id: rollback.product._id },
+          { $set: { [`stock.${rollback.size}`]: rollback.prevVal } }
+        );
       } catch (rbErr) {
         console.error('Erro no rollback ao reativar pedido:', rbErr);
       }
@@ -454,15 +453,17 @@ const updateOrderStatus = async (req, res) => {
     if (!order) return res.status(404).json({ msg: 'Pedido não encontrado.' });
 
     const previousStatus = order.status;
+    let stockRestored = Boolean(order.stockRestored);
+    let stockRestoredAt = order.stockRestoredAt || null;
     let stockRestoredUnits = 0;
     let stockDeductedUnits = 0;
     let actionMsg = 'Status atualizado com sucesso!';
 
     // 1. Transição para Cancelado -> devolve unidades ao estoque (apenas se ainda não devolvido)
-    if (status === 'Cancelado' && !order.stockRestored) {
+    if (status === 'Cancelado' && !stockRestored) {
       const { restoredUnits } = await restoreOrderStock(order.products || []);
-      order.stockRestored = true;
-      order.stockRestoredAt = new Date();
+      stockRestored = true;
+      stockRestoredAt = new Date();
       stockRestoredUnits = restoredUnits;
       actionMsg =
         restoredUnits > 0
@@ -471,10 +472,10 @@ const updateOrderStatus = async (req, res) => {
     }
 
     // 2. Reativação de pedido Cancelado -> re-debita o estoque antes de confirmar mudança
-    if (previousStatus === 'Cancelado' && status !== 'Cancelado' && order.stockRestored) {
+    if (previousStatus === 'Cancelado' && status !== 'Cancelado' && stockRestored) {
       const { deductedUnits } = await deductOrderStock(order.products || []);
-      order.stockRestored = false;
-      order.stockRestoredAt = null;
+      stockRestored = false;
+      stockRestoredAt = null;
       stockDeductedUnits = deductedUnits;
       actionMsg =
         deductedUnits > 0
@@ -482,11 +483,14 @@ const updateOrderStatus = async (req, res) => {
           : 'Pedido reativado com sucesso.';
     }
 
-    order.status = status;
-    await order.save();
+    const updatedOrder = await Order.findByIdAndUpdate(
+      id,
+      { $set: { status, stockRestored, stockRestoredAt } },
+      { new: true }
+    );
 
     res.status(200).json({
-      ...order.toObject(),
+      ...(updatedOrder ? updatedOrder.toObject() : { _id: id, status, stockRestored, stockRestoredAt }),
       msg: actionMsg,
       stockRestoredUnits,
       stockDeductedUnits,
@@ -509,11 +513,12 @@ const updateTrackingCode = async (req, res) => {
     }
 
     const { trackingCode } = req.body;
-    const order = await Order.findById(id);
+    const order = await Order.findByIdAndUpdate(
+      id,
+      { $set: { trackingCode: trackingCode ? String(trackingCode).trim() : '' } },
+      { new: true }
+    );
     if (!order) return res.status(404).json({ msg: 'Pedido não encontrado' });
-
-    order.trackingCode = trackingCode ? String(trackingCode).trim() : '';
-    await order.save();
 
     res.status(200).json({ msg: 'Código de rastreio atualizado', order });
   } catch (err) {
