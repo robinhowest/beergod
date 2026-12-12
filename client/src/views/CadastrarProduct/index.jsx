@@ -83,6 +83,7 @@ export function CadastrarProduct() {
     confirmado: 'Pagamento Confirmado',
     enviado: 'Enviado',
     entregue: 'Entregue',
+    cancelado: 'Cancelado',
   };
 
   const handleStockChange = (size, value) => {
@@ -551,7 +552,7 @@ export function CadastrarProduct() {
       {/* Sub-abas de Pedidos */}
       {activeTab === 'pedidos' && (
         <div className="admin-sub-tabs">
-          {['processamento', 'confirmado', 'enviado', 'entregue'].map((tab) => (
+          {['processamento', 'confirmado', 'enviado', 'entregue', 'cancelado'].map((tab) => (
             <button
               key={tab}
               type="button"
@@ -1039,7 +1040,10 @@ export function CadastrarProduct() {
          ABA 3: PEDIDOS CONFIRMADOS
          ========================================================================= */}
       {activeTab === 'pedidos' && (
-        <PedidosConfirmados status={statusMap[activeSubTab]} />
+        <PedidosConfirmados
+          status={statusMap[activeSubTab]}
+          onOrderStatusUpdated={reloadProducts}
+        />
       )}
 
       {/* =========================================================================

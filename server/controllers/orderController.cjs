@@ -348,7 +348,94 @@ const getMyOrders = async (req, res) => {
   }
 };
 
-// Atualizar status do pedido (Admin)
+// Devolve ao estoque todas as unidades de um pedido (usado no cancelamento)
+async function restoreOrderStock(orderProducts = []) {
+  let restoredUnits = 0;
+  const restoredItems = [];
+
+  for (const item of orderProducts) {
+    if (!item?.productId || !item?.size) continue;
+    const qty = Math.max(0, Number(item.quantity) || 0);
+    if (qty <= 0) continue;
+
+    const product = await Product.findById(item.productId);
+    if (!product) {
+      console.warn(`⚠️ Produto ${item.productId} não encontrado ao estornar estoque do pedido.`);
+      continue;
+    }
+
+    product.stock = { ...(product.stock || {}) };
+    const current = Math.max(0, Number(product.stock[item.size]) || 0);
+    product.stock[item.size] = current + qty;
+    product.markModified('stock');
+    await product.save();
+
+    restoredUnits += qty;
+    restoredItems.push({ productId: product._id, name: product.name, size: item.size, quantity: qty });
+  }
+
+  return { restoredUnits, restoredItems };
+}
+
+// Re-debita estoque caso um pedido cancelado seja reativado pelo admin (com rollback em caso de falta)
+async function deductOrderStock(orderProducts = []) {
+  const toDeduct = [];
+
+  for (const item of orderProducts) {
+    if (!item?.productId || !item?.size) continue;
+    const qty = Math.max(0, Number(item.quantity) || 0);
+    if (qty <= 0) continue;
+
+    const product = await Product.findById(item.productId);
+    if (!product) {
+      const err = new Error(`Produto "${item.name || item.productId}" não encontrado para reativar pedido.`);
+      err.statusCode = 400;
+      throw err;
+    }
+
+    const current = Math.max(0, Number(product.stock?.[item.size]) || 0);
+    if (current < qty) {
+      const err = new Error(
+        `Estoque insuficiente para reativar "${product.name}" (Tam ${item.size}). Disponível: ${current}, necessário: ${qty}.`
+      );
+      err.statusCode = 400;
+      throw err;
+    }
+
+    toDeduct.push({ product, size: item.size, qty });
+  }
+
+  const deducted = [];
+  let deductedUnits = 0;
+  try {
+    for (const entry of toDeduct) {
+      entry.product.stock = { ...(entry.product.stock || {}) };
+      entry.product.stock[entry.size] = Math.max(
+        0,
+        (Number(entry.product.stock[entry.size]) || 0) - entry.qty
+      );
+      entry.product.markModified('stock');
+      await entry.product.save();
+      deducted.push(entry);
+      deductedUnits += entry.qty;
+    }
+    return { deductedUnits };
+  } catch (err) {
+    for (const rollback of deducted) {
+      try {
+        rollback.product.stock[rollback.size] =
+          (Number(rollback.product.stock[rollback.size]) || 0) + rollback.qty;
+        rollback.product.markModified('stock');
+        await rollback.product.save();
+      } catch (rbErr) {
+        console.error('Erro no rollback ao reativar pedido:', rbErr);
+      }
+    }
+    throw err;
+  }
+}
+
+// Atualizar status do pedido (Admin) — estorna estoque automaticamente e de forma idempotente ao cancelar
 const updateOrderStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -363,13 +450,53 @@ const updateOrderStatus = async (req, res) => {
       return res.status(400).json({ msg: 'Status inválido.' });
     }
 
-    const order = await Order.findByIdAndUpdate(id, { status }, { new: true });
+    const order = await Order.findById(id);
     if (!order) return res.status(404).json({ msg: 'Pedido não encontrado.' });
 
-    res.status(200).json(order);
+    const previousStatus = order.status;
+    let stockRestoredUnits = 0;
+    let stockDeductedUnits = 0;
+    let actionMsg = 'Status atualizado com sucesso!';
+
+    // 1. Transição para Cancelado -> devolve unidades ao estoque (apenas se ainda não devolvido)
+    if (status === 'Cancelado' && !order.stockRestored) {
+      const { restoredUnits } = await restoreOrderStock(order.products || []);
+      order.stockRestored = true;
+      order.stockRestoredAt = new Date();
+      stockRestoredUnits = restoredUnits;
+      actionMsg =
+        restoredUnits > 0
+          ? `Pedido cancelado e ${restoredUnits} unidade(s) devolvida(s) automaticamente ao estoque!`
+          : 'Pedido cancelado com sucesso.';
+    }
+
+    // 2. Reativação de pedido Cancelado -> re-debita o estoque antes de confirmar mudança
+    if (previousStatus === 'Cancelado' && status !== 'Cancelado' && order.stockRestored) {
+      const { deductedUnits } = await deductOrderStock(order.products || []);
+      order.stockRestored = false;
+      order.stockRestoredAt = null;
+      stockDeductedUnits = deductedUnits;
+      actionMsg =
+        deductedUnits > 0
+          ? `Pedido reativado e ${deductedUnits} unidade(s) reservada(s) novamente no estoque.`
+          : 'Pedido reativado com sucesso.';
+    }
+
+    order.status = status;
+    await order.save();
+
+    res.status(200).json({
+      ...order.toObject(),
+      msg: actionMsg,
+      stockRestoredUnits,
+      stockDeductedUnits,
+    });
   } catch (err) {
-    console.error('Erro ao atualizar status:', err);
-    res.status(500).json({ msg: 'Erro ao atualizar status.' });
+    const code = err.statusCode || 500;
+    if (code >= 500) {
+      console.error('Erro ao atualizar status:', err);
+    }
+    res.status(code).json({ msg: err.message || 'Erro ao atualizar status.' });
   }
 };
 
@@ -720,4 +847,6 @@ module.exports = {
   updateTrackingCode,
   getAdminAnalytics,
   computeDeveloperCommissions,
+  restoreOrderStock,
+  deductOrderStock,
 };
