@@ -12,6 +12,26 @@
   gap: 16px;
 }
 
+.pedido-cancel-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background-color: #dc2626;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.pedido-cancel-btn:hover {
+  background-color: #b91c1c;
+}
+
+
 .container-pedidos h1 {
   display: none; /* Já está no header do painel admin */
 }

@@ -342,19 +342,32 @@ export function PedidosConfirmados({ status, onOrderStatusUpdated }) {
                   </p>
                 </div>
 
-                <p>
-                  <label><strong>Status:</strong></label>
-                  <select
-                    value={order.status}
-                    onChange={(e) => handleStatusChange(order._id, e.target.value)}
-                  >
-                    <option value="Processamento">Processamento</option>
-                    <option value="Pagamento Confirmado">Pagamento Confirmado</option>
-                    <option value="Enviado">Enviado</option>
-                    <option value="Entregue">Entregue</option>
-                    <option value="Cancelado">Cancelado</option>
-                  </select>
-                </p>
+                <div className="pedido-status-row" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', margin: '12px 0' }}>
+                  <div>
+                    <label><strong>Status: </strong></label>
+                    <select
+                      value={order.status}
+                      onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                    >
+                      <option value="Processamento">Processamento</option>
+                      <option value="Pagamento Confirmado">Pagamento Confirmado</option>
+                      <option value="Enviado">Enviado</option>
+                      <option value="Entregue">Entregue</option>
+                      <option value="Cancelado">Cancelado</option>
+                    </select>
+                  </div>
+
+                  {status === 'Processamento' && (
+                    <button
+                      type="button"
+                      className="pedido-cancel-btn"
+                      onClick={() => handleStatusChange(order._id, 'Cancelado')}
+                    >
+                      Cancelar Pedido
+                    </button>
+                  )}
+                </div>
+
 
                 <label>Código de Rastreio:</label>
                 <input
