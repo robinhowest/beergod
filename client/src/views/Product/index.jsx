@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import './styles.css';
 import { AppContext } from '../../Context/AppContext';
 import 'swiper/css';
@@ -11,6 +11,7 @@ import { FiTruck, FiPercent, FiCreditCard, FiSliders, FiX, FiSearch } from 'reac
 import { API_URL } from '../../Api/config';
 import { ProductCard } from './ProductCard';
 import { Pagination } from './Pagination';
+import { filterAndRankProducts, matchesPreciseSearch } from '../../utils/productSearch';
 
 export const Product = () => {
   const { setCart, searchQuery, setSearchQuery } = useContext(AppContext);
@@ -21,8 +22,9 @@ export const Product = () => {
   const [personalizados, setPersonalizados] = useState({});
   const [banners, setBanners] = useState([]);
 
-  // Navegação por abas e facilitadores de filtro (estilo Ruby Brasil)
+  // Navegação por abas e facilitadores de filtro
   const [activeTab, setActiveTab] = useState('pronta');
+  const [searchScope, setSearchScope] = useState('category'); // 'category' (padrão preciso) | 'all'
   const [selectedFilterSize, setSelectedFilterSize] = useState('');
   const [selectedShirtType, setSelectedShirtType] = useState('');
   const [selectedLeague, setSelectedLeague] = useState('');
@@ -85,27 +87,13 @@ export const Product = () => {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Reseta página quando a aba, busca ou filtros mudam
+  // Reseta página quando a aba, busca, escopo ou filtros mudam
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, searchQuery, selectedFilterSize, selectedShirtType, selectedLeague, sortBy]);
+  }, [activeTab, searchQuery, searchScope, selectedFilterSize, selectedShirtType, selectedLeague, sortBy]);
 
-  // Normalização para busca
-  const normalize = (str = '') =>
-    str.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-  const matchesSearch = (product) => {
-    if (!searchQuery) return true;
-    const query = normalize(searchQuery);
-    return (
-      normalize(product.name).includes(query) ||
-      normalize(product.description || '').includes(query) ||
-      normalize(product.club || '').includes(query) ||
-      normalize(product.league || '').includes(query) ||
-      normalize(product.season || '').includes(query) ||
-      normalize(product.shirtType || '').includes(query)
-    );
-  };
+  const trimmedQuery = (searchQuery || '').trim();
+  const isSearching = trimmedQuery.length > 0;
 
   const matchesQuickFilters = (product) => {
     if (selectedShirtType && (product.shirtType || '').toUpperCase() !== selectedShirtType) {
@@ -127,23 +115,61 @@ export const Product = () => {
     return true;
   };
 
-  const sortProductsList = (list) => {
-    const copy = [...list];
-    if (sortBy === 'price_asc') {
-      copy.sort((a, b) => (a.promotion || a.price) - (b.promotion || b.price));
-    } else if (sortBy === 'price_desc') {
-      copy.sort((a, b) => (b.promotion || b.price) - (a.promotion || a.price));
-    }
-    return copy;
+  // Listas base por categoria (ativas)
+  const categoryBaseMap = useMemo(() => {
+    const active = products.filter((p) => p.active);
+    return {
+      pronta: active.filter((p) => !p.promotion && !p.toOrder),
+      promo: active.filter((p) => Boolean(p.promotion)),
+      launch: active.filter((p) => Boolean(p.launch)),
+      encom: active.filter((p) => Boolean(p.toOrder)),
+      selecao: active.filter((p) => Boolean(p.selection)),
+      chuteiras: active.filter((p) => Boolean(p.category?.chuteiras || p.category === 'chuteiras')),
+      all: active,
+    };
+  }, [products]);
+
+  // Aplica busca precisa por categoria (sem misturar categorias diferentes)
+  const categoryMatchedMap = useMemo(() => {
+    const filterFn = (list) =>
+      isSearching ? list.filter((p) => matchesPreciseSearch(p, trimmedQuery)) : list;
+
+    return {
+      pronta: filterFn(categoryBaseMap.pronta),
+      promo: filterFn(categoryBaseMap.promo),
+      launch: filterFn(categoryBaseMap.launch),
+      encom: filterFn(categoryBaseMap.encom),
+      selecao: filterFn(categoryBaseMap.selecao),
+      chuteiras: filterFn(categoryBaseMap.chuteiras),
+      all: filterFn(categoryBaseMap.all),
+    };
+  }, [categoryBaseMap, isSearching, trimmedQuery]);
+
+  const tabMetaMap = {
+    pronta: { label: 'Pronta Entrega', title: 'Pronta Entrega' },
+    promo: { label: 'Promoções', title: 'Promoções Imperdíveis' },
+    launch: { label: 'Lançamentos', title: 'Novos Lançamentos' },
+    encom: { label: 'Sob Encomenda', title: 'Sob Encomenda' },
+    selecao: { label: 'Seleções', title: 'Coleção de Seleções' },
+    chuteiras: { label: 'Chuteiras', title: 'Chuteiras Profissionais' },
   };
 
-  const availableTypes = Array.from(
-    new Set(products.filter((p) => p.active && p.shirtType).map((p) => p.shirtType.toUpperCase()))
-  );
+  const activeScopeKey = isSearching && searchScope === 'all' ? 'all' : activeTab;
+  const activeScopeBase = categoryBaseMap[activeScopeKey] || categoryBaseMap.pronta;
 
-  const availableLeagues = Array.from(
-    new Set(products.filter((p) => p.active && p.league).map((p) => p.league))
-  ).sort();
+  const availableTypes = useMemo(() => {
+    const set = new Set(
+      activeScopeBase.filter((p) => p.shirtType).map((p) => p.shirtType.toUpperCase())
+    );
+    if (selectedShirtType) set.add(selectedShirtType);
+    return Array.from(set).sort();
+  }, [activeScopeBase, selectedShirtType]);
+
+  const availableLeagues = useMemo(() => {
+    const set = new Set(activeScopeBase.filter((p) => p.league).map((p) => p.league));
+    if (selectedLeague) set.add(selectedLeague);
+    return Array.from(set).sort();
+  }, [activeScopeBase, selectedLeague]);
 
   const hasActiveFilters = Boolean(
     selectedFilterSize || selectedShirtType || selectedLeague || sortBy !== 'recent'
@@ -156,48 +182,20 @@ export const Product = () => {
     setSortBy('recent');
   };
 
-  // Filtros de produtos por categoria/tipo
-  const prontaProducts = products.filter(
-    (p) => p.active && !p.promotion && !p.toOrder && matchesSearch(p)
-  );
+  const currentTabMeta = tabMetaMap[activeTab] || tabMetaMap.pronta;
+  const currentTabList = categoryMatchedMap[activeScopeKey] || categoryMatchedMap.pronta;
 
-  const promoProducts = products.filter(
-    (p) => p.active && p.promotion && matchesSearch(p)
-  );
+  const currentSectionTitle = isSearching
+    ? searchScope === 'all'
+      ? `Resultados em toda a loja para "${trimmedQuery}"`
+      : `${currentTabMeta.title} · "${trimmedQuery}"`
+    : currentTabMeta.title;
 
-  const launchProducts = products.filter(
-    (p) => p.active && p.launch && matchesSearch(p)
-  );
+  const activeList = useMemo(() => {
+    const quickFiltered = currentTabList.filter(matchesQuickFilters);
+    return filterAndRankProducts(quickFiltered, trimmedQuery, sortBy);
+  }, [currentTabList, trimmedQuery, sortBy, selectedFilterSize, selectedShirtType, selectedLeague]);
 
-  const selectionProducts = products.filter(
-    (p) => p.active && p.selection && matchesSearch(p)
-  );
-
-  const encomProducts = products.filter(
-    (p) => p.active && p.toOrder && matchesSearch(p)
-  );
-
-  const bootProducts = products.filter(
-    (p) => p.active && (p.category?.chuteiras || p.category === 'chuteiras') && matchesSearch(p)
-  );
-
-  // Mapeamento da aba ativa
-  const tabDataMap = {
-    pronta: { title: 'Pronta Entrega', list: prontaProducts },
-    promo: { title: 'Promoções Imperdíveis', list: promoProducts },
-    launch: { title: 'Novos Lançamentos', list: launchProducts },
-    encom: { title: 'Sob Encomenda', list: encomProducts },
-    selecao: { title: 'Coleção de Seleções', list: selectionProducts },
-    chuteiras: { title: 'Chuteiras Profissionais', list: bootProducts },
-  };
-
-  const isSearching = Boolean(searchQuery && searchQuery.trim().length > 0);
-  const allSearchMatches = products.filter((p) => p.active && matchesSearch(p));
-
-  const currentTabData = isSearching
-    ? { title: `Resultados para "${searchQuery.trim()}"`, list: allSearchMatches }
-    : tabDataMap[activeTab] || tabDataMap.pronta;
-  const activeList = sortProductsList(currentTabData.list.filter(matchesQuickFilters));
   const totalPages = Math.ceil(activeList.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedList = activeList.slice(startIndex, startIndex + itemsPerPage);
@@ -361,13 +359,22 @@ export const Product = () => {
   }
 
   const menuItems = [
-    { label: 'Pronta Entrega', value: 'pronta', count: prontaProducts.length },
-    { label: 'Promoções', value: 'promo', count: promoProducts.length },
-    { label: 'Lançamentos', value: 'launch', count: launchProducts.length },
-    { label: 'Sob Encomenda', value: 'encom', count: encomProducts.length },
-    { label: 'Seleções', value: 'selecao', count: selectionProducts.length },
-    { label: 'Chuteiras', value: 'chuteiras', count: bootProducts.length },
+    { label: 'Pronta Entrega', value: 'pronta', count: categoryMatchedMap.pronta.length },
+    { label: 'Promoções', value: 'promo', count: categoryMatchedMap.promo.length },
+    { label: 'Lançamentos', value: 'launch', count: categoryMatchedMap.launch.length },
+    { label: 'Sob Encomenda', value: 'encom', count: categoryMatchedMap.encom.length },
+    { label: 'Seleções', value: 'selecao', count: categoryMatchedMap.selecao.length },
+    { label: 'Chuteiras', value: 'chuteiras', count: categoryMatchedMap.chuteiras.length },
   ];
+
+  const otherTabsWithMatches = isSearching
+    ? menuItems.filter((item) => item.value !== activeTab && item.count > 0)
+    : [];
+
+  const handleSelectTab = (tabValue) => {
+    setActiveTab(tabValue);
+    setSearchScope('category');
+  };
 
   return (
     <main className="catalog-wrapper">
@@ -416,33 +423,83 @@ export const Product = () => {
         </section>
       )}
 
-      {/* Barra de Pesquisa na Página Inicial (Busca global em todo o catálogo) */}
+      {/* Barra de Pesquisa Precisa (respeita a categoria ativa por padrão) */}
       <section className="home-search-section" aria-label="Pesquisar produtos">
-        <div className="home-search-box">
-          <FiSearch size={18} className="home-search-icon" aria-hidden="true" />
-          <input
-            type="search"
-            className="home-search-input"
-            placeholder="Buscar camisa por nome, time, seleção ou liga (ex: Flamengo, Brasil, Retrô)..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Escape') setSearchQuery('');
-            }}
-            aria-label="Pesquisar produtos por nome"
-          />
-          {isSearching && (
+        <div className="home-search-row">
+          <div className="home-search-box">
+            <FiSearch size={18} className="home-search-icon" aria-hidden="true" />
+            <input
+              type="search"
+              className="home-search-input"
+              placeholder={
+                searchScope === 'category'
+                  ? `Buscar em ${currentTabMeta.label} (ex: Flamengo 24/25, Real Madrid, Retrô)...`
+                  : 'Buscar em toda a loja por nome, time, ano ou versão...'
+              }
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') setSearchQuery('');
+              }}
+              aria-label={`Pesquisar produtos em ${
+                searchScope === 'category' ? currentTabMeta.label : 'toda a loja'
+              }`}
+            />
+            {isSearching && (
+              <button
+                type="button"
+                className="home-search-clear"
+                onClick={() => setSearchQuery('')}
+                aria-label="Limpar pesquisa"
+                title="Limpar pesquisa"
+              >
+                <FiX size={16} />
+              </button>
+            )}
+          </div>
+
+          <div
+            className="home-search-scope"
+            role="group"
+            aria-label="Escopo da pesquisa"
+          >
             <button
               type="button"
-              className="home-search-clear"
-              onClick={() => setSearchQuery('')}
-              aria-label="Limpar pesquisa"
-              title="Limpar pesquisa"
+              className={`scope-btn ${searchScope === 'category' ? 'active' : ''}`}
+              onClick={() => setSearchScope('category')}
+              aria-pressed={searchScope === 'category'}
             >
-              <FiX size={16} />
+              Nesta categoria
             </button>
-          )}
+            <button
+              type="button"
+              className={`scope-btn ${searchScope === 'all' ? 'active' : ''}`}
+              onClick={() => setSearchScope('all')}
+              aria-pressed={searchScope === 'all'}
+            >
+              Toda a loja
+            </button>
+          </div>
         </div>
+
+        {isSearching && searchScope === 'category' && otherTabsWithMatches.length > 0 && activeList.length > 0 && (
+          <div className="search-other-categories">
+            <span className="search-other-label">Também em outras categorias:</span>
+            <div className="search-other-pills">
+              {otherTabsWithMatches.map((tab) => (
+                <button
+                  key={tab.value}
+                  type="button"
+                  className="search-other-pill"
+                  onClick={() => handleSelectTab(tab.value)}
+                >
+                  <span>{tab.label}</span>
+                  <span className="search-other-count">{tab.count}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Seletor de Categorias / Abas com Glassmorphism */}
@@ -452,8 +509,10 @@ export const Product = () => {
             <button
               key={item.value}
               type="button"
-              className={`botao-selecao ${activeTab === item.value ? 'active' : ''}`}
-              onClick={() => setActiveTab(item.value)}
+              className={`botao-selecao ${
+                activeTab === item.value && !(isSearching && searchScope === 'all') ? 'active' : ''
+              }`}
+              onClick={() => handleSelectTab(item.value)}
             >
               <span>{item.label}</span>
               <span className="tab-badge">{item.count}</span>
@@ -522,7 +581,7 @@ export const Product = () => {
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
           >
-            <option value="recent">Mais recentes</option>
+            <option value="recent">{isSearching ? 'Mais relevantes' : 'Mais recentes'}</option>
             <option value="price_asc">Menor preço</option>
             <option value="price_desc">Maior preço</option>
           </select>
@@ -542,7 +601,7 @@ export const Product = () => {
 
       {/* Cabeçalho da Seção Ativa */}
       <header className="section-header">
-        <h2 className="section-title">{currentTabData.title}</h2>
+        <h2 className="section-title">{currentSectionTitle}</h2>
         <span className="section-count">
           {activeList.length} {activeList.length === 1 ? 'produto encontrado' : 'produtos encontrados'}
         </span>
@@ -550,8 +609,56 @@ export const Product = () => {
 
       {/* Grade de Produtos da Aba Ativa */}
       {paginatedList.length === 0 ? (
-        <div style={{ textAlign: 'center', color: '#a1a1aa', padding: '60px 0' }}>
-          Nenhum produto encontrado nesta categoria.
+        <div className="catalog-empty-state">
+          <p className="catalog-empty-title">
+            {isSearching
+              ? searchScope === 'all'
+                ? `Nenhum produto encontrado para "${trimmedQuery}".`
+                : `Nenhum produto encontrado em ${currentTabMeta.label} para "${trimmedQuery}".`
+              : `Nenhum produto encontrado em ${currentTabMeta.label}.`}
+          </p>
+
+          {isSearching && searchScope === 'category' && otherTabsWithMatches.length > 0 && (
+            <div className="catalog-empty-suggestions">
+              <span className="catalog-empty-hint">Encontrado em outras categorias:</span>
+              <div className="search-other-pills">
+                {otherTabsWithMatches.map((tab) => (
+                  <button
+                    key={tab.value}
+                    type="button"
+                    className="search-other-pill"
+                    onClick={() => handleSelectTab(tab.value)}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="search-other-count">{tab.count}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {(isSearching || hasActiveFilters) && (
+            <div className="catalog-empty-actions">
+              {isSearching && (
+                <button
+                  type="button"
+                  className="catalog-empty-btn"
+                  onClick={() => setSearchQuery('')}
+                >
+                  Limpar busca
+                </button>
+              )}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  className="catalog-empty-btn"
+                  onClick={clearQuickFilters}
+                >
+                  Limpar filtros
+                </button>
+              )}
+            </div>
+          )}
         </div>
       ) : (
         <div className="container">
